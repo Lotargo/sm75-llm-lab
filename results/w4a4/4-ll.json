@@ -1,0 +1,276 @@
+{
+  "cmd": [
+    "work\\llama\\bin\\llama-server.exe",
+    "-m",
+    "models\\Qwen3-4B-Q8_0.gguf",
+    "-lv",
+    "4",
+    "--host",
+    "127.0.0.1",
+    "--port",
+    "52505",
+    "-c",
+    "2560",
+    "-ngl",
+    "99",
+    "-np",
+    "1",
+    "-t",
+    "6",
+    "-b",
+    "512",
+    "-ub",
+    "512",
+    "-ctk",
+    "f16",
+    "-ctv",
+    "f16",
+    "-fa",
+    "on",
+    "--jinja",
+    "--cache-ram",
+    "0"
+  ],
+  "samples": [
+    {
+      "start_ns": 1798023911664088900,
+      "engine": "ll",
+      "block": 4,
+      "sample": 0,
+      "expected": 512,
+      "wall_s": 1.9928433000022778,
+      "output_sha256": "e9987578c1b7724ed4a9cf49f355c09600e9e4c04719154da85dd82d54f088a6",
+      "usage": {
+        "completion_tokens": 128,
+        "prompt_tokens": 512,
+        "total_tokens": 640,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 512,
+        "prompt_ms": 173.934,
+        "prompt_per_token_ms": 0.33971484375,
+        "prompt_per_second": 2943.6452907424655,
+        "predicted_n": 128,
+        "predicted_ms": 1814.425,
+        "predicted_per_token_ms": 14.286811023622047,
+        "predicted_per_second": 69.99462639679237
+      },
+      "finish": "length",
+      "text": "1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46"
+    },
+    {
+      "start_ns": 1798023913657847300,
+      "engine": "ll",
+      "block": 4,
+      "sample": 0,
+      "expected": 2048,
+      "wall_s": 2.6263719999988098,
+      "output_sha256": "e9987578c1b7724ed4a9cf49f355c09600e9e4c04719154da85dd82d54f088a6",
+      "usage": {
+        "completion_tokens": 128,
+        "prompt_tokens": 2048,
+        "total_tokens": 2176,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 2048,
+        "prompt_ms": 726.396,
+        "prompt_per_token_ms": 0.354685546875,
+        "prompt_per_second": 2819.3987852356017,
+        "predicted_n": 128,
+        "predicted_ms": 1894.792,
+        "predicted_per_token_ms": 14.919622047244093,
+        "predicted_per_second": 67.02582658149285
+      },
+      "finish": "length",
+      "text": "1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46"
+    },
+    {
+      "start_ns": 1798023916283943000,
+      "engine": "ll",
+      "block": 4,
+      "sample": 1,
+      "expected": 2048,
+      "wall_s": 2.640451300001587,
+      "output_sha256": "e9987578c1b7724ed4a9cf49f355c09600e9e4c04719154da85dd82d54f088a6",
+      "usage": {
+        "completion_tokens": 128,
+        "prompt_tokens": 2048,
+        "total_tokens": 2176,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 2048,
+        "prompt_ms": 726.507,
+        "prompt_per_token_ms": 0.35473974609375,
+        "prompt_per_second": 2818.9680209550634,
+        "predicted_n": 128,
+        "predicted_ms": 1898.8,
+        "predicted_per_token_ms": 14.951181102362204,
+        "predicted_per_second": 66.88434800926902
+      },
+      "finish": "length",
+      "text": "1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46"
+    },
+    {
+      "start_ns": 1798023918925003200,
+      "engine": "ll",
+      "block": 4,
+      "sample": 1,
+      "expected": 512,
+      "wall_s": 1.9974269999947865,
+      "output_sha256": "e9987578c1b7724ed4a9cf49f355c09600e9e4c04719154da85dd82d54f088a6",
+      "usage": {
+        "completion_tokens": 128,
+        "prompt_tokens": 512,
+        "total_tokens": 640,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 512,
+        "prompt_ms": 172.826,
+        "prompt_per_token_ms": 0.33755078125,
+        "prompt_per_second": 2962.517213845139,
+        "predicted_n": 128,
+        "predicted_ms": 1810.531,
+        "predicted_per_token_ms": 14.256149606299212,
+        "predicted_per_second": 70.14516735697981
+      },
+      "finish": "length",
+      "text": "1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46"
+    },
+    {
+      "start_ns": 1798023920923659600,
+      "engine": "ll",
+      "block": 4,
+      "sample": 2,
+      "expected": 512,
+      "wall_s": 1.984841099998448,
+      "output_sha256": "e9987578c1b7724ed4a9cf49f355c09600e9e4c04719154da85dd82d54f088a6",
+      "usage": {
+        "completion_tokens": 128,
+        "prompt_tokens": 512,
+        "total_tokens": 640,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 512,
+        "prompt_ms": 173.482,
+        "prompt_per_token_ms": 0.33883203125,
+        "prompt_per_second": 2951.314833815612,
+        "predicted_n": 128,
+        "predicted_ms": 1808.102,
+        "predicted_per_token_ms": 14.237023622047245,
+        "predicted_per_second": 70.2394002108288
+      },
+      "finish": "length",
+      "text": "1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46"
+    },
+    {
+      "start_ns": 1798023922908087300,
+      "engine": "ll",
+      "block": 4,
+      "sample": 2,
+      "expected": 2048,
+      "wall_s": 2.6278370000072755,
+      "output_sha256": "e9987578c1b7724ed4a9cf49f355c09600e9e4c04719154da85dd82d54f088a6",
+      "usage": {
+        "completion_tokens": 128,
+        "prompt_tokens": 2048,
+        "total_tokens": 2176,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 2048,
+        "prompt_ms": 726.061,
+        "prompt_per_token_ms": 0.35452197265625,
+        "prompt_per_second": 2820.69963818467,
+        "predicted_n": 128,
+        "predicted_ms": 1897.285,
+        "predicted_per_token_ms": 14.939251968503937,
+        "predicted_per_second": 66.93775579314652
+      },
+      "finish": "length",
+      "text": "1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46"
+    },
+    {
+      "start_ns": 1798023925538012400,
+      "engine": "ll",
+      "block": 4,
+      "sample": 3,
+      "expected": 2048,
+      "wall_s": 2.63770310000109,
+      "output_sha256": "e9987578c1b7724ed4a9cf49f355c09600e9e4c04719154da85dd82d54f088a6",
+      "usage": {
+        "completion_tokens": 128,
+        "prompt_tokens": 2048,
+        "total_tokens": 2176,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 2048,
+        "prompt_ms": 727.442,
+        "prompt_per_token_ms": 0.3551962890625,
+        "prompt_per_second": 2815.3447285144384,
+        "predicted_n": 128,
+        "predicted_ms": 1903.288,
+        "predicted_per_token_ms": 14.98651968503937,
+        "predicted_per_second": 66.72663306866855
+      },
+      "finish": "length",
+      "text": "1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46"
+    },
+    {
+      "start_ns": 1798023928176691100,
+      "engine": "ll",
+      "block": 4,
+      "sample": 3,
+      "expected": 512,
+      "wall_s": 1.9868357999948785,
+      "output_sha256": "e9987578c1b7724ed4a9cf49f355c09600e9e4c04719154da85dd82d54f088a6",
+      "usage": {
+        "completion_tokens": 128,
+        "prompt_tokens": 512,
+        "total_tokens": 640,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 512,
+        "prompt_ms": 174.4,
+        "prompt_per_token_ms": 0.340625,
+        "prompt_per_second": 2935.7798165137615,
+        "predicted_n": 128,
+        "predicted_ms": 1809.565,
+        "predicted_per_token_ms": 14.248543307086615,
+        "predicted_per_second": 70.18261294841578
+      },
+      "finish": "length",
+      "text": "1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46"
+    }
+  ]
+}

@@ -1,5 +1,6 @@
-"""Convert the fixed Qwen3 4B BF16 reference to per-output INT8 ConvRot."""
+"""Convert the fixed Qwen3 4B BF16 reference to per-output INT8 or W4A4 ConvRot."""
 
+import argparse
 import hashlib
 import json
 import time
@@ -12,6 +13,8 @@ from safetensors.torch import save_file
 BASE = Path(__file__).resolve().parents[1]
 SRC = BASE / "work/Qwen3-4B/model.safetensors"
 DST = BASE / "models/Qwen3-4B-INT8-CR.safetensors"
+W4DST = BASE / "models/Qwen3-4B-W4A4-CR.safetensors"
+W4META = {"format": "convrot_w4a4", "convrot_groupsize": 256, "linear_dtype": "int4"}
 SHA = "6c671498573ac2f7a5501502ccce8d2b08ea6ca2f661c458e708f36b36edfc5a"
 META = {
     "format": "int8_tensorwise",
@@ -47,9 +50,12 @@ def hadamard(device="cuda"):
 
 
 @torch.inference_mode()
-def convert():
-    tmp = DST.with_suffix(".partial")
-    if DST.exists() or tmp.exists():
+def convert(w4a4=False):
+    dst = W4DST if w4a4 else DST
+    if w4a4:
+        import comfy_kitchen.backends.cuda as ck
+    tmp = dst.with_suffix(".partial")
+    if dst.exists() or tmp.exists():
         raise FileExistsError("Refusing to overwrite checkpoint")
     if sha(SRC) != SHA:
         raise ValueError("BF16 source mismatch")
@@ -61,7 +67,8 @@ def convert():
     signal = err = 0.0
     start = time.monotonic()
     cfg = torch.tensor(
-        list(json.dumps(META, separators=(",", ":")).encode()), dtype=torch.uint8
+        list(json.dumps(W4META if w4a4 else META, separators=(",", ":")).encode()),
+        dtype=torch.uint8,
     )
     with safe_open(SRC, framework="pt") as f:
         assert len(f.keys()) == 398 and KEYS.issubset(f.keys())
@@ -74,11 +81,21 @@ def convert():
             assert w.ndim == 2 and w.shape[1] % 256 == 0
             x = w.cuda().float()
             y = (x.view(-1, 256) @ h.T).view_as(x)
-            s = y.abs().amax(1, keepdim=True).clamp_min(1e-9) / 127
-            assert torch.isfinite(s).all()
-            codes = (y / s).round().clamp(-128, 127).to(torch.int8)
-            data[key] = codes.cpu()
-            data[key + "_scale"] = s.cpu()
+            if w4a4:
+                packed, scale = ck.quantize_convrot_w4a4_weight(
+                    x, convrot_groupsize=256
+                )
+                data[key] = packed.cpu()
+                data[key + "_scale"] = scale.cpu()
+                s = scale[:, None]
+                codes = torch.stack(((packed << 4) >> 4, packed >> 4), -1).view_as(x)
+                assert torch.isfinite(s).all()
+            else:
+                s = y.abs().amax(1, keepdim=True).clamp_min(1e-9) / 127
+                assert torch.isfinite(s).all()
+                codes = (y / s).round().clamp(-128, 127).to(torch.int8)
+                data[key] = codes.cpu()
+                data[key + "_scale"] = s.cpu()
             data[key[:-6] + "comfy_quant"] = cfg.clone()
             signal += y.square().sum().item()
             err += (codes.float() * s - y).square().sum().item()
@@ -107,10 +124,14 @@ def convert():
         "group": 256,
         "elapsed_s": round(time.monotonic() - start, 2),
     }
-    tmp.rename(DST)
-    (BASE / "work/cr-conversion.json").write_text(json.dumps(report, indent=2))
+    tmp.rename(dst)
+    (
+        BASE / ("work/w4-conversion.json" if w4a4 else "work/cr-conversion.json")
+    ).write_text(json.dumps(report, indent=2))
     print(report)
 
 
 if __name__ == "__main__":
-    convert()
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--w4a4", action="store_true")
+    convert(parser.parse_args().w4a4)

@@ -60,13 +60,14 @@ def summarize(values):
 
 
 candidate = "cr" if any(r["engine"] == "cr" for r in rows) else "rs"
+engines = [candidate, "ll"] + (["w4"] if any(r["engine"] == "w4" for r in rows) else [])
 result = {}
 for size in [512, 2048]:
     subset = [r for r in rows if r["expected"] == size]
     assert subset
     pairs = {}
     stats = {}
-    for e in [candidate, "ll"]:
+    for e in engines:
         runs = [r for r in subset if r["engine"] == e]
         assert runs
         pairs[e] = [(r["sample"], r["output_sha256"]) for r in runs]
@@ -84,9 +85,21 @@ for size in [512, 2048]:
         )
         for k in ("prompt_tps", "decode_tps", "wall_s")
     }
+    if "w4" in engines:
+        assert [a for a, _ in pairs["w4"]] == [a for a, _ in pairs["ll"]]
+        for other in ("ll", "cr"):
+            stats[f"w4_vs_{other}_percent"] = {
+                k: round(
+                    100 * (stats["w4"][k]["median"] / stats[other][k]["median"] - 1), 2
+                )
+                for k in ("prompt_tps", "decode_tps", "wall_s")
+            }
+            stats[f"w4_vs_{other}_equal"] = sum(
+                a == b for a, b in zip(pairs["w4"], pairs[other], strict=True)
+            )
     result[size] = stats
     print(size, stats["equal_output_pairs"], "matching pairs")
-    for e in (candidate, "ll"):
+    for e in engines:
         print(e, *(stats[e][k]["median"] for k in keys[4:10]))
     print(stats[f"{candidate}_vs_ll_percent"])
 (folder / "summary.json").write_text(

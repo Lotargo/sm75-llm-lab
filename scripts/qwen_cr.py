@@ -1,11 +1,12 @@
 """Qwen3 4B dense inference harness linking the original Strata CUDA kernels."""
 
+import argparse
 import ctypes as C
 import json
 
 import torch
 import torch.nn.functional as F
-from convert_cr import BASE, DST, META, SRC
+from convert_cr import BASE, DST, META, SRC, W4DST, W4META
 from safetensors import safe_open
 from tokenizers import Tokenizer
 
@@ -80,6 +81,33 @@ class Device:
         return y
 
 
+class Device4(Device):
+    """Require the packed SM75 kernel. Never fall back to INT8."""
+
+    def __init__(self):
+        super().__init__()
+        import comfy_kitchen.backends.cuda as ck
+
+        self.ck = ck
+        if torch.cuda.get_device_capability() != (7, 5):
+            raise RuntimeError("This test requires SM75")
+
+    def pack(self, x):
+        assert x.ndim == 2 and x.dtype == torch.float32 and x.size(1) % 256 == 0
+        return self.ck.quantize_convrot_w4a4_weight(x, convrot_groupsize=256)
+
+    def linear(self, packed, weight):
+        x, s = packed
+        w, sc = weight
+        assert x.shape[1] == w.shape[1] and x.dtype == w.dtype == torch.int8
+        out = self.ck._int4_linear_turing(x, w, s, sc, None, torch.float32)
+        if out is None:
+            raise RuntimeError(
+                "Native packed Turing INT4 kernel rejected these dimensions"
+            )
+        return out
+
+
 def config():
     cfg = json.loads((SRC.parent / "config.json").read_text(encoding="utf8"))
     assert [
@@ -126,15 +154,19 @@ def tokenizer():
 
 
 class Qwen:
-    def __init__(self, cap=2560):
+    def __init__(self, cap=2560, w4a4=False, source=None):
         config()
-        self.gpu = Device()
+        self.gpu = Device4() if w4a4 else Device()
         self.cap = cap
         self.cos, self.sin = rope_tables(cap)
         self.pos = torch.arange(cap, device="cuda")
         self.embed = None
         self.blocks = []
-        with safe_open(DST, framework="pt") as f:
+        with (
+            source
+            if source is not None
+            else safe_open(W4DST if w4a4 else DST, framework="pt")
+        ) as f:
             assert len(f.keys()) == 902
             self.embed = f.get_tensor("model.embed_tokens.weight").cuda()
             self.last = f.get_tensor("model.norm.weight").cuda().float()
@@ -158,13 +190,26 @@ class Qwen:
                     "mlp.down_proj",
                 ):
                     name = prefix + suffix + "."
-                    assert (
-                        json.loads(bytes(f.get_tensor(name + "comfy_quant").tolist()))
-                        == META
-                    )
+                    assert json.loads(
+                        bytes(f.get_tensor(name + "comfy_quant").tolist())
+                    ) == (W4META if w4a4 else META)
                     w = f.get_tensor(name + "weight").cuda()
                     sc = f.get_tensor(name + "weight_scale").cuda()
-                    assert sc.shape == (w.size(0), 1) and sc.dtype == torch.float32
+                    assert (
+                        sc.shape == ((w.size(0),) if w4a4 else (w.size(0), 1))
+                        and sc.dtype == torch.float32
+                    )
+                    n, k = {
+                        "self_attn.q_proj": (4096, 2560),
+                        "self_attn.k_proj": (1024, 2560),
+                        "self_attn.v_proj": (1024, 2560),
+                        "self_attn.o_proj": (2560, 4096),
+                        "mlp.gate_proj": (9728, 2560),
+                        "mlp.up_proj": (9728, 2560),
+                        "mlp.down_proj": (2560, 9728),
+                    }[suffix]
+                    if w.dtype != torch.int8 or w.shape != (n, k // 2 if w4a4 else k):
+                        raise ValueError(f"Incorrect projection layout {name}")
                     b[suffix] = (w, sc)
                 self.blocks.append(b)
         self.kv = torch.zeros((36, 2, cap, 8, 128), device="cuda", dtype=torch.float16)
@@ -258,9 +303,9 @@ class Qwen:
 
 
 @torch.inference_mode()
-def smoke():
+def smoke(w4a4=False):
     tok = tokenizer()
-    model = Qwen()
+    model = Qwen(w4a4=w4a4)
     print("loaded", torch.cuda.memory_allocated() / 2**20, flush=True)
     model.graph()
     print("captured", flush=True)
@@ -282,4 +327,6 @@ def smoke():
 
 if __name__ == "__main__":
     with torch.cuda.stream(torch.cuda.Stream()):
-        smoke()
+        parser = argparse.ArgumentParser()
+        parser.add_argument("--w4a4", action="store_true")
+        smoke(parser.parse_args().w4a4)

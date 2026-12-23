@@ -97,16 +97,20 @@ class Handler(BaseHTTPRequestHandler):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--port", type=int, required=True)
+    parser.add_argument("--w4a4", action="store_true")
     arg = parser.parse_args()
+    if arg.w4a4:
+        MODEL = "Qwen3-4B-W4A4-CR"
     with torch.inference_mode(), torch.cuda.stream(torch.cuda.Stream()):
         tok = tokenizer()
         assert torch.cuda.get_device_capability() == (7, 5)
-        model = Qwen()
+        model = Qwen(w4a4=arg.w4a4)
         model.graph()
         print(
             torch.cuda.get_device_name(),
             MODEL,
-            "KV FP16 2560, Strata primitives, DP4A + torch._int_mm",
+            "KV FP16 2560, Strata primitives",
+            "CUTLASS Turing INT4" if arg.w4a4 else "DP4A + torch._int_mm",
             flush=True,
         )
         with HTTPServer(("127.0.0.1", arg.port), Handler) as server:

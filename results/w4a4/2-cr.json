@@ -1,0 +1,211 @@
+{
+  "cmd": [
+    ".venv\\Scripts\\python.exe",
+    "-u",
+    "scripts/serve_cr.py",
+    "--port",
+    "55922"
+  ],
+  "samples": [
+    {
+      "start_ns": 1798023849702635500,
+      "engine": "cr",
+      "block": 2,
+      "sample": 0,
+      "expected": 512,
+      "wall_s": 2.7991571000020485,
+      "output_sha256": "e9987578c1b7724ed4a9cf49f355c09600e9e4c04719154da85dd82d54f088a6",
+      "usage": {
+        "prompt_tokens": 512,
+        "completion_tokens": 128,
+        "total_tokens": 640
+      },
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 512,
+        "predicted_n": 128,
+        "prompt_ms": 190.45587158203125,
+        "predicted_ms": 2603.931640625,
+        "prompt_per_second": 2688.2867708254216,
+        "predicted_per_second": 48.77240170925426
+      },
+      "finish": "length",
+      "text": "1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46"
+    },
+    {
+      "start_ns": 1798023852513046600,
+      "engine": "cr",
+      "block": 2,
+      "sample": 0,
+      "expected": 2048,
+      "wall_s": 3.358093500006362,
+      "output_sha256": "e9987578c1b7724ed4a9cf49f355c09600e9e4c04719154da85dd82d54f088a6",
+      "usage": {
+        "prompt_tokens": 2048,
+        "completion_tokens": 128,
+        "total_tokens": 2176
+      },
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 2048,
+        "predicted_n": 128,
+        "prompt_ms": 767.8507080078125,
+        "predicted_ms": 2580.388427734375,
+        "prompt_per_second": 2667.185142426362,
+        "predicted_per_second": 49.21739635590761
+      },
+      "finish": "length",
+      "text": "1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46"
+    },
+    {
+      "start_ns": 1798023855871851900,
+      "engine": "cr",
+      "block": 2,
+      "sample": 1,
+      "expected": 2048,
+      "wall_s": 3.3767026999994414,
+      "output_sha256": "e9987578c1b7724ed4a9cf49f355c09600e9e4c04719154da85dd82d54f088a6",
+      "usage": {
+        "prompt_tokens": 2048,
+        "completion_tokens": 128,
+        "total_tokens": 2176
+      },
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 2048,
+        "predicted_n": 128,
+        "prompt_ms": 767.5966796875,
+        "predicted_ms": 2591.939208984375,
+        "prompt_per_second": 2668.067820243531,
+        "predicted_per_second": 48.99806274768445
+      },
+      "finish": "length",
+      "text": "1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46"
+    },
+    {
+      "start_ns": 1798023859248891000,
+      "engine": "cr",
+      "block": 2,
+      "sample": 1,
+      "expected": 512,
+      "wall_s": 2.806708999996772,
+      "output_sha256": "e9987578c1b7724ed4a9cf49f355c09600e9e4c04719154da85dd82d54f088a6",
+      "usage": {
+        "prompt_tokens": 512,
+        "completion_tokens": 128,
+        "total_tokens": 640
+      },
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 512,
+        "predicted_n": 128,
+        "prompt_ms": 186.68194580078125,
+        "predicted_ms": 2597.011474609375,
+        "prompt_per_second": 2742.6326515065566,
+        "predicted_per_second": 48.902363829217386
+      },
+      "finish": "length",
+      "text": "1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46"
+    },
+    {
+      "start_ns": 1798023862055831800,
+      "engine": "cr",
+      "block": 2,
+      "sample": 2,
+      "expected": 512,
+      "wall_s": 2.79592409999168,
+      "output_sha256": "e9987578c1b7724ed4a9cf49f355c09600e9e4c04719154da85dd82d54f088a6",
+      "usage": {
+        "prompt_tokens": 512,
+        "completion_tokens": 128,
+        "total_tokens": 640
+      },
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 512,
+        "predicted_n": 128,
+        "prompt_ms": 189.3560333251953,
+        "predicted_ms": 2601.365478515625,
+        "prompt_per_second": 2703.901169711894,
+        "predicted_per_second": 48.82051409111032
+      },
+      "finish": "length",
+      "text": "1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46"
+    },
+    {
+      "start_ns": 1798023864853410200,
+      "engine": "cr",
+      "block": 2,
+      "sample": 2,
+      "expected": 2048,
+      "wall_s": 3.392421500000637,
+      "output_sha256": "e9987578c1b7724ed4a9cf49f355c09600e9e4c04719154da85dd82d54f088a6",
+      "usage": {
+        "prompt_tokens": 2048,
+        "completion_tokens": 128,
+        "total_tokens": 2176
+      },
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 2048,
+        "predicted_n": 128,
+        "prompt_ms": 773.7389526367188,
+        "predicted_ms": 2605.422119140625,
+        "prompt_per_second": 2646.8875491157605,
+        "predicted_per_second": 48.74450058092307
+      },
+      "finish": "length",
+      "text": "1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46"
+    },
+    {
+      "start_ns": 1798023868246386000,
+      "engine": "cr",
+      "block": 2,
+      "sample": 3,
+      "expected": 2048,
+      "wall_s": 3.402664499997627,
+      "output_sha256": "e9987578c1b7724ed4a9cf49f355c09600e9e4c04719154da85dd82d54f088a6",
+      "usage": {
+        "prompt_tokens": 2048,
+        "completion_tokens": 128,
+        "total_tokens": 2176
+      },
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 2048,
+        "predicted_n": 128,
+        "prompt_ms": 777.13818359375,
+        "predicted_ms": 2612.303466796875,
+        "prompt_per_second": 2635.3099657635594,
+        "predicted_per_second": 48.616097484157706
+      },
+      "finish": "length",
+      "text": "1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46"
+    },
+    {
+      "start_ns": 1798023871649784400,
+      "engine": "cr",
+      "block": 2,
+      "sample": 3,
+      "expected": 512,
+      "wall_s": 2.7992811000003712,
+      "output_sha256": "e9987578c1b7724ed4a9cf49f355c09600e9e4c04719154da85dd82d54f088a6",
+      "usage": {
+        "prompt_tokens": 512,
+        "completion_tokens": 128,
+        "total_tokens": 640
+      },
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 512,
+        "predicted_n": 128,
+        "prompt_ms": 188.80230712890625,
+        "predicted_ms": 2605.482666015625,
+        "prompt_per_second": 2711.8312683034537,
+        "predicted_per_second": 48.74336784370623
+      },
+      "finish": "length",
+      "text": "1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46"
+    }
+  ]
+}

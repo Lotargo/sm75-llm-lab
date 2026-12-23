@@ -7,7 +7,7 @@ import sys
 import torch
 import torch.nn.functional as F
 from convert_cr import BASE, SRC
-from qwen_cr import Qwen, tokenizer
+from qwen_cr import Device, Device4, Qwen, tokenizer
 from safetensors import safe_open
 
 TEXT = (
@@ -84,6 +84,31 @@ def ref(ids):
         return states, y.cpu()
 
 
+def unpack(q):
+    return torch.stack(((q << 4) >> 4, q >> 4), -1).flatten(1)
+
+
+class Control(Device):
+    """Quality only. Expand the INT4 codes for an exact INT8 dot product."""
+
+    def __init__(self, mode):
+        super().__init__()
+        self.weights4 = mode in ("w4a8", "w4check")
+        self.act4 = Device4() if mode in ("w8a4", "w4check") else None
+
+    def pack(self, x):
+        if self.act4 is None:
+            return super().pack(x)
+        q, s = self.act4.pack(x)
+        return unpack(q), s[:, None]
+
+    def linear(self, packed, weight):
+        w, s = weight
+        if self.weights4:
+            w, s = unpack(w), s[:, None]
+        return super().linear(packed, (w, s))
+
+
 @torch.inference_mode()
 def main():
     torch.set_num_threads(4)
@@ -98,7 +123,12 @@ def main():
         OUT / "ref.pt", map_location="cpu", weights_only=True
     )
     assert ids == ref_ids
-    model = Qwen(cap=512)
+    mode = sys.argv[1]
+    assert mode in ("w4", "cr", "w4a8", "w8a4", "w4check")
+    w4 = mode in ("w4", "w4a8", "w4check")
+    model = Qwen(cap=512, w4a4=w4)
+    if mode in ("w4a8", "w8a4", "w4check"):
+        model.gpu = Control(mode)
     observed = []
     z = model.forward(torch.tensor(ids, device="cuda"), collect=observed)
     diff = []
@@ -137,7 +167,7 @@ def main():
         "nll_cr": F.nll_loss(b, truth).item(),
     }
     assert torch.isfinite(b).all() and torch.isfinite(a).all()
-    (OUT / "quality.json").write_text(
+    (OUT / ("quality.json" if mode == "cr" else f"quality-{mode}.json")).write_text(
         json.dumps(d, indent=2, ensure_ascii=False), encoding="utf8"
     )
     print({k: v for k, v in d.items() if k not in ("layers", "text", "token_ids")})

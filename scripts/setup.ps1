@@ -26,6 +26,8 @@ if (!(Test-Path '.venv/Scripts/python.exe')) {
 }
 uv pip install --python .venv/Scripts/python.exe transformers==4.57.6 tokenizers==0.22.2 sentencepiece==0.2.3 protobuf==4.25.8 pyyaml tqdm requests packaging regex safetensors==0.8.0 numpy==2.2.6
 if ($LASTEXITCODE) {throw 'converter dependencies'}
+uv pip install --python .venv/Scripts/python.exe --no-deps comfy-kitchen==0.2.31
+if ($LASTEXITCODE) {throw 'W4A4 dependency'}
 pwsh -NoProfile -File scripts/build-strata.ps1
 if ($LASTEXITCODE) {throw 'Strata tools'}
 pwsh -NoProfile -File scripts/build-cr.ps1

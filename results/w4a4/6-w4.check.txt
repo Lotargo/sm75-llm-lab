@@ -1,0 +1,5 @@
+Okay, here's the list of the first 8 prime numbers listed in order. The prime numbers are:
+
+3, 5, 7, 11, 13, 17, 19, 29
+
+These are the first 8 prime numbers in order. The numbers are

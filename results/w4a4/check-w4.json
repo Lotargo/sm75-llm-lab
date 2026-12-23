@@ -1,0 +1,201 @@
+{
+  "gpu": "NVIDIA GeForce RTX 2070 Super",
+  "torch": "2.12.1+cu130",
+  "comfy_kitchen": "0.2.31",
+  "fp64_sample_codes": 1916928,
+  "code_diff_by_one": 0,
+  "max_relative_scale_error": 1.4629554812017886e-07,
+  "unmodified_tensors": 146,
+  "exact_integer_cases": 25,
+  "tests": [
+    {
+      "m": 1,
+      "n": 4096,
+      "k": 2560,
+      "checked": 17,
+      "max_code_diff": 0.0
+    },
+    {
+      "m": 17,
+      "n": 4096,
+      "k": 2560,
+      "checked": 51,
+      "max_code_diff": 0.0
+    },
+    {
+      "m": 256,
+      "n": 4096,
+      "k": 2560,
+      "checked": 51,
+      "max_code_diff": 0.0
+    },
+    {
+      "m": 512,
+      "n": 4096,
+      "k": 2560,
+      "checked": 51,
+      "max_code_diff": 0.0
+    },
+    {
+      "m": 2048,
+      "n": 4096,
+      "k": 2560,
+      "checked": 51,
+      "max_code_diff": 0.0
+    },
+    {
+      "m": 1,
+      "n": 1024,
+      "k": 2560,
+      "checked": 17,
+      "max_code_diff": 0.0
+    },
+    {
+      "m": 17,
+      "n": 1024,
+      "k": 2560,
+      "checked": 51,
+      "max_code_diff": 0.0
+    },
+    {
+      "m": 256,
+      "n": 1024,
+      "k": 2560,
+      "checked": 51,
+      "max_code_diff": 0.0
+    },
+    {
+      "m": 512,
+      "n": 1024,
+      "k": 2560,
+      "checked": 51,
+      "max_code_diff": 0.0
+    },
+    {
+      "m": 2048,
+      "n": 1024,
+      "k": 2560,
+      "checked": 51,
+      "max_code_diff": 0.0
+    },
+    {
+      "m": 1,
+      "n": 2560,
+      "k": 4096,
+      "checked": 17,
+      "max_code_diff": 0.0
+    },
+    {
+      "m": 17,
+      "n": 2560,
+      "k": 4096,
+      "checked": 51,
+      "max_code_diff": 0.0
+    },
+    {
+      "m": 256,
+      "n": 2560,
+      "k": 4096,
+      "checked": 51,
+      "max_code_diff": 0.0
+    },
+    {
+      "m": 512,
+      "n": 2560,
+      "k": 4096,
+      "checked": 51,
+      "max_code_diff": 0.0
+    },
+    {
+      "m": 2048,
+      "n": 2560,
+      "k": 4096,
+      "checked": 51,
+      "max_code_diff": 0.0
+    },
+    {
+      "m": 1,
+      "n": 9728,
+      "k": 2560,
+      "checked": 17,
+      "max_code_diff": 0.0
+    },
+    {
+      "m": 17,
+      "n": 9728,
+      "k": 2560,
+      "checked": 51,
+      "max_code_diff": 0.0
+    },
+    {
+      "m": 256,
+      "n": 9728,
+      "k": 2560,
+      "checked": 51,
+      "max_code_diff": 0.0
+    },
+    {
+      "m": 512,
+      "n": 9728,
+      "k": 2560,
+      "checked": 51,
+      "max_code_diff": 0.0
+    },
+    {
+      "m": 2048,
+      "n": 9728,
+      "k": 2560,
+      "checked": 51,
+      "max_code_diff": 0.0
+    },
+    {
+      "m": 1,
+      "n": 2560,
+      "k": 9728,
+      "checked": 17,
+      "max_code_diff": 0.0
+    },
+    {
+      "m": 17,
+      "n": 2560,
+      "k": 9728,
+      "checked": 51,
+      "max_code_diff": 0.0
+    },
+    {
+      "m": 256,
+      "n": 2560,
+      "k": 9728,
+      "checked": 51,
+      "max_code_diff": 0.0
+    },
+    {
+      "m": 512,
+      "n": 2560,
+      "k": 9728,
+      "checked": 51,
+      "max_code_diff": 0.0
+    },
+    {
+      "m": 2048,
+      "n": 2560,
+      "k": 9728,
+      "checked": 51,
+      "max_code_diff": 0.0
+    }
+  ],
+  "prompts": [
+    "List the first 8 prime numbers. Output only the numbers separated by commas.",
+    "Сколько будет 37 умножить на 12? Напиши только число."
+  ],
+  "answers": {
+    "cr": [
+      "2,3,5,7,11,13,17,19",
+      "444"
+    ],
+    "w4": [
+      "Okay, here's the list of the first 8 prime numbers listed in order. The prime numbers are:\n\n3, 5, 7, 11, 13, 17, 19, 29\n\nThese are the first 8 prime numbers in order. The numbers are",
+      "Её умножение с 37 на 12 — это 37 умножать на 12 — это 44.  \nТак как 37 умножить на 12 — это 44 — 37 — 12"
+    ]
+  }
+}

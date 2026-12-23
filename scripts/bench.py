@@ -51,11 +51,12 @@ def prompt(tok, n, variant):
 
 
 def args_for(engine, port):
-    if engine == "cr":
+    if engine in ("cr", "w4"):
         return [
             str(Path(".venv/Scripts/python.exe")),
             "-u",
             "scripts/serve_cr.py",
+            *(["--w4a4"] if engine == "w4" else []),
             "--port",
             str(port),
         ]
@@ -182,7 +183,7 @@ def run(engine, block, folder, reps, prompts):
                         tm["predicted_n"],
                         round(tm["prompt_per_second"], 1),
                         round(tm["predicted_per_second"], 2),
-                        content[:18],
+                        ascii(content[:18]),
                         flush=True,
                     )
                     out.append(row)
@@ -232,7 +233,7 @@ if __name__ == "__main__":
     )
     try:
         for block, engine in enumerate(a.order.split(","), 1):
-            assert engine in ("cr", "ll")
+            assert engine in ("cr", "ll", "w4")
             run(engine, block, a.folder, a.reps, prompts)
             time.sleep(3)
     finally:

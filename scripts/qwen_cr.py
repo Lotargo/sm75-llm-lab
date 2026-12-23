@@ -3,6 +3,7 @@
 import argparse
 import ctypes as C
 import json
+from contextlib import ExitStack
 
 import torch
 import torch.nn.functional as F
@@ -154,7 +155,7 @@ def tokenizer():
 
 
 class Qwen:
-    def __init__(self, cap=2560, w4a4=False, source=None):
+    def __init__(self, cap=2560, w4a4=False, source=None, tq=None, host_kv=False):
         config()
         self.gpu = Device4() if w4a4 else Device()
         self.cap = cap
@@ -162,12 +163,29 @@ class Qwen:
         self.pos = torch.arange(cap, device="cuda")
         self.embed = None
         self.blocks = []
-        with (
-            source
-            if source is not None
-            else safe_open(W4DST if w4a4 else DST, framework="pt")
-        ) as f:
-            assert len(f.keys()) == 902
+        self.trellis = None
+        with ExitStack() as stack:
+            if tq:
+                from convert_tq import FF, MODEL
+                from tq_runtime import Trellis
+
+                if w4a4 or source is not None or not set(tq) <= set(FF):
+                    raise ValueError("Invalid trellis selection")
+                self.trellis = Trellis()
+                tf = stack.enter_context(safe_open(MODEL, framework="pt"))
+                assert (
+                    tf.metadata()["format"] == "qwen3-dense-tq67-cr-v1"
+                    and len(tf.keys()) == 794
+                )
+            if tq and set(tq) == set(FF):
+                f = tf
+            else:
+                f = stack.enter_context(
+                    source
+                    if source is not None
+                    else safe_open(W4DST if w4a4 else DST, framework="pt")
+                )
+                assert len(f.keys()) == 902
             self.embed = f.get_tensor("model.embed_tokens.weight").cuda()
             self.last = f.get_tensor("model.norm.weight").cuda().float()
             for i in range(36):
@@ -190,15 +208,6 @@ class Qwen:
                     "mlp.down_proj",
                 ):
                     name = prefix + suffix + "."
-                    assert json.loads(
-                        bytes(f.get_tensor(name + "comfy_quant").tolist())
-                    ) == (W4META if w4a4 else META)
-                    w = f.get_tensor(name + "weight").cuda()
-                    sc = f.get_tensor(name + "weight_scale").cuda()
-                    assert (
-                        sc.shape == ((w.size(0),) if w4a4 else (w.size(0), 1))
-                        and sc.dtype == torch.float32
-                    )
                     n, k = {
                         "self_attn.q_proj": (4096, 2560),
                         "self_attn.k_proj": (1024, 2560),
@@ -208,19 +217,63 @@ class Qwen:
                         "mlp.up_proj": (9728, 2560),
                         "mlp.down_proj": (2560, 9728),
                     }[suffix]
+                    if tq and suffix in tq:
+                        packed = tf.get_tensor(name + "tq")
+                        sign = tf.get_tensor(name + "sign")
+                        assert (
+                            packed.shape == (n, k // 128, 2 + 4 * FF[suffix])
+                            and packed.dtype == torch.uint8
+                        )
+                        assert sign.shape == (k,) and sign.dtype == torch.int8
+                        b[suffix] = (packed.cuda(), sign.cuda().float())
+                        continue
+                    assert json.loads(
+                        bytes(f.get_tensor(name + "comfy_quant").tolist())
+                    ) == (W4META if w4a4 else META)
+                    w = f.get_tensor(name + "weight").cuda()
+                    sc = f.get_tensor(name + "weight_scale").cuda()
+                    assert (
+                        sc.shape == ((w.size(0),) if w4a4 else (w.size(0), 1))
+                        and sc.dtype == torch.float32
+                    )
                     if w.dtype != torch.int8 or w.shape != (n, k // 2 if w4a4 else k):
                         raise ValueError(f"Incorrect projection layout {name}")
                     b[suffix] = (w, sc)
+                if tq and "mlp.gate_proj" in tq and "mlp.up_proj" in tq:
+                    assert torch.equal(b["mlp.gate_proj"][1], b["mlp.up_proj"][1])
                 self.blocks.append(b)
-        self.kv = torch.zeros((36, 2, cap, 8, 128), device="cuda", dtype=torch.float16)
+        self.kv = torch.zeros(
+            (36, 2, cap, 8, 128),
+            device="cpu" if host_kv else "cuda",
+            dtype=torch.float16,
+        )
 
-    def forward(self, ids, step=None, collect=None):
+    def feed_forward(self, x, block):
+        # Gate and up share a rotation. Diagnostic mixed modes may select only one.
+        cached = {}
+
+        def proj(z, name):
+            w = block[name]
+            is_tq = w[0].ndim == 3
+            if is_tq not in cached:
+                cached[is_tq] = (
+                    self.trellis.rotate(z, w[1]) if is_tq else self.gpu.pack(z)
+                )
+            return (self.trellis if is_tq else self.gpu).linear(cached[is_tq], w)
+
+        g = proj(x, "mlp.gate_proj")
+        u = proj(x, "mlp.up_proj")
+        self.gpu.launch("silu", [g], g.numel())
+        cached.clear()
+        return proj(g * u, "mlp.down_proj")
+
+    def forward(self, ids, step=None, collect=None, offset=0):
         d = self.gpu
         t = ids.shape[0]
-        assert t <= self.cap
+        assert 0 <= offset and offset + t <= self.cap
         h = F.embedding(ids, self.embed).float()
         if step is None:
-            c, s = self.cos[:t], self.sin[:t]
+            c, s = self.cos[offset : offset + t], self.sin[offset : offset + t]
         else:
             assert t == 1
             c = self.cos.index_select(0, step)
@@ -235,13 +288,22 @@ class Qwen:
             k = rotate(d.norm(k, b["self_attn.k_norm"]), c, s).half()
             kk, vv = self.kv[i].unbind(0)
             if step is None:
-                kk[:t].copy_(k)
-                vv[:t].copy_(v)
+                end = offset + t
+                kk[offset:end].copy_(k)
+                vv[offset:end].copy_(v)
+                if not kk.is_cuda:
+                    kk, vv = kk[:end].cuda(), vv[:end].cuda()
+                mask = None
+                if offset:
+                    from torch.nn.attention.bias import causal_lower_right
+
+                    mask = causal_lower_right(t, end)
                 a = F.scaled_dot_product_attention(
                     q.transpose(0, 1)[None],
-                    k.repeat_interleave(4, dim=1).transpose(0, 1)[None],
-                    v.repeat_interleave(4, dim=1).transpose(0, 1)[None],
-                    is_causal=True,
+                    kk[:end].repeat_interleave(4, dim=1).transpose(0, 1)[None],
+                    vv[:end].repeat_interleave(4, dim=1).transpose(0, 1)[None],
+                    attn_mask=mask,
+                    is_causal=not offset,
                 )
                 a = a[0].transpose(0, 1).reshape(t, 4096).float()
             else:
@@ -255,11 +317,7 @@ class Qwen:
                     .float()
                 )
             h = h + d.linear(d.pack(a), b["self_attn.o_proj"])
-            ff = d.pack(d.norm(h, b["post_attention_layernorm"]))
-            g = d.linear(ff, b["mlp.gate_proj"])
-            u = d.linear(ff, b["mlp.up_proj"])
-            d.launch("silu", [g], g.numel())
-            h = h + d.linear(d.pack(g * u), b["mlp.down_proj"])
+            h = h + self.feed_forward(d.norm(h, b["post_attention_layernorm"]), b)
             if collect is not None:
                 collect.append(h.clone())
         y = d.norm(h if collect is not None else h[-1:], self.last)
@@ -267,7 +325,27 @@ class Qwen:
             return y
         return d.lm_head(y, self.embed)
 
+    def greedy(self, ids, limit):
+        # No graph required. A CPU cache lets the larger control fit 16K on 8 GiB.
+        assert 0 < len(ids) and len(ids) + limit <= self.cap
+        inp = torch.tensor(ids, device="cuda")
+        for start in range(0, len(ids), 512):
+            logits = self.forward(inp[start : start + 512], offset=start)
+        out = []
+        for _ in range(limit):
+            if not torch.isfinite(logits).all():
+                raise RuntimeError("Nonfinite logits")
+            token = logits.argmax(-1)
+            val = token.item()
+            if val in (151643, 151645):
+                return out, "stop"
+            out.append(val)
+            if len(out) < limit:
+                logits = self.forward(token, offset=len(ids) + len(out) - 1)
+        return out, "length"
+
     def graph(self):
+        assert self.kv.is_cuda
         self.token = torch.zeros(1, dtype=torch.long, device="cuda")
         self.index = torch.zeros_like(self.token)
         for _ in range(3):
@@ -286,7 +364,9 @@ class Qwen:
         ev = [torch.cuda.Event(enable_timing=True) for _ in range(3)]
         self.index.fill_(len(prompt))
         ev[0].record()
-        logits = self.forward(inp)
+        chunk = 512 if len(prompt) > 2560 else len(prompt)
+        for offset in range(0, len(prompt), chunk):
+            logits = self.forward(inp[offset : offset + chunk], offset=offset)
         self.token.copy_(logits.argmax(-1))
         out[:1].copy_(self.token)
         ev[1].record()

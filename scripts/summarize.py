@@ -19,6 +19,7 @@ keys = (
     "wall_s",
     "prefill_ms",
     "decode_ms",
+    "engine_decode_tps",
     "output_sha256",
 )
 for path in sorted(folder.glob("[0-9]*-*.json")):
@@ -36,7 +37,10 @@ for path in sorted(folder.glob("[0-9]*-*.json")):
             continue
         r.update(
             prompt_tps=tm["prompt_per_second"],
-            decode_tps=tm["predicted_per_second"],
+            # llama.cpp counts 127 intervals for a 128-token completion.
+            # Use the same numerator for both engines and preserve their own rates.
+            decode_tps=1000 * u["completion_tokens"] / tm["predicted_ms"],
+            engine_decode_tps=tm["predicted_per_second"],
             prefill_ms=tm["prompt_ms"],
             decode_ms=tm["predicted_ms"],
         )
@@ -67,7 +71,7 @@ for size in [512, 2048]:
         pairs[e] = [(r["sample"], r["output_sha256"]) for r in runs]
         stats[e] = {
             "count": len(runs),
-            **{k: summarize([r[k] for r in runs]) for k in keys[4:9]},
+            **{k: summarize([r[k] for r in runs]) for k in keys[4:10]},
         }
     assert [a for a, _ in pairs["rs"]] == [a for a, _ in pairs["ll"]]
     stats["equal_output_pairs"] = sum(
@@ -80,7 +84,7 @@ for size in [512, 2048]:
     result[size] = stats
     print(size, stats["equal_output_pairs"], "matching pairs")
     for e in ("rs", "ll"):
-        print(e, *(stats[e][k]["median"] for k in keys[4:9]))
+        print(e, *(stats[e][k]["median"] for k in keys[4:10]))
     print(stats["rs_vs_ll_percent"])
 (folder / "summary.json").write_text(
     json.dumps(result, indent=2) + "\n", encoding="utf8"

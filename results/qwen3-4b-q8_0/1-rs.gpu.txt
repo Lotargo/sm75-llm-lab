@@ -1,0 +1,3 @@
+[19:34:41] cuda device 0: NVIDIA GeForce RTX 2070 Super, sm_75 (Turing, m16n8k8)
+[19:34:45] GPU memory: 4507 MB for weights and state (KV 360 MB for 2560 tokens, prefill 48 MB)
+[19:34:46] settings: ctx 2560, kv f16, chunk 512 (flag), mtp 0 (flag), short 32 (default), threads 6 (flag), cache-ram 0 MB

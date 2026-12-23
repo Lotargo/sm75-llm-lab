@@ -1,0 +1,10 @@
+0.00.076.458 I   Device 0: NVIDIA GeForce RTX 2070 Super, compute capability 7.5, VMM: yes, VRAM: 8022 MiB
+0.00.980.579 I llama_model_loader: - type  f32:  145 tensors
+0.00.980.580 I llama_model_loader: - type q8_0:  253 tensors
+0.01.138.323 W load: control-looking token: 128247 '</s>' was not control-type; this is probably a bug in the model. its type will be overridden
+0.01.768.683 I load_tensors: offloaded 37/37 layers to GPU
+0.01.768.729 I load_tensors:        CUDA0 model buffer size =  4076.43 MiB
+0.03.873.893 I llama_context: n_ctx                 = 2560
+0.03.873.895 I llama_context: flash_attn            = enabled
+0.03.887.643 I llama_kv_cache:      CUDA0 KV buffer size =   360.00 MiB
+0.03.901.169 I sched_reserve:      CUDA0 compute buffer size =    74.51 MiB

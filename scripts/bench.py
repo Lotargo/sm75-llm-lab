@@ -80,6 +80,8 @@ def args_for(engine, port):
         str(LLAMA),
         "-m",
         str(MODEL),
+        "-lv",
+        "4",
         "--host",
         "127.0.0.1",
         "--port",

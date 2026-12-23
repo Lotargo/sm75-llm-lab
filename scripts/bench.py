@@ -13,7 +13,6 @@ from urllib.request import ProxyHandler, Request, build_opener
 ROOT = Path(__file__).resolve().parents[1]
 os.chdir(ROOT)
 MODEL = Path("models/Qwen3-4B-Q8_0.gguf")
-RUST = Path("vendor/RustingStrata/target/release/rustingstrata.exe")
 LLAMA = Path("work/llama/bin/llama-server.exe")
 HTTP = build_opener(ProxyHandler({}))
 TOKENS = 128
@@ -52,29 +51,13 @@ def prompt(tok, n, variant):
 
 
 def args_for(engine, port):
-    if engine == "rs":
+    if engine == "cr":
         return [
-            str(RUST),
-            "serve",
-            "--addr",
-            f"127.0.0.1:{port}",
-            "--model",
-            str(MODEL),
-            "--gpu",
-            "--backend",
-            "cuda",
-            "--kv",
-            "f16",
-            "--ctx",
-            "2560",
-            "--chunk",
-            "512",
-            "--threads",
-            "6",
-            "--cache-ram",
-            "0",
-            "--mtp",
-            "0",
+            str(Path(".venv/Scripts/python.exe")),
+            "-u",
+            "scripts/serve_cr.py",
+            "--port",
+            str(port),
         ]
     return [
         str(LLAMA),
@@ -224,7 +207,7 @@ def run(engine, block, folder, reps, prompts):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("folder", type=Path)
-    parser.add_argument("--order", default="rs,ll,ll,rs")
+    parser.add_argument("--order", default="cr,ll,ll,cr")
     parser.add_argument("--reps", type=int, default=3)
     a = parser.parse_args()
     a.folder.mkdir(parents=True, exist_ok=False)
@@ -249,7 +232,7 @@ if __name__ == "__main__":
     )
     try:
         for block, engine in enumerate(a.order.split(","), 1):
-            assert engine in ("rs", "ll")
+            assert engine in ("cr", "ll")
             run(engine, block, a.folder, a.reps, prompts)
             time.sleep(3)
     finally:

@@ -1,0 +1,21 @@
+"""Run a single local user prompt without starting a server."""
+
+import argparse
+
+import torch
+from qwen_cr import Qwen, encode, tokenizer
+
+if __name__ == "__main__":
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("message")
+    cli.add_argument("--max-tokens", type=int, default=128)
+    args = cli.parse_args()
+    tok = tokenizer()
+    ids = encode(tok, args.message)
+    if not 1 <= args.max_tokens <= 2560 - len(ids):
+        cli.error("Input and output together must fit in 2560 tokens.")
+    with torch.inference_mode(), torch.cuda.stream(torch.cuda.Stream()):
+        model = Qwen()
+        model.graph()
+        output, _, _ = model.generate(ids, args.max_tokens)
+        print(tok.decode(output, skip_special_tokens=True))

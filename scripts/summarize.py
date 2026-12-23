@@ -59,13 +59,14 @@ def summarize(values):
     }
 
 
+candidate = "cr" if any(r["engine"] == "cr" for r in rows) else "rs"
 result = {}
 for size in [512, 2048]:
     subset = [r for r in rows if r["expected"] == size]
     assert subset
     pairs = {}
     stats = {}
-    for e in ["rs", "ll"]:
+    for e in [candidate, "ll"]:
         runs = [r for r in subset if r["engine"] == e]
         assert runs
         pairs[e] = [(r["sample"], r["output_sha256"]) for r in runs]
@@ -73,19 +74,21 @@ for size in [512, 2048]:
             "count": len(runs),
             **{k: summarize([r[k] for r in runs]) for k in keys[4:10]},
         }
-    assert [a for a, _ in pairs["rs"]] == [a for a, _ in pairs["ll"]]
+    assert [a for a, _ in pairs[candidate]] == [a for a, _ in pairs["ll"]]
     stats["equal_output_pairs"] = sum(
-        a == b for a, b in zip(pairs["rs"], pairs["ll"], strict=True)
+        a == b for a, b in zip(pairs[candidate], pairs["ll"], strict=True)
     )
-    stats["rs_vs_ll_percent"] = {
-        k: round(100 * (stats["rs"][k]["median"] / stats["ll"][k]["median"] - 1), 2)
+    stats[f"{candidate}_vs_ll_percent"] = {
+        k: round(
+            100 * (stats[candidate][k]["median"] / stats["ll"][k]["median"] - 1), 2
+        )
         for k in ("prompt_tps", "decode_tps", "wall_s")
     }
     result[size] = stats
     print(size, stats["equal_output_pairs"], "matching pairs")
-    for e in ("rs", "ll"):
+    for e in (candidate, "ll"):
         print(e, *(stats[e][k]["median"] for k in keys[4:10]))
-    print(stats["rs_vs_ll_percent"])
+    print(stats[f"{candidate}_vs_ll_percent"])
 (folder / "summary.json").write_text(
     json.dumps(result, indent=2) + "\n", encoding="utf8"
 )

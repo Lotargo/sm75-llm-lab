@@ -1,0 +1,2047 @@
+{
+  "source": "qwen3vl_4b_bf16.safetensors",
+  "source_sha256": "36f3ff447ef59201722e8f9ce6020c9819fdcfba6aa2608c4e09b1c0ce114e34",
+  "outputs": {
+    "int8": {
+      "file": "qwen3vl_4b-INT8-ConvRot-from-BF16.safetensors",
+      "bytes": 5246905376,
+      "sha256": "55c6fcadf30f158a8312b68c50e7ea72e58e0e0ab666cdda6b5d1b4fa34ac5c4"
+    },
+    "w4a4": {
+      "file": "qwen3vl_4b-W4A4-ConvRot-from-BF16.safetensors",
+      "bytes": 3430238244,
+      "sha256": "50336cd96c0e084fe09d83b6858fd34d702e0ecefe5411e80711f5b141c07fae"
+    }
+  },
+  "counts": {
+    "untouched": 461,
+    "untouched_equal_fp8": 461,
+    "vision": 315,
+    "vision_equal_fp8": 315
+  },
+  "sample_relative_l2": {
+    "fp8": 0.026441004116478036,
+    "int8_from_fp8": 0.02949780329492769,
+    "int8_from_bf16": 0.013106898872757221,
+    "w4a4_from_bf16": 0.23735134939712008
+  },
+  "matrices": [
+    {
+      "tensor": "model.layers.0.mlp.down_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026995331672439164,
+      "int8_from_fp8": 0.029209354011413773,
+      "int8_from_bf16": 0.011449774014426001,
+      "w4a4_from_bf16": 0.20707615097551113
+    },
+    {
+      "tensor": "model.layers.0.mlp.gate_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.0265908472006855,
+      "int8_from_fp8": 0.027863000285978216,
+      "int8_from_bf16": 0.008221377408266742,
+      "w4a4_from_bf16": 0.15068612769687953
+    },
+    {
+      "tensor": "model.layers.0.mlp.up_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026719120635964332,
+      "int8_from_fp8": 0.02792023390443654,
+      "int8_from_bf16": 0.008452549839959519,
+      "w4a4_from_bf16": 0.15293327758913253
+    },
+    {
+      "tensor": "model.layers.0.self_attn.k_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.02616341068135384,
+      "int8_from_fp8": 0.028000488868150694,
+      "int8_from_bf16": 0.00945674290984639,
+      "w4a4_from_bf16": 0.17157620815428806
+    },
+    {
+      "tensor": "model.layers.0.self_attn.o_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026919993544298904,
+      "int8_from_fp8": 0.029213190824163397,
+      "int8_from_bf16": 0.010703124131767728,
+      "w4a4_from_bf16": 0.19763324652509903
+    },
+    {
+      "tensor": "model.layers.0.self_attn.q_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026807917702849203,
+      "int8_from_fp8": 0.028136698791608218,
+      "int8_from_bf16": 0.00877253831116229,
+      "w4a4_from_bf16": 0.159143201621771
+    },
+    {
+      "tensor": "model.layers.0.self_attn.v_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.02667882827530872,
+      "int8_from_fp8": 0.028174123598916766,
+      "int8_from_bf16": 0.00898933888556314,
+      "w4a4_from_bf16": 0.16268919026207415
+    },
+    {
+      "tensor": "model.layers.1.mlp.down_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.025277396857675907,
+      "int8_from_fp8": 0.028556013429486028,
+      "int8_from_bf16": 0.0133376211592266,
+      "w4a4_from_bf16": 0.23932776728389252
+    },
+    {
+      "tensor": "model.layers.1.mlp.gate_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026458637656460914,
+      "int8_from_fp8": 0.027943377558845763,
+      "int8_from_bf16": 0.009037657121584037,
+      "w4a4_from_bf16": 0.16464639333118408
+    },
+    {
+      "tensor": "model.layers.1.mlp.up_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.02582133901076129,
+      "int8_from_fp8": 0.027174063879339242,
+      "int8_from_bf16": 0.008261488183190807,
+      "w4a4_from_bf16": 0.1533273269670691
+    },
+    {
+      "tensor": "model.layers.1.self_attn.k_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026707953546506506,
+      "int8_from_fp8": 0.027685651677724417,
+      "int8_from_bf16": 0.00790943489140543,
+      "w4a4_from_bf16": 0.14205230378950823
+    },
+    {
+      "tensor": "model.layers.1.self_attn.o_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.02680420956448957,
+      "int8_from_fp8": 0.02884840386894237,
+      "int8_from_bf16": 0.010134700279550164,
+      "w4a4_from_bf16": 0.182785156858256
+    },
+    {
+      "tensor": "model.layers.1.self_attn.q_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026923888152312482,
+      "int8_from_fp8": 0.02813015877478984,
+      "int8_from_bf16": 0.008211872864481455,
+      "w4a4_from_bf16": 0.15034707273476186
+    },
+    {
+      "tensor": "model.layers.1.self_attn.v_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026732276297390823,
+      "int8_from_fp8": 0.027999691670991488,
+      "int8_from_bf16": 0.00854079829013394,
+      "w4a4_from_bf16": 0.15630557188620595
+    },
+    {
+      "tensor": "model.layers.10.mlp.down_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.02535982109423243,
+      "int8_from_fp8": 0.02976178864569263,
+      "int8_from_bf16": 0.015540293237441024,
+      "w4a4_from_bf16": 0.28003804599453425
+    },
+    {
+      "tensor": "model.layers.10.mlp.gate_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026725957210685398,
+      "int8_from_fp8": 0.02801879812250947,
+      "int8_from_bf16": 0.008416855762292947,
+      "w4a4_from_bf16": 0.15169906453717003
+    },
+    {
+      "tensor": "model.layers.10.mlp.up_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.027391573279690863,
+      "int8_from_fp8": 0.029020212118524444,
+      "int8_from_bf16": 0.009440013831692209,
+      "w4a4_from_bf16": 0.17020664102944497
+    },
+    {
+      "tensor": "model.layers.10.self_attn.k_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026268510576589396,
+      "int8_from_fp8": 0.027658119526024514,
+      "int8_from_bf16": 0.008914152332448267,
+      "w4a4_from_bf16": 0.16225769556595515
+    },
+    {
+      "tensor": "model.layers.10.self_attn.o_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026801710906880483,
+      "int8_from_fp8": 0.03153005277369826,
+      "int8_from_bf16": 0.016369138061988368,
+      "w4a4_from_bf16": 0.29616536651383135
+    },
+    {
+      "tensor": "model.layers.10.self_attn.q_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026277789807299695,
+      "int8_from_fp8": 0.027939384860579,
+      "int8_from_bf16": 0.009329361326925004,
+      "w4a4_from_bf16": 0.1693981260325478
+    },
+    {
+      "tensor": "model.layers.10.self_attn.v_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026876674706406128,
+      "int8_from_fp8": 0.028295263328856082,
+      "int8_from_bf16": 0.0084117673949114,
+      "w4a4_from_bf16": 0.15395881047691656
+    },
+    {
+      "tensor": "model.layers.11.mlp.down_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026656922337571564,
+      "int8_from_fp8": 0.030529323152709214,
+      "int8_from_bf16": 0.014966782902294537,
+      "w4a4_from_bf16": 0.2720917406729614
+    },
+    {
+      "tensor": "model.layers.11.mlp.gate_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.0264836627273388,
+      "int8_from_fp8": 0.028264953408213604,
+      "int8_from_bf16": 0.009701636516616654,
+      "w4a4_from_bf16": 0.17689113113416916
+    },
+    {
+      "tensor": "model.layers.11.mlp.up_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.025955434195395515,
+      "int8_from_fp8": 0.02789582390357779,
+      "int8_from_bf16": 0.00998497949088841,
+      "w4a4_from_bf16": 0.17945585565953448
+    },
+    {
+      "tensor": "model.layers.11.self_attn.k_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026711414726424496,
+      "int8_from_fp8": 0.028021623205071046,
+      "int8_from_bf16": 0.008913028085699111,
+      "w4a4_from_bf16": 0.1624588613179345
+    },
+    {
+      "tensor": "model.layers.11.self_attn.o_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.02598027453610261,
+      "int8_from_fp8": 0.02845709770514294,
+      "int8_from_bf16": 0.012280022550727583,
+      "w4a4_from_bf16": 0.22335303478659077
+    },
+    {
+      "tensor": "model.layers.11.self_attn.q_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026379112882388738,
+      "int8_from_fp8": 0.02812473215078803,
+      "int8_from_bf16": 0.009694287923696619,
+      "w4a4_from_bf16": 0.175086089767026
+    },
+    {
+      "tensor": "model.layers.11.self_attn.v_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026805933569540107,
+      "int8_from_fp8": 0.02840370204116231,
+      "int8_from_bf16": 0.00883380328390032,
+      "w4a4_from_bf16": 0.16297577167663901
+    },
+    {
+      "tensor": "model.layers.12.mlp.down_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.02625778731551358,
+      "int8_from_fp8": 0.03092029714367482,
+      "int8_from_bf16": 0.01668687508390368,
+      "w4a4_from_bf16": 0.30189745655843764
+    },
+    {
+      "tensor": "model.layers.12.mlp.gate_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026546859699063254,
+      "int8_from_fp8": 0.027899808128726753,
+      "int8_from_bf16": 0.008316653172784337,
+      "w4a4_from_bf16": 0.15041711059951804
+    },
+    {
+      "tensor": "model.layers.12.mlp.up_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026178104171124327,
+      "int8_from_fp8": 0.027517933432698958,
+      "int8_from_bf16": 0.008758334085163926,
+      "w4a4_from_bf16": 0.1607217679607184
+    },
+    {
+      "tensor": "model.layers.12.self_attn.k_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026788379652737407,
+      "int8_from_fp8": 0.028151480829221417,
+      "int8_from_bf16": 0.00941566350224737,
+      "w4a4_from_bf16": 0.16995103424084648
+    },
+    {
+      "tensor": "model.layers.12.self_attn.o_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026324342358924037,
+      "int8_from_fp8": 0.030489678250492754,
+      "int8_from_bf16": 0.015498620488345199,
+      "w4a4_from_bf16": 0.28157813668697534
+    },
+    {
+      "tensor": "model.layers.12.self_attn.q_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.027043899531810182,
+      "int8_from_fp8": 0.02974640105652089,
+      "int8_from_bf16": 0.011989900802189158,
+      "w4a4_from_bf16": 0.2157891391393084
+    },
+    {
+      "tensor": "model.layers.12.self_attn.v_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026322741404351025,
+      "int8_from_fp8": 0.027921883170499817,
+      "int8_from_bf16": 0.009717154630100202,
+      "w4a4_from_bf16": 0.17597425908084627
+    },
+    {
+      "tensor": "model.layers.13.mlp.down_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026361628379844473,
+      "int8_from_fp8": 0.02979269844897762,
+      "int8_from_bf16": 0.014300654620000557,
+      "w4a4_from_bf16": 0.25990864314268197
+    },
+    {
+      "tensor": "model.layers.13.mlp.gate_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026528623309484498,
+      "int8_from_fp8": 0.028100902110631584,
+      "int8_from_bf16": 0.008949256746438502,
+      "w4a4_from_bf16": 0.16130958157644232
+    },
+    {
+      "tensor": "model.layers.13.mlp.up_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.025808057704277108,
+      "int8_from_fp8": 0.027409625305605364,
+      "int8_from_bf16": 0.009296527778469364,
+      "w4a4_from_bf16": 0.16858398160920848
+    },
+    {
+      "tensor": "model.layers.13.self_attn.k_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.02596058813839156,
+      "int8_from_fp8": 0.027464356379069698,
+      "int8_from_bf16": 0.008888738251117865,
+      "w4a4_from_bf16": 0.16085956786194108
+    },
+    {
+      "tensor": "model.layers.13.self_attn.o_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.02671334800517626,
+      "int8_from_fp8": 0.02964064777845553,
+      "int8_from_bf16": 0.012191345335131257,
+      "w4a4_from_bf16": 0.2206061109248767
+    },
+    {
+      "tensor": "model.layers.13.self_attn.q_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026808210931397288,
+      "int8_from_fp8": 0.02816317321225797,
+      "int8_from_bf16": 0.00824029556259294,
+      "w4a4_from_bf16": 0.1484643278494032
+    },
+    {
+      "tensor": "model.layers.13.self_attn.v_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026619636424516452,
+      "int8_from_fp8": 0.028213282343561883,
+      "int8_from_bf16": 0.009154097763547607,
+      "w4a4_from_bf16": 0.1660932030837044
+    },
+    {
+      "tensor": "model.layers.14.mlp.down_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026296686950994328,
+      "int8_from_fp8": 0.02938409447179463,
+      "int8_from_bf16": 0.013401235249086964,
+      "w4a4_from_bf16": 0.2419642606395832
+    },
+    {
+      "tensor": "model.layers.14.mlp.gate_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026270870787052272,
+      "int8_from_fp8": 0.02752855639908635,
+      "int8_from_bf16": 0.008508408238470488,
+      "w4a4_from_bf16": 0.15258408924196673
+    },
+    {
+      "tensor": "model.layers.14.mlp.up_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.0266262689987838,
+      "int8_from_fp8": 0.02791250230148793,
+      "int8_from_bf16": 0.008870767277113847,
+      "w4a4_from_bf16": 0.15994283328758813
+    },
+    {
+      "tensor": "model.layers.14.self_attn.k_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.0263066835456741,
+      "int8_from_fp8": 0.02815211679955824,
+      "int8_from_bf16": 0.009222374552237865,
+      "w4a4_from_bf16": 0.1680615520123287
+    },
+    {
+      "tensor": "model.layers.14.self_attn.o_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026093781728813645,
+      "int8_from_fp8": 0.03192655161124776,
+      "int8_from_bf16": 0.01788648596387608,
+      "w4a4_from_bf16": 0.32516476917313003
+    },
+    {
+      "tensor": "model.layers.14.self_attn.q_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.02651757764415896,
+      "int8_from_fp8": 0.02840264767191573,
+      "int8_from_bf16": 0.010057597159898426,
+      "w4a4_from_bf16": 0.1827733123435712
+    },
+    {
+      "tensor": "model.layers.14.self_attn.v_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026028542901736295,
+      "int8_from_fp8": 0.027627086428355926,
+      "int8_from_bf16": 0.009107605856941868,
+      "w4a4_from_bf16": 0.16697061709205574
+    },
+    {
+      "tensor": "model.layers.15.mlp.down_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.02622893046284258,
+      "int8_from_fp8": 0.0295551195431644,
+      "int8_from_bf16": 0.013630208499251274,
+      "w4a4_from_bf16": 0.24724167669451258
+    },
+    {
+      "tensor": "model.layers.15.mlp.gate_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.02634371563761812,
+      "int8_from_fp8": 0.028520767219348948,
+      "int8_from_bf16": 0.010850854000010993,
+      "w4a4_from_bf16": 0.19865634634696022
+    },
+    {
+      "tensor": "model.layers.15.mlp.up_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.025845642795260634,
+      "int8_from_fp8": 0.0279224359648308,
+      "int8_from_bf16": 0.0107642127686383,
+      "w4a4_from_bf16": 0.197568780702928
+    },
+    {
+      "tensor": "model.layers.15.self_attn.k_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026296924976398104,
+      "int8_from_fp8": 0.027739697871852764,
+      "int8_from_bf16": 0.008972259223728695,
+      "w4a4_from_bf16": 0.16124106738185254
+    },
+    {
+      "tensor": "model.layers.15.self_attn.o_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.025762831630320334,
+      "int8_from_fp8": 0.02990562148666777,
+      "int8_from_bf16": 0.014616693569048059,
+      "w4a4_from_bf16": 0.27029247840926157
+    },
+    {
+      "tensor": "model.layers.15.self_attn.q_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026115956284617662,
+      "int8_from_fp8": 0.02751415869519342,
+      "int8_from_bf16": 0.00865102050108577,
+      "w4a4_from_bf16": 0.15792683520421355
+    },
+    {
+      "tensor": "model.layers.15.self_attn.v_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.02656247253965674,
+      "int8_from_fp8": 0.027931581986601475,
+      "int8_from_bf16": 0.008637116783411145,
+      "w4a4_from_bf16": 0.15542438176486348
+    },
+    {
+      "tensor": "model.layers.16.mlp.down_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026425203436481245,
+      "int8_from_fp8": 0.03220268158302968,
+      "int8_from_bf16": 0.01852212733120166,
+      "w4a4_from_bf16": 0.33852535296591074
+    },
+    {
+      "tensor": "model.layers.16.mlp.gate_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.02664549946925121,
+      "int8_from_fp8": 0.028066708140995704,
+      "int8_from_bf16": 0.009026184864723919,
+      "w4a4_from_bf16": 0.16242351208814332
+    },
+    {
+      "tensor": "model.layers.16.mlp.up_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026416790142165424,
+      "int8_from_fp8": 0.028512862775404185,
+      "int8_from_bf16": 0.011083600304100232,
+      "w4a4_from_bf16": 0.20245841408172638
+    },
+    {
+      "tensor": "model.layers.16.self_attn.k_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026341061806262923,
+      "int8_from_fp8": 0.02830231465015551,
+      "int8_from_bf16": 0.010134390084450745,
+      "w4a4_from_bf16": 0.18406602336358063
+    },
+    {
+      "tensor": "model.layers.16.self_attn.o_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.025044918240546252,
+      "int8_from_fp8": 0.030711435380362563,
+      "int8_from_bf16": 0.017868073522927175,
+      "w4a4_from_bf16": 0.3169868276373065
+    },
+    {
+      "tensor": "model.layers.16.self_attn.q_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026495892974071136,
+      "int8_from_fp8": 0.02793539913909681,
+      "int8_from_bf16": 0.008792054862775725,
+      "w4a4_from_bf16": 0.1591732120278824
+    },
+    {
+      "tensor": "model.layers.16.self_attn.v_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026647919224716904,
+      "int8_from_fp8": 0.027898578572294067,
+      "int8_from_bf16": 0.008642357129637724,
+      "w4a4_from_bf16": 0.15644977752469838
+    },
+    {
+      "tensor": "model.layers.17.mlp.down_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026785534411091782,
+      "int8_from_fp8": 0.031721837897925535,
+      "int8_from_bf16": 0.01715456724881048,
+      "w4a4_from_bf16": 0.3119638140779837
+    },
+    {
+      "tensor": "model.layers.17.mlp.gate_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026297599558153938,
+      "int8_from_fp8": 0.028286519488981088,
+      "int8_from_bf16": 0.009488962855469248,
+      "w4a4_from_bf16": 0.17369443757087008
+    },
+    {
+      "tensor": "model.layers.17.mlp.up_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026830384475805737,
+      "int8_from_fp8": 0.028305174806094697,
+      "int8_from_bf16": 0.009755058298480328,
+      "w4a4_from_bf16": 0.17532052805595533
+    },
+    {
+      "tensor": "model.layers.17.self_attn.k_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026523525991706265,
+      "int8_from_fp8": 0.02827369378145249,
+      "int8_from_bf16": 0.009624352456645762,
+      "w4a4_from_bf16": 0.1764774360337035
+    },
+    {
+      "tensor": "model.layers.17.self_attn.o_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026582195000656155,
+      "int8_from_fp8": 0.029273252017814305,
+      "int8_from_bf16": 0.01228042964324502,
+      "w4a4_from_bf16": 0.22571158670523614
+    },
+    {
+      "tensor": "model.layers.17.self_attn.q_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.025712470854089182,
+      "int8_from_fp8": 0.02699414670186229,
+      "int8_from_bf16": 0.008271003648978769,
+      "w4a4_from_bf16": 0.14835539947988471
+    },
+    {
+      "tensor": "model.layers.17.self_attn.v_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026751295863196804,
+      "int8_from_fp8": 0.02791557900569672,
+      "int8_from_bf16": 0.008050084634575454,
+      "w4a4_from_bf16": 0.14685255766876806
+    },
+    {
+      "tensor": "model.layers.18.mlp.down_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026218523458100648,
+      "int8_from_fp8": 0.029516701968016174,
+      "int8_from_bf16": 0.013654659923439191,
+      "w4a4_from_bf16": 0.24822681671556399
+    },
+    {
+      "tensor": "model.layers.18.mlp.gate_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026316552712695774,
+      "int8_from_fp8": 0.027831067782498067,
+      "int8_from_bf16": 0.009619963109230285,
+      "w4a4_from_bf16": 0.17655010131916365
+    },
+    {
+      "tensor": "model.layers.18.mlp.up_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026622654790159565,
+      "int8_from_fp8": 0.028196421299827166,
+      "int8_from_bf16": 0.00903825275041459,
+      "w4a4_from_bf16": 0.1639770160463112
+    },
+    {
+      "tensor": "model.layers.18.self_attn.k_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026394317424267795,
+      "int8_from_fp8": 0.027931096995647036,
+      "int8_from_bf16": 0.009102882477328666,
+      "w4a4_from_bf16": 0.16603853690724826
+    },
+    {
+      "tensor": "model.layers.18.self_attn.o_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026753960375610453,
+      "int8_from_fp8": 0.02923936754664565,
+      "int8_from_bf16": 0.01161296797276625,
+      "w4a4_from_bf16": 0.2117476942761944
+    },
+    {
+      "tensor": "model.layers.18.self_attn.q_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.02623413766563369,
+      "int8_from_fp8": 0.027651532250133247,
+      "int8_from_bf16": 0.009309413692256414,
+      "w4a4_from_bf16": 0.16831483935577152
+    },
+    {
+      "tensor": "model.layers.18.self_attn.v_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026333204858178846,
+      "int8_from_fp8": 0.02762648774803933,
+      "int8_from_bf16": 0.008174163021482894,
+      "w4a4_from_bf16": 0.14679959468590514
+    },
+    {
+      "tensor": "model.layers.19.mlp.down_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026160731425177018,
+      "int8_from_fp8": 0.029839672811640603,
+      "int8_from_bf16": 0.014289034430110039,
+      "w4a4_from_bf16": 0.2596800938011301
+    },
+    {
+      "tensor": "model.layers.19.mlp.gate_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026210125154729574,
+      "int8_from_fp8": 0.027593573340459653,
+      "int8_from_bf16": 0.008773911181333997,
+      "w4a4_from_bf16": 0.16069093693036163
+    },
+    {
+      "tensor": "model.layers.19.mlp.up_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026473919925932465,
+      "int8_from_fp8": 0.027945645670362163,
+      "int8_from_bf16": 0.009178178508284642,
+      "w4a4_from_bf16": 0.16713554832917302
+    },
+    {
+      "tensor": "model.layers.19.self_attn.k_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026468711816852553,
+      "int8_from_fp8": 0.02783210827362054,
+      "int8_from_bf16": 0.008341242496702045,
+      "w4a4_from_bf16": 0.15293022597681719
+    },
+    {
+      "tensor": "model.layers.19.self_attn.o_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.027005356541584515,
+      "int8_from_fp8": 0.0293714568582415,
+      "int8_from_bf16": 0.011820436754231506,
+      "w4a4_from_bf16": 0.21371759223334683
+    },
+    {
+      "tensor": "model.layers.19.self_attn.q_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026592718986621963,
+      "int8_from_fp8": 0.027847069232427964,
+      "int8_from_bf16": 0.008125552541894685,
+      "w4a4_from_bf16": 0.14534855869046723
+    },
+    {
+      "tensor": "model.layers.19.self_attn.v_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026648001422637384,
+      "int8_from_fp8": 0.028378135677361558,
+      "int8_from_bf16": 0.009634811415813191,
+      "w4a4_from_bf16": 0.17570405879381576
+    },
+    {
+      "tensor": "model.layers.2.mlp.down_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.025458217020278725,
+      "int8_from_fp8": 0.027727359074801432,
+      "int8_from_bf16": 0.010975687941305736,
+      "w4a4_from_bf16": 0.19960327381075055
+    },
+    {
+      "tensor": "model.layers.2.mlp.gate_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026598003158205985,
+      "int8_from_fp8": 0.027908808063356123,
+      "int8_from_bf16": 0.008786610644466796,
+      "w4a4_from_bf16": 0.15560004716119258
+    },
+    {
+      "tensor": "model.layers.2.mlp.up_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.025917846643674993,
+      "int8_from_fp8": 0.027528985696938606,
+      "int8_from_bf16": 0.00839672041845407,
+      "w4a4_from_bf16": 0.15149154801826645
+    },
+    {
+      "tensor": "model.layers.2.self_attn.k_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026991112393012037,
+      "int8_from_fp8": 0.028521331172552535,
+      "int8_from_bf16": 0.00943627611521374,
+      "w4a4_from_bf16": 0.17102570808834566
+    },
+    {
+      "tensor": "model.layers.2.self_attn.o_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.027063220876975293,
+      "int8_from_fp8": 0.029327894979463906,
+      "int8_from_bf16": 0.011367468432726124,
+      "w4a4_from_bf16": 0.20640089069388096
+    },
+    {
+      "tensor": "model.layers.2.self_attn.q_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.02631790016869887,
+      "int8_from_fp8": 0.029097929094876778,
+      "int8_from_bf16": 0.012018349697904156,
+      "w4a4_from_bf16": 0.21544204869308128
+    },
+    {
+      "tensor": "model.layers.2.self_attn.v_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.0265344768046717,
+      "int8_from_fp8": 0.02784538288159482,
+      "int8_from_bf16": 0.008523665613393207,
+      "w4a4_from_bf16": 0.15419461218502872
+    },
+    {
+      "tensor": "model.layers.20.mlp.down_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026828953567810673,
+      "int8_from_fp8": 0.02961382997927582,
+      "int8_from_bf16": 0.01271358122341619,
+      "w4a4_from_bf16": 0.2298622629891925
+    },
+    {
+      "tensor": "model.layers.20.mlp.gate_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026729658105769414,
+      "int8_from_fp8": 0.028416652692177528,
+      "int8_from_bf16": 0.009961257918113092,
+      "w4a4_from_bf16": 0.1819824935886268
+    },
+    {
+      "tensor": "model.layers.20.mlp.up_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026589745164354764,
+      "int8_from_fp8": 0.028241692983035336,
+      "int8_from_bf16": 0.009563961497752928,
+      "w4a4_from_bf16": 0.17366406724438146
+    },
+    {
+      "tensor": "model.layers.20.self_attn.k_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.025967943495257197,
+      "int8_from_fp8": 0.027675940445383795,
+      "int8_from_bf16": 0.00946329742546687,
+      "w4a4_from_bf16": 0.1724079223398298
+    },
+    {
+      "tensor": "model.layers.20.self_attn.o_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.02687110411013642,
+      "int8_from_fp8": 0.030163222388956558,
+      "int8_from_bf16": 0.013929512855736728,
+      "w4a4_from_bf16": 0.25081432065315473
+    },
+    {
+      "tensor": "model.layers.20.self_attn.q_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026872088116580067,
+      "int8_from_fp8": 0.028104783201442243,
+      "int8_from_bf16": 0.008129033245022553,
+      "w4a4_from_bf16": 0.14873328768604094
+    },
+    {
+      "tensor": "model.layers.20.self_attn.v_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.02674992912146234,
+      "int8_from_fp8": 0.027752465420279464,
+      "int8_from_bf16": 0.007906370434218634,
+      "w4a4_from_bf16": 0.1429841617923956
+    },
+    {
+      "tensor": "model.layers.21.mlp.down_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.02644225001118315,
+      "int8_from_fp8": 0.02937291306608559,
+      "int8_from_bf16": 0.012437853666732447,
+      "w4a4_from_bf16": 0.2270792119433656
+    },
+    {
+      "tensor": "model.layers.21.mlp.gate_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026206031992693793,
+      "int8_from_fp8": 0.028024309738164364,
+      "int8_from_bf16": 0.010066018430421578,
+      "w4a4_from_bf16": 0.17967285785789694
+    },
+    {
+      "tensor": "model.layers.21.mlp.up_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026638777888368614,
+      "int8_from_fp8": 0.028097410217834847,
+      "int8_from_bf16": 0.00899109407069539,
+      "w4a4_from_bf16": 0.16183291520869703
+    },
+    {
+      "tensor": "model.layers.21.self_attn.k_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.02644201256132413,
+      "int8_from_fp8": 0.027894869741719168,
+      "int8_from_bf16": 0.00940768716763271,
+      "w4a4_from_bf16": 0.1715576522773157
+    },
+    {
+      "tensor": "model.layers.21.self_attn.o_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.02584209838616333,
+      "int8_from_fp8": 0.027988835403264644,
+      "int8_from_bf16": 0.010819739472966435,
+      "w4a4_from_bf16": 0.19460083023790892
+    },
+    {
+      "tensor": "model.layers.21.self_attn.q_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026319702023930663,
+      "int8_from_fp8": 0.027779148544528634,
+      "int8_from_bf16": 0.009046530859684009,
+      "w4a4_from_bf16": 0.1613975866651387
+    },
+    {
+      "tensor": "model.layers.21.self_attn.v_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026500179735614894,
+      "int8_from_fp8": 0.0278706303538674,
+      "int8_from_bf16": 0.008756670121616636,
+      "w4a4_from_bf16": 0.1596411416489077
+    },
+    {
+      "tensor": "model.layers.22.mlp.down_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.025995737848097337,
+      "int8_from_fp8": 0.028355710913086796,
+      "int8_from_bf16": 0.0114022644305807,
+      "w4a4_from_bf16": 0.20630722345553565
+    },
+    {
+      "tensor": "model.layers.22.mlp.gate_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026605580419635625,
+      "int8_from_fp8": 0.028250696232161265,
+      "int8_from_bf16": 0.009226788909303571,
+      "w4a4_from_bf16": 0.16851553226786906
+    },
+    {
+      "tensor": "model.layers.22.mlp.up_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.02586666175385989,
+      "int8_from_fp8": 0.02684499975994547,
+      "int8_from_bf16": 0.00807011744628566,
+      "w4a4_from_bf16": 0.14797570132609156
+    },
+    {
+      "tensor": "model.layers.22.self_attn.k_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026398410978860778,
+      "int8_from_fp8": 0.02740458685121508,
+      "int8_from_bf16": 0.008028057791498334,
+      "w4a4_from_bf16": 0.1464237338270876
+    },
+    {
+      "tensor": "model.layers.22.self_attn.o_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026923828540547444,
+      "int8_from_fp8": 0.032098744307695375,
+      "int8_from_bf16": 0.01676661706068861,
+      "w4a4_from_bf16": 0.30203751750823943
+    },
+    {
+      "tensor": "model.layers.22.self_attn.q_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.02645635121978509,
+      "int8_from_fp8": 0.02767035732226529,
+      "int8_from_bf16": 0.008303184819231297,
+      "w4a4_from_bf16": 0.14996356070878422
+    },
+    {
+      "tensor": "model.layers.22.self_attn.v_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026712171881494953,
+      "int8_from_fp8": 0.02791432072319788,
+      "int8_from_bf16": 0.008336116770576291,
+      "w4a4_from_bf16": 0.15188021848960412
+    },
+    {
+      "tensor": "model.layers.23.mlp.down_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026573876605636364,
+      "int8_from_fp8": 0.030669837521611967,
+      "int8_from_bf16": 0.01521734081518675,
+      "w4a4_from_bf16": 0.2761850202953199
+    },
+    {
+      "tensor": "model.layers.23.mlp.gate_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.02616810101276863,
+      "int8_from_fp8": 0.027965204658669057,
+      "int8_from_bf16": 0.009333985940262945,
+      "w4a4_from_bf16": 0.16851243956608047
+    },
+    {
+      "tensor": "model.layers.23.mlp.up_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.02627293576828985,
+      "int8_from_fp8": 0.0278236878601536,
+      "int8_from_bf16": 0.009138350012171921,
+      "w4a4_from_bf16": 0.1662292467395741
+    },
+    {
+      "tensor": "model.layers.23.self_attn.k_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.02725059823600372,
+      "int8_from_fp8": 0.02911290615472199,
+      "int8_from_bf16": 0.01068099173029153,
+      "w4a4_from_bf16": 0.19533676123952853
+    },
+    {
+      "tensor": "model.layers.23.self_attn.o_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026080046355863504,
+      "int8_from_fp8": 0.02930538996657348,
+      "int8_from_bf16": 0.013573135459082833,
+      "w4a4_from_bf16": 0.24512627031188614
+    },
+    {
+      "tensor": "model.layers.23.self_attn.q_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026405060967029402,
+      "int8_from_fp8": 0.02759901244873925,
+      "int8_from_bf16": 0.008688262022740654,
+      "w4a4_from_bf16": 0.1564100031810412
+    },
+    {
+      "tensor": "model.layers.23.self_attn.v_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.02626584139557683,
+      "int8_from_fp8": 0.02800277677592619,
+      "int8_from_bf16": 0.009644316761747485,
+      "w4a4_from_bf16": 0.1719974710811398
+    },
+    {
+      "tensor": "model.layers.24.mlp.down_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026324549443483593,
+      "int8_from_fp8": 0.028981474270117977,
+      "int8_from_bf16": 0.012007177818982886,
+      "w4a4_from_bf16": 0.21840810135746852
+    },
+    {
+      "tensor": "model.layers.24.mlp.gate_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026258736729247927,
+      "int8_from_fp8": 0.027683816022002913,
+      "int8_from_bf16": 0.00872014983020991,
+      "w4a4_from_bf16": 0.15858710694608544
+    },
+    {
+      "tensor": "model.layers.24.mlp.up_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.025980093002559056,
+      "int8_from_fp8": 0.027398960542477497,
+      "int8_from_bf16": 0.009115550605275054,
+      "w4a4_from_bf16": 0.1656322705680729
+    },
+    {
+      "tensor": "model.layers.24.self_attn.k_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026448750707337595,
+      "int8_from_fp8": 0.027856885832512914,
+      "int8_from_bf16": 0.008908919262582755,
+      "w4a4_from_bf16": 0.16215769786482317
+    },
+    {
+      "tensor": "model.layers.24.self_attn.o_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026274440933397387,
+      "int8_from_fp8": 0.030980963922876747,
+      "int8_from_bf16": 0.014897781731485886,
+      "w4a4_from_bf16": 0.2742576690143861
+    },
+    {
+      "tensor": "model.layers.24.self_attn.q_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.02617312668676568,
+      "int8_from_fp8": 0.027461507796088164,
+      "int8_from_bf16": 0.00846277191986622,
+      "w4a4_from_bf16": 0.15517289247829044
+    },
+    {
+      "tensor": "model.layers.24.self_attn.v_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026061583713988146,
+      "int8_from_fp8": 0.028238697546212502,
+      "int8_from_bf16": 0.010916214598878808,
+      "w4a4_from_bf16": 0.1971972263429091
+    },
+    {
+      "tensor": "model.layers.25.mlp.down_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026516999038191363,
+      "int8_from_fp8": 0.02908178448016738,
+      "int8_from_bf16": 0.011838494282401569,
+      "w4a4_from_bf16": 0.21527307703757625
+    },
+    {
+      "tensor": "model.layers.25.mlp.gate_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026574420079317054,
+      "int8_from_fp8": 0.02794444884222725,
+      "int8_from_bf16": 0.008553822379353567,
+      "w4a4_from_bf16": 0.15463025677599712
+    },
+    {
+      "tensor": "model.layers.25.mlp.up_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026753342129281626,
+      "int8_from_fp8": 0.028587389322616875,
+      "int8_from_bf16": 0.010046764206768517,
+      "w4a4_from_bf16": 0.18328445821935405
+    },
+    {
+      "tensor": "model.layers.25.self_attn.k_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026280048419421758,
+      "int8_from_fp8": 0.02838804529097211,
+      "int8_from_bf16": 0.010191225301379123,
+      "w4a4_from_bf16": 0.18586447699422573
+    },
+    {
+      "tensor": "model.layers.25.self_attn.o_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026797919625979102,
+      "int8_from_fp8": 0.0291255302271397,
+      "int8_from_bf16": 0.01191004493433403,
+      "w4a4_from_bf16": 0.21753440303145383
+    },
+    {
+      "tensor": "model.layers.25.self_attn.q_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.02563990450089265,
+      "int8_from_fp8": 0.02692005265440352,
+      "int8_from_bf16": 0.008677348238467759,
+      "w4a4_from_bf16": 0.1586388677916093
+    },
+    {
+      "tensor": "model.layers.25.self_attn.v_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026305471495059237,
+      "int8_from_fp8": 0.027700582934408764,
+      "int8_from_bf16": 0.008809137726717526,
+      "w4a4_from_bf16": 0.15994129121365322
+    },
+    {
+      "tensor": "model.layers.26.mlp.down_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.025883675505848476,
+      "int8_from_fp8": 0.028542175822339755,
+      "int8_from_bf16": 0.011772532555056005,
+      "w4a4_from_bf16": 0.21428591255369647
+    },
+    {
+      "tensor": "model.layers.26.mlp.gate_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026465930135180418,
+      "int8_from_fp8": 0.027985141075399744,
+      "int8_from_bf16": 0.009089374708568502,
+      "w4a4_from_bf16": 0.16378536241622513
+    },
+    {
+      "tensor": "model.layers.26.mlp.up_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026477560568176767,
+      "int8_from_fp8": 0.027872471946572035,
+      "int8_from_bf16": 0.0084837228918133,
+      "w4a4_from_bf16": 0.15306398765297755
+    },
+    {
+      "tensor": "model.layers.26.self_attn.k_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026498432729453993,
+      "int8_from_fp8": 0.02810488438351406,
+      "int8_from_bf16": 0.009239763273680684,
+      "w4a4_from_bf16": 0.16815998045032143
+    },
+    {
+      "tensor": "model.layers.26.self_attn.o_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.02637414746299509,
+      "int8_from_fp8": 0.029294130376836706,
+      "int8_from_bf16": 0.012868117606388873,
+      "w4a4_from_bf16": 0.23331372545282786
+    },
+    {
+      "tensor": "model.layers.26.self_attn.q_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026612744829449652,
+      "int8_from_fp8": 0.02801989964402177,
+      "int8_from_bf16": 0.00884711885207361,
+      "w4a4_from_bf16": 0.15872923870206787
+    },
+    {
+      "tensor": "model.layers.26.self_attn.v_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026765676461647594,
+      "int8_from_fp8": 0.0282752467048383,
+      "int8_from_bf16": 0.009219937468603273,
+      "w4a4_from_bf16": 0.16582069551943637
+    },
+    {
+      "tensor": "model.layers.27.mlp.down_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026163966117228703,
+      "int8_from_fp8": 0.029880279279532542,
+      "int8_from_bf16": 0.014273996306307248,
+      "w4a4_from_bf16": 0.26051552202697315
+    },
+    {
+      "tensor": "model.layers.27.mlp.gate_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026374983618688376,
+      "int8_from_fp8": 0.028108813211026304,
+      "int8_from_bf16": 0.009216424889997113,
+      "w4a4_from_bf16": 0.16523970554122466
+    },
+    {
+      "tensor": "model.layers.27.mlp.up_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.02637246045418468,
+      "int8_from_fp8": 0.027763930848909924,
+      "int8_from_bf16": 0.008533255431795117,
+      "w4a4_from_bf16": 0.15460716723048995
+    },
+    {
+      "tensor": "model.layers.27.self_attn.k_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026306308267342742,
+      "int8_from_fp8": 0.027637121173962328,
+      "int8_from_bf16": 0.008518730104343956,
+      "w4a4_from_bf16": 0.15483574143462359
+    },
+    {
+      "tensor": "model.layers.27.self_attn.o_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026084710700547013,
+      "int8_from_fp8": 0.0279977331831662,
+      "int8_from_bf16": 0.01007751986055055,
+      "w4a4_from_bf16": 0.18465201688536517
+    },
+    {
+      "tensor": "model.layers.27.self_attn.q_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026328475735938536,
+      "int8_from_fp8": 0.027989698436126028,
+      "int8_from_bf16": 0.009321912655524308,
+      "w4a4_from_bf16": 0.1682163144861377
+    },
+    {
+      "tensor": "model.layers.27.self_attn.v_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026342254099625786,
+      "int8_from_fp8": 0.02826013150178481,
+      "int8_from_bf16": 0.010476749247668277,
+      "w4a4_from_bf16": 0.18990967345925455
+    },
+    {
+      "tensor": "model.layers.28.mlp.down_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.02595781290413265,
+      "int8_from_fp8": 0.029358544994793703,
+      "int8_from_bf16": 0.013644453279657593,
+      "w4a4_from_bf16": 0.24616352270807124
+    },
+    {
+      "tensor": "model.layers.28.mlp.gate_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026379594538737852,
+      "int8_from_fp8": 0.027925624858661256,
+      "int8_from_bf16": 0.009117619492103017,
+      "w4a4_from_bf16": 0.1652825353791881
+    },
+    {
+      "tensor": "model.layers.28.mlp.up_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.02623562494222293,
+      "int8_from_fp8": 0.027510562678797805,
+      "int8_from_bf16": 0.008748653933148847,
+      "w4a4_from_bf16": 0.1591230270949834
+    },
+    {
+      "tensor": "model.layers.28.self_attn.k_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026525439738027057,
+      "int8_from_fp8": 0.027911702050478934,
+      "int8_from_bf16": 0.008236971749932072,
+      "w4a4_from_bf16": 0.1505104464716634
+    },
+    {
+      "tensor": "model.layers.28.self_attn.o_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.0264402435054344,
+      "int8_from_fp8": 0.028554256145277276,
+      "int8_from_bf16": 0.011133304754852446,
+      "w4a4_from_bf16": 0.2058044532103005
+    },
+    {
+      "tensor": "model.layers.28.self_attn.q_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026369466418340176,
+      "int8_from_fp8": 0.027776666146280046,
+      "int8_from_bf16": 0.008592815128212044,
+      "w4a4_from_bf16": 0.15295973872219676
+    },
+    {
+      "tensor": "model.layers.28.self_attn.v_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026179691733791616,
+      "int8_from_fp8": 0.027873952914266264,
+      "int8_from_bf16": 0.00953001963497668,
+      "w4a4_from_bf16": 0.17125177353324628
+    },
+    {
+      "tensor": "model.layers.29.mlp.down_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.02670277127617438,
+      "int8_from_fp8": 0.03011813942169462,
+      "int8_from_bf16": 0.013835596296201144,
+      "w4a4_from_bf16": 0.2507012340344219
+    },
+    {
+      "tensor": "model.layers.29.mlp.gate_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026772023871566845,
+      "int8_from_fp8": 0.0285824908758865,
+      "int8_from_bf16": 0.01015616105065418,
+      "w4a4_from_bf16": 0.18390787826406377
+    },
+    {
+      "tensor": "model.layers.29.mlp.up_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026145145722219158,
+      "int8_from_fp8": 0.027508921431493995,
+      "int8_from_bf16": 0.008040927288176038,
+      "w4a4_from_bf16": 0.1475650432715129
+    },
+    {
+      "tensor": "model.layers.29.self_attn.k_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.02656824386855379,
+      "int8_from_fp8": 0.028088099986436518,
+      "int8_from_bf16": 0.009193768365425965,
+      "w4a4_from_bf16": 0.16826774671021194
+    },
+    {
+      "tensor": "model.layers.29.self_attn.o_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026631252310386166,
+      "int8_from_fp8": 0.028290011323666164,
+      "int8_from_bf16": 0.00981997989042244,
+      "w4a4_from_bf16": 0.17948469191191385
+    },
+    {
+      "tensor": "model.layers.29.self_attn.q_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.02652242912300925,
+      "int8_from_fp8": 0.02773553086839819,
+      "int8_from_bf16": 0.007975357879215175,
+      "w4a4_from_bf16": 0.14556749893741022
+    },
+    {
+      "tensor": "model.layers.29.self_attn.v_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.02682007112962121,
+      "int8_from_fp8": 0.028674486498274143,
+      "int8_from_bf16": 0.010133307424639202,
+      "w4a4_from_bf16": 0.1830860973339798
+    },
+    {
+      "tensor": "model.layers.3.mlp.down_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.027118509797826415,
+      "int8_from_fp8": 0.0301467269116266,
+      "int8_from_bf16": 0.01303933211211782,
+      "w4a4_from_bf16": 0.23518299337602921
+    },
+    {
+      "tensor": "model.layers.3.mlp.gate_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.02669635781057771,
+      "int8_from_fp8": 0.028063092635552907,
+      "int8_from_bf16": 0.008759475535966581,
+      "w4a4_from_bf16": 0.16033035545732088
+    },
+    {
+      "tensor": "model.layers.3.mlp.up_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.02637494935459931,
+      "int8_from_fp8": 0.0274527126189038,
+      "int8_from_bf16": 0.007854899773146917,
+      "w4a4_from_bf16": 0.14091077230560173
+    },
+    {
+      "tensor": "model.layers.3.self_attn.k_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.027036765680143345,
+      "int8_from_fp8": 0.028731954261928535,
+      "int8_from_bf16": 0.009229990274046465,
+      "w4a4_from_bf16": 0.1678836749260067
+    },
+    {
+      "tensor": "model.layers.3.self_attn.o_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026442256697206134,
+      "int8_from_fp8": 0.028169925740435697,
+      "int8_from_bf16": 0.009644676023783353,
+      "w4a4_from_bf16": 0.17702097193849078
+    },
+    {
+      "tensor": "model.layers.3.self_attn.q_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.025791044443238514,
+      "int8_from_fp8": 0.027412265069953073,
+      "int8_from_bf16": 0.009006647679672903,
+      "w4a4_from_bf16": 0.1655951441067243
+    },
+    {
+      "tensor": "model.layers.3.self_attn.v_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026437908313284793,
+      "int8_from_fp8": 0.02758624971778913,
+      "int8_from_bf16": 0.008244768206846689,
+      "w4a4_from_bf16": 0.15164936569311593
+    },
+    {
+      "tensor": "model.layers.30.mlp.down_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026638642221891152,
+      "int8_from_fp8": 0.030978114614100008,
+      "int8_from_bf16": 0.01621430727546221,
+      "w4a4_from_bf16": 0.2929641212248554
+    },
+    {
+      "tensor": "model.layers.30.mlp.gate_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026918747061073073,
+      "int8_from_fp8": 0.028775014780815164,
+      "int8_from_bf16": 0.010058794284794304,
+      "w4a4_from_bf16": 0.1830003855743957
+    },
+    {
+      "tensor": "model.layers.30.mlp.up_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026223946957742373,
+      "int8_from_fp8": 0.027506051946977483,
+      "int8_from_bf16": 0.008304832999168782,
+      "w4a4_from_bf16": 0.15056722189534893
+    },
+    {
+      "tensor": "model.layers.30.self_attn.k_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.02669240869003269,
+      "int8_from_fp8": 0.027951638195295097,
+      "int8_from_bf16": 0.008464366357125606,
+      "w4a4_from_bf16": 0.15215687475171047
+    },
+    {
+      "tensor": "model.layers.30.self_attn.o_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026693636250478756,
+      "int8_from_fp8": 0.0286633572933758,
+      "int8_from_bf16": 0.010527214340288214,
+      "w4a4_from_bf16": 0.19139517038091466
+    },
+    {
+      "tensor": "model.layers.30.self_attn.q_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.02641643749922346,
+      "int8_from_fp8": 0.02781091741733531,
+      "int8_from_bf16": 0.008692354426619631,
+      "w4a4_from_bf16": 0.15697280870741995
+    },
+    {
+      "tensor": "model.layers.30.self_attn.v_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.02608592459052005,
+      "int8_from_fp8": 0.027824990934618554,
+      "int8_from_bf16": 0.009699142510753862,
+      "w4a4_from_bf16": 0.1788993767431948
+    },
+    {
+      "tensor": "model.layers.31.mlp.down_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026291629558361746,
+      "int8_from_fp8": 0.03138519250511017,
+      "int8_from_bf16": 0.017241514861343222,
+      "w4a4_from_bf16": 0.31105463926090066
+    },
+    {
+      "tensor": "model.layers.31.mlp.gate_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.02661677116958372,
+      "int8_from_fp8": 0.028208011499959995,
+      "int8_from_bf16": 0.00913505295504601,
+      "w4a4_from_bf16": 0.16772221321074038
+    },
+    {
+      "tensor": "model.layers.31.mlp.up_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026567961403351555,
+      "int8_from_fp8": 0.02770771407889624,
+      "int8_from_bf16": 0.008038429706302131,
+      "w4a4_from_bf16": 0.14499641292749885
+    },
+    {
+      "tensor": "model.layers.31.self_attn.k_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026165084515646028,
+      "int8_from_fp8": 0.027993969194699257,
+      "int8_from_bf16": 0.01026524776401389,
+      "w4a4_from_bf16": 0.18679721438745048
+    },
+    {
+      "tensor": "model.layers.31.self_attn.o_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.027187537933899362,
+      "int8_from_fp8": 0.029420569808530864,
+      "int8_from_bf16": 0.011764494948633731,
+      "w4a4_from_bf16": 0.2139260748841469
+    },
+    {
+      "tensor": "model.layers.31.self_attn.q_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.02626618067595992,
+      "int8_from_fp8": 0.02780187257213755,
+      "int8_from_bf16": 0.009559153391147145,
+      "w4a4_from_bf16": 0.17064054657330932
+    },
+    {
+      "tensor": "model.layers.31.self_attn.v_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026303625285276418,
+      "int8_from_fp8": 0.027801814740108996,
+      "int8_from_bf16": 0.008879745477180854,
+      "w4a4_from_bf16": 0.161342084230162
+    },
+    {
+      "tensor": "model.layers.32.mlp.down_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026498403446494324,
+      "int8_from_fp8": 0.030304677949140886,
+      "int8_from_bf16": 0.014609281262663648,
+      "w4a4_from_bf16": 0.26599317056541005
+    },
+    {
+      "tensor": "model.layers.32.mlp.gate_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026611233356332167,
+      "int8_from_fp8": 0.028597215144993443,
+      "int8_from_bf16": 0.010240113066735121,
+      "w4a4_from_bf16": 0.18424173600798377
+    },
+    {
+      "tensor": "model.layers.32.mlp.up_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.02617891346569569,
+      "int8_from_fp8": 0.027444414793876527,
+      "int8_from_bf16": 0.00820153515686582,
+      "w4a4_from_bf16": 0.14526469634740988
+    },
+    {
+      "tensor": "model.layers.32.self_attn.k_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026442714718252314,
+      "int8_from_fp8": 0.027665093779644323,
+      "int8_from_bf16": 0.008659096501814973,
+      "w4a4_from_bf16": 0.15620473535851104
+    },
+    {
+      "tensor": "model.layers.32.self_attn.o_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026247992986091043,
+      "int8_from_fp8": 0.029222449728424693,
+      "int8_from_bf16": 0.01290604346057765,
+      "w4a4_from_bf16": 0.23499216865989397
+    },
+    {
+      "tensor": "model.layers.32.self_attn.q_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026276709596954034,
+      "int8_from_fp8": 0.02792698801595791,
+      "int8_from_bf16": 0.009236500644750756,
+      "w4a4_from_bf16": 0.16922118664385757
+    },
+    {
+      "tensor": "model.layers.32.self_attn.v_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026365333570025375,
+      "int8_from_fp8": 0.027604804296496324,
+      "int8_from_bf16": 0.008603836998624681,
+      "w4a4_from_bf16": 0.15717846139708683
+    },
+    {
+      "tensor": "model.layers.33.mlp.down_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.02671093698493045,
+      "int8_from_fp8": 0.032446138607148504,
+      "int8_from_bf16": 0.018872818684555478,
+      "w4a4_from_bf16": 0.3400188939919927
+    },
+    {
+      "tensor": "model.layers.33.mlp.gate_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026669972351537598,
+      "int8_from_fp8": 0.028014820746009785,
+      "int8_from_bf16": 0.008513871121436999,
+      "w4a4_from_bf16": 0.1544547097520199
+    },
+    {
+      "tensor": "model.layers.33.mlp.up_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.02647909748527241,
+      "int8_from_fp8": 0.027754162171410572,
+      "int8_from_bf16": 0.008146774068606238,
+      "w4a4_from_bf16": 0.1465206965787279
+    },
+    {
+      "tensor": "model.layers.33.self_attn.k_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026575138426755462,
+      "int8_from_fp8": 0.028341420300080005,
+      "int8_from_bf16": 0.01019131612454324,
+      "w4a4_from_bf16": 0.18512957354970908
+    },
+    {
+      "tensor": "model.layers.33.self_attn.o_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.025334445587084066,
+      "int8_from_fp8": 0.02758699229401088,
+      "int8_from_bf16": 0.011050807284455089,
+      "w4a4_from_bf16": 0.19986500456547684
+    },
+    {
+      "tensor": "model.layers.33.self_attn.q_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.027019849121532487,
+      "int8_from_fp8": 0.028340667954534677,
+      "int8_from_bf16": 0.008139437546950689,
+      "w4a4_from_bf16": 0.1458530367499647
+    },
+    {
+      "tensor": "model.layers.33.self_attn.v_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026683434654338364,
+      "int8_from_fp8": 0.02826569289412977,
+      "int8_from_bf16": 0.00985182641417745,
+      "w4a4_from_bf16": 0.17922149863846157
+    },
+    {
+      "tensor": "model.layers.34.mlp.down_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.02648707053368454,
+      "int8_from_fp8": 0.02996777998262027,
+      "int8_from_bf16": 0.014329813779476782,
+      "w4a4_from_bf16": 0.2596231688693941
+    },
+    {
+      "tensor": "model.layers.34.mlp.gate_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.02636247744742005,
+      "int8_from_fp8": 0.027705965743902168,
+      "int8_from_bf16": 0.008036847953352098,
+      "w4a4_from_bf16": 0.14781158694861607
+    },
+    {
+      "tensor": "model.layers.34.mlp.up_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.02673303443812962,
+      "int8_from_fp8": 0.027996628395773902,
+      "int8_from_bf16": 0.008011727145130706,
+      "w4a4_from_bf16": 0.14358477201332878
+    },
+    {
+      "tensor": "model.layers.34.self_attn.k_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.0266965761567292,
+      "int8_from_fp8": 0.029130504252595092,
+      "int8_from_bf16": 0.010557433220858121,
+      "w4a4_from_bf16": 0.19131647233505758
+    },
+    {
+      "tensor": "model.layers.34.self_attn.o_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026824034708210404,
+      "int8_from_fp8": 0.029816277229948618,
+      "int8_from_bf16": 0.013244446595300987,
+      "w4a4_from_bf16": 0.24229568850519348
+    },
+    {
+      "tensor": "model.layers.34.self_attn.q_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.02678479389439812,
+      "int8_from_fp8": 0.0281520593249503,
+      "int8_from_bf16": 0.008480523745452962,
+      "w4a4_from_bf16": 0.15273715750331182
+    },
+    {
+      "tensor": "model.layers.34.self_attn.v_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026533133254389257,
+      "int8_from_fp8": 0.028131961121025065,
+      "int8_from_bf16": 0.009033081130294846,
+      "w4a4_from_bf16": 0.16533123152908547
+    },
+    {
+      "tensor": "model.layers.35.mlp.down_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026461987595682995,
+      "int8_from_fp8": 0.0317746503331371,
+      "int8_from_bf16": 0.01816837957409975,
+      "w4a4_from_bf16": 0.3262332272616647
+    },
+    {
+      "tensor": "model.layers.35.mlp.gate_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026528754728702298,
+      "int8_from_fp8": 0.028114465025965985,
+      "int8_from_bf16": 0.008716178982264745,
+      "w4a4_from_bf16": 0.15834348220149339
+    },
+    {
+      "tensor": "model.layers.35.mlp.up_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.02642118357169687,
+      "int8_from_fp8": 0.02764820017123628,
+      "int8_from_bf16": 0.008055747175790986,
+      "w4a4_from_bf16": 0.14562782827462015
+    },
+    {
+      "tensor": "model.layers.35.self_attn.k_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.02615086897240499,
+      "int8_from_fp8": 0.027944507718868732,
+      "int8_from_bf16": 0.009882846618151852,
+      "w4a4_from_bf16": 0.17973077679387858
+    },
+    {
+      "tensor": "model.layers.35.self_attn.o_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.02607440487618094,
+      "int8_from_fp8": 0.029653281479259806,
+      "int8_from_bf16": 0.014352128345471886,
+      "w4a4_from_bf16": 0.25396926398950337
+    },
+    {
+      "tensor": "model.layers.35.self_attn.q_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026570401666814,
+      "int8_from_fp8": 0.02767308403533743,
+      "int8_from_bf16": 0.00805313434677576,
+      "w4a4_from_bf16": 0.1449049782001092
+    },
+    {
+      "tensor": "model.layers.35.self_attn.v_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026129039370901438,
+      "int8_from_fp8": 0.02733357936862797,
+      "int8_from_bf16": 0.007923657288978802,
+      "w4a4_from_bf16": 0.14533295652463832
+    },
+    {
+      "tensor": "model.layers.4.mlp.down_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.02711790120725323,
+      "int8_from_fp8": 0.030111376298921813,
+      "int8_from_bf16": 0.012916233494714003,
+      "w4a4_from_bf16": 0.23350111584709188
+    },
+    {
+      "tensor": "model.layers.4.mlp.gate_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026562272561757624,
+      "int8_from_fp8": 0.027879719005109136,
+      "int8_from_bf16": 0.008798297730783678,
+      "w4a4_from_bf16": 0.16139965279056512
+    },
+    {
+      "tensor": "model.layers.4.mlp.up_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026232193699234903,
+      "int8_from_fp8": 0.02741479866843047,
+      "int8_from_bf16": 0.008083437013395816,
+      "w4a4_from_bf16": 0.14608337123496834
+    },
+    {
+      "tensor": "model.layers.4.self_attn.k_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.02638646597335109,
+      "int8_from_fp8": 0.028151353904423655,
+      "int8_from_bf16": 0.009752342338727954,
+      "w4a4_from_bf16": 0.17523636015774183
+    },
+    {
+      "tensor": "model.layers.4.self_attn.o_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026329780950552793,
+      "int8_from_fp8": 0.030246039297223755,
+      "int8_from_bf16": 0.014731170089655238,
+      "w4a4_from_bf16": 0.2645109460881355
+    },
+    {
+      "tensor": "model.layers.4.self_attn.q_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.02655136320055911,
+      "int8_from_fp8": 0.027620667775489306,
+      "int8_from_bf16": 0.00786282962070895,
+      "w4a4_from_bf16": 0.14271134736132635
+    },
+    {
+      "tensor": "model.layers.4.self_attn.v_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.02626822006241718,
+      "int8_from_fp8": 0.02766153998229914,
+      "int8_from_bf16": 0.008620108955553183,
+      "w4a4_from_bf16": 0.1575707905331924
+    },
+    {
+      "tensor": "model.layers.5.mlp.down_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026942230464991352,
+      "int8_from_fp8": 0.029484420655521395,
+      "int8_from_bf16": 0.01253109923517651,
+      "w4a4_from_bf16": 0.22602803594628104
+    },
+    {
+      "tensor": "model.layers.5.mlp.gate_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.027029232681715632,
+      "int8_from_fp8": 0.028332970912056915,
+      "int8_from_bf16": 0.008951339954188332,
+      "w4a4_from_bf16": 0.16283636743467017
+    },
+    {
+      "tensor": "model.layers.5.mlp.up_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.02646088837644476,
+      "int8_from_fp8": 0.027763833114127126,
+      "int8_from_bf16": 0.008128970294875585,
+      "w4a4_from_bf16": 0.14827018572780795
+    },
+    {
+      "tensor": "model.layers.5.self_attn.k_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.02659937144753851,
+      "int8_from_fp8": 0.028021248235233023,
+      "int8_from_bf16": 0.008176355258326136,
+      "w4a4_from_bf16": 0.14848732009554
+    },
+    {
+      "tensor": "model.layers.5.self_attn.o_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026268203023353916,
+      "int8_from_fp8": 0.028264613632133395,
+      "int8_from_bf16": 0.010007532201718437,
+      "w4a4_from_bf16": 0.18230092289579594
+    },
+    {
+      "tensor": "model.layers.5.self_attn.q_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.027117056569568344,
+      "int8_from_fp8": 0.02877255416303937,
+      "int8_from_bf16": 0.009551100315600974,
+      "w4a4_from_bf16": 0.17273530308099921
+    },
+    {
+      "tensor": "model.layers.5.self_attn.v_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.02682255008674417,
+      "int8_from_fp8": 0.028305374114491237,
+      "int8_from_bf16": 0.008516471064527553,
+      "w4a4_from_bf16": 0.15648971526568692
+    },
+    {
+      "tensor": "model.layers.6.mlp.down_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026441607166384093,
+      "int8_from_fp8": 0.030988071786269136,
+      "int8_from_bf16": 0.01616164887236981,
+      "w4a4_from_bf16": 0.2928099416205395
+    },
+    {
+      "tensor": "model.layers.6.mlp.gate_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026760402599232905,
+      "int8_from_fp8": 0.028012097173962937,
+      "int8_from_bf16": 0.008083526903355615,
+      "w4a4_from_bf16": 0.14727456135948674
+    },
+    {
+      "tensor": "model.layers.6.mlp.up_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026719279388091835,
+      "int8_from_fp8": 0.027667347040789245,
+      "int8_from_bf16": 0.00764831378369074,
+      "w4a4_from_bf16": 0.1388077092891463
+    },
+    {
+      "tensor": "model.layers.6.self_attn.k_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026434093216906585,
+      "int8_from_fp8": 0.027452509088189827,
+      "int8_from_bf16": 0.007983486069126624,
+      "w4a4_from_bf16": 0.14492767239254728
+    },
+    {
+      "tensor": "model.layers.6.self_attn.o_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026409866098158756,
+      "int8_from_fp8": 0.031716141628982855,
+      "int8_from_bf16": 0.017020821866273975,
+      "w4a4_from_bf16": 0.29785319939765004
+    },
+    {
+      "tensor": "model.layers.6.self_attn.q_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026273750321697466,
+      "int8_from_fp8": 0.027681546274898414,
+      "int8_from_bf16": 0.008409245928511022,
+      "w4a4_from_bf16": 0.15419880978654893
+    },
+    {
+      "tensor": "model.layers.6.self_attn.v_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026316799302740328,
+      "int8_from_fp8": 0.02752929646150918,
+      "int8_from_bf16": 0.008100455285416903,
+      "w4a4_from_bf16": 0.14767866570438012
+    },
+    {
+      "tensor": "model.layers.7.mlp.down_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026110144789270973,
+      "int8_from_fp8": 0.031067166712941446,
+      "int8_from_bf16": 0.017044238565384624,
+      "w4a4_from_bf16": 0.3093611098980099
+    },
+    {
+      "tensor": "model.layers.7.mlp.gate_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026168548279268157,
+      "int8_from_fp8": 0.02775059151081855,
+      "int8_from_bf16": 0.009084530293355137,
+      "w4a4_from_bf16": 0.16604140781400462
+    },
+    {
+      "tensor": "model.layers.7.mlp.up_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.02610161902933178,
+      "int8_from_fp8": 0.02775336567373391,
+      "int8_from_bf16": 0.009587538796439823,
+      "w4a4_from_bf16": 0.17119359045486351
+    },
+    {
+      "tensor": "model.layers.7.self_attn.k_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026585792708053536,
+      "int8_from_fp8": 0.028173574351584886,
+      "int8_from_bf16": 0.009037463546202306,
+      "w4a4_from_bf16": 0.16247982792375332
+    },
+    {
+      "tensor": "model.layers.7.self_attn.o_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026572613981570514,
+      "int8_from_fp8": 0.0282729897816023,
+      "int8_from_bf16": 0.009492464403312025,
+      "w4a4_from_bf16": 0.17310837366666804
+    },
+    {
+      "tensor": "model.layers.7.self_attn.q_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026793052992289988,
+      "int8_from_fp8": 0.028504918782091073,
+      "int8_from_bf16": 0.009198859425279399,
+      "w4a4_from_bf16": 0.16755003970809504
+    },
+    {
+      "tensor": "model.layers.7.self_attn.v_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.02664417656325163,
+      "int8_from_fp8": 0.028069990750503444,
+      "int8_from_bf16": 0.009369715237130741,
+      "w4a4_from_bf16": 0.1704544419065433
+    },
+    {
+      "tensor": "model.layers.8.mlp.down_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.02696452682578567,
+      "int8_from_fp8": 0.030871177542733046,
+      "int8_from_bf16": 0.0150633398261921,
+      "w4a4_from_bf16": 0.2762634008235239
+    },
+    {
+      "tensor": "model.layers.8.mlp.gate_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026399610826492788,
+      "int8_from_fp8": 0.02774980674402522,
+      "int8_from_bf16": 0.00854986854442608,
+      "w4a4_from_bf16": 0.15606872806445232
+    },
+    {
+      "tensor": "model.layers.8.mlp.up_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.02674620317015132,
+      "int8_from_fp8": 0.028331788295910112,
+      "int8_from_bf16": 0.009251310181316244,
+      "w4a4_from_bf16": 0.16697076525967933
+    },
+    {
+      "tensor": "model.layers.8.self_attn.k_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026078576045417027,
+      "int8_from_fp8": 0.02793158485958569,
+      "int8_from_bf16": 0.00944049454047878,
+      "w4a4_from_bf16": 0.17392029234251166
+    },
+    {
+      "tensor": "model.layers.8.self_attn.o_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.02696825361140761,
+      "int8_from_fp8": 0.028785408152097722,
+      "int8_from_bf16": 0.01034264350446566,
+      "w4a4_from_bf16": 0.1883780230725955
+    },
+    {
+      "tensor": "model.layers.8.self_attn.q_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026301765194242786,
+      "int8_from_fp8": 0.027950630950483828,
+      "int8_from_bf16": 0.0094246670811606,
+      "w4a4_from_bf16": 0.16896208321949424
+    },
+    {
+      "tensor": "model.layers.8.self_attn.v_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026373872959278632,
+      "int8_from_fp8": 0.02764534644957206,
+      "int8_from_bf16": 0.008394144411851823,
+      "w4a4_from_bf16": 0.15206168351997337
+    },
+    {
+      "tensor": "model.layers.9.mlp.down_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.027270832936676634,
+      "int8_from_fp8": 0.031157304946970867,
+      "int8_from_bf16": 0.015371261420288301,
+      "w4a4_from_bf16": 0.2793228303502591
+    },
+    {
+      "tensor": "model.layers.9.mlp.gate_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.02633282560769482,
+      "int8_from_fp8": 0.02840003899420321,
+      "int8_from_bf16": 0.009930184250883673,
+      "w4a4_from_bf16": 0.18217775684727716
+    },
+    {
+      "tensor": "model.layers.9.mlp.up_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026706552857270582,
+      "int8_from_fp8": 0.02779051399417195,
+      "int8_from_bf16": 0.008328196163282032,
+      "w4a4_from_bf16": 0.1499048751268854
+    },
+    {
+      "tensor": "model.layers.9.self_attn.k_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.02576355176258029,
+      "int8_from_fp8": 0.02859998997624081,
+      "int8_from_bf16": 0.012756153397195151,
+      "w4a4_from_bf16": 0.23137796842012143
+    },
+    {
+      "tensor": "model.layers.9.self_attn.o_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026321779628650944,
+      "int8_from_fp8": 0.029123635261543476,
+      "int8_from_bf16": 0.012599628030194671,
+      "w4a4_from_bf16": 0.22769547303693594
+    },
+    {
+      "tensor": "model.layers.9.self_attn.q_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026833970111861907,
+      "int8_from_fp8": 0.029784078647082535,
+      "int8_from_bf16": 0.012623457445432992,
+      "w4a4_from_bf16": 0.2321189959497055
+    },
+    {
+      "tensor": "model.layers.9.self_attn.v_proj.weight",
+      "sampled_rows": 3,
+      "fp8": 0.026804268047522856,
+      "int8_from_fp8": 0.028251259933353014,
+      "int8_from_bf16": 0.008934163141931748,
+      "w4a4_from_bf16": 0.16242369432997902
+    }
+  ],
+  "elapsed_seconds": 73.07086439999966
+}

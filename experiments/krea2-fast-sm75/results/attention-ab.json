@@ -1,0 +1,157 @@
+{
+  "model": "moodyKrea2Mix_v40-W4A4-ConvRot-from-BF16.safetensors",
+  "text_encoder": "qwen3vl_4b-INT8-ConvRot-from-BF16.safetensors",
+  "vae": "madebyollin_texture_fix_bf16.safetensors",
+  "size": [
+    896,
+    1152
+  ],
+  "steps": 8,
+  "seed": 27001,
+  "prompts": {
+    "fishnet": {
+      "stock_sdpa": {
+        "sample_s": 16.59379640000043,
+        "calls": 0,
+        "int8_calls": 0,
+        "fp16_calls": 0,
+        "n_seen": [],
+        "mae_u8": 0.0,
+        "psnr_db": Infinity,
+        "ssim_global": 1.0
+      },
+      "sm75_fp16": {
+        "sample_s": 16.389319599999,
+        "calls": 224,
+        "int8_calls": 0,
+        "fp16_calls": 224,
+        "n_seen": [
+          4226
+        ],
+        "mae_u8": 0.0,
+        "psnr_db": Infinity,
+        "ssim_global": 1.0
+      },
+      "ck_i8_all": {
+        "sample_s": 13.038189400000192,
+        "calls": 224,
+        "int8_calls": 224,
+        "fp16_calls": 0,
+        "n_seen": [
+          4226
+        ],
+        "mae_u8": 16.132335662841797,
+        "psnr_db": 18.458315509364933,
+        "ssim_global": 0.850776683317034
+      },
+      "ck_i8_s1": {
+        "sample_s": 13.535677300000316,
+        "calls": 224,
+        "int8_calls": 196,
+        "fp16_calls": 28,
+        "n_seen": [
+          4226
+        ],
+        "mae_u8": 9.578388214111328,
+        "psnr_db": 21.276960430606785,
+        "ssim_global": 0.9275166362360854
+      },
+      "ck_i8_s2": {
+        "sample_s": 13.987979599998653,
+        "calls": 224,
+        "int8_calls": 168,
+        "fp16_calls": 56,
+        "n_seen": [
+          4226
+        ],
+        "mae_u8": 5.698457717895508,
+        "psnr_db": 26.826853846163765,
+        "ssim_global": 0.9797832229289679
+      },
+      "ck_i8_s3": {
+        "sample_s": 14.53096430000005,
+        "calls": 224,
+        "int8_calls": 140,
+        "fp16_calls": 84,
+        "n_seen": [
+          4226
+        ],
+        "mae_u8": 4.052980899810791,
+        "psnr_db": 28.02727787713472,
+        "ssim_global": 0.9845203130721051
+      }
+    },
+    "seven_blocks": {
+      "stock_sdpa": {
+        "sample_s": 52.230548600000475,
+        "calls": 0,
+        "int8_calls": 0,
+        "fp16_calls": 0,
+        "n_seen": [],
+        "mae_u8": 0.0,
+        "psnr_db": Infinity,
+        "ssim_global": 1.0
+      },
+      "sm75_fp16": {
+        "sample_s": 34.06448889999956,
+        "calls": 224,
+        "int8_calls": 0,
+        "fp16_calls": 224,
+        "n_seen": [
+          4897
+        ],
+        "mae_u8": 0.0,
+        "psnr_db": Infinity,
+        "ssim_global": 1.0
+      },
+      "ck_i8_all": {
+        "sample_s": 29.1268371999995,
+        "calls": 224,
+        "int8_calls": 224,
+        "fp16_calls": 0,
+        "n_seen": [
+          4897
+        ],
+        "mae_u8": 27.43161392211914,
+        "psnr_db": 15.033125076031101,
+        "ssim_global": 0.762186593042924
+      },
+      "ck_i8_s1": {
+        "sample_s": 26.566377099999954,
+        "calls": 224,
+        "int8_calls": 196,
+        "fp16_calls": 28,
+        "n_seen": [
+          4897
+        ],
+        "mae_u8": 25.36678123474121,
+        "psnr_db": 15.436497678894899,
+        "ssim_global": 0.7965101315603643
+      },
+      "ck_i8_s2": {
+        "sample_s": 23.67858840000008,
+        "calls": 224,
+        "int8_calls": 168,
+        "fp16_calls": 56,
+        "n_seen": [
+          4897
+        ],
+        "mae_u8": 10.090795516967773,
+        "psnr_db": 21.48507441566207,
+        "ssim_global": 0.9474084351281804
+      },
+      "ck_i8_s3": {
+        "sample_s": 21.009242899999663,
+        "calls": 224,
+        "int8_calls": 140,
+        "fp16_calls": 84,
+        "n_seen": [
+          4897
+        ],
+        "mae_u8": 8.162969589233398,
+        "psnr_db": 22.696541519635645,
+        "ssim_global": 0.9598294493510943
+      }
+    }
+  }
+}

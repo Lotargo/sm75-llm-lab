@@ -1,0 +1,68 @@
+{
+  "base_bf16": {
+    "decode_s": 0.4414660999991611,
+    "grad_energy": 3.7467641830444336,
+    "mae_u8": 0.0,
+    "psnr_db": null,
+    "dtypes": [
+      "torch.bfloat16"
+    ],
+    "encoder_rel_l2": 0.0,
+    "decoder_rel_l2": 0.0
+  },
+  "madebyollin_bf16": {
+    "decode_s": 0.4279690000003029,
+    "grad_energy": 4.081933975219727,
+    "mae_u8": 1.0379199981689453,
+    "psnr_db": 40.39899141005232,
+    "dtypes": [
+      "torch.bfloat16"
+    ],
+    "encoder_rel_l2": 0.0,
+    "decoder_rel_l2": 0.02043136014334825
+  },
+  "silvermoong_x05": {
+    "decode_s": 0.4243670999985625,
+    "grad_energy": 3.8325252532958984,
+    "mae_u8": 1.07445228099823,
+    "psnr_db": 42.52047952018232,
+    "dtypes": [
+      "torch.bfloat16"
+    ],
+    "encoder_rel_l2": 0.0,
+    "decoder_rel_l2": 0.002505333586115744
+  },
+  "silvermoong_x10": {
+    "decode_s": 0.4303304000004573,
+    "grad_energy": 4.085182189941406,
+    "mae_u8": 2.172795295715332,
+    "psnr_db": 37.9047444892258,
+    "dtypes": [
+      "torch.bfloat16"
+    ],
+    "encoder_rel_l2": 0.0,
+    "decoder_rel_l2": 0.004988521239956611
+  },
+  "merserk_fp32": {
+    "decode_s": 0.42865379999966535,
+    "grad_energy": 3.8097660541534424,
+    "mae_u8": 0.1825735867023468,
+    "psnr_db": 49.665214173713615,
+    "dtypes": [
+      "torch.float32"
+    ],
+    "encoder_rel_l2": 0.0,
+    "decoder_rel_l2": 0.010812186630820656
+  },
+  "felldude_hdr_fp32": {
+    "decode_s": 0.4254747999984829,
+    "grad_energy": 4.52560567855835,
+    "mae_u8": 3.230576276779175,
+    "psnr_db": 32.8998474119077,
+    "dtypes": [
+      "torch.float32"
+    ],
+    "encoder_rel_l2": 0.0,
+    "decoder_rel_l2": 0.01714931406978028
+  }
+}

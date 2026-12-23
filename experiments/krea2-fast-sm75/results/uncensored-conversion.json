@@ -1,0 +1,15 @@
+{
+  "source": "qwen3vl_4b_uncensored_fp32.safetensors",
+  "source_sha256": "a6a48c83cfa589fde9b72865194938f3608f62de3e0f0f4fb9f4774aecbad30c",
+  "output": "qwen3vl_4b_uncensored-INT8-ConvRot-from-FP32.safetensors",
+  "bytes": 6025209888,
+  "sha256": "e670bb236386dadbdf1d91eecf25f752e9dd4d7f0c01107b84e4eed3ac57eb90",
+  "counts": {
+    "quantized": 252,
+    "f32_kept": 146,
+    "vision_bf16": 315
+  },
+  "sample_rel_l2_vs_fp32_source": 0.013106090729784258,
+  "sample_rel_l2_vs_orig_bf16": 0.013544377356145916,
+  "elapsed_seconds": 73.27363660000083
+}

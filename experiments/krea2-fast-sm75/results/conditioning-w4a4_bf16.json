@@ -1,0 +1,85 @@
+{
+  "label": "w4a4_bf16",
+  "model": "qwen3vl_4b-W4A4-ConvRot-from-BF16.safetensors",
+  "gpu": "NVIDIA GeForce RTX 2070 Super",
+  "torch": "2.13.0+cu130",
+  "load_seconds": 1.4156830000001719,
+  "device_peak_mib": 0,
+  "prompts": {
+    "short": {
+      "tokens": 66,
+      "token_hash": "4a739c8617480032ba2e0c0c990802d9d587a207759c053ae5c0ac17b5045e29",
+      "shape": [
+        1,
+        32,
+        30720
+      ],
+      "dtype": "torch.float32",
+      "seconds": [
+        5.303775599999426,
+        0.24356110000007902,
+        0.24236329999985173
+      ],
+      "torch_peak_mib": [
+        3408.88232421875,
+        3408.88232421875,
+        3408.88232421875
+      ],
+      "device_peak_mib": [
+        0,
+        0,
+        0
+      ]
+    },
+    "six_blocks": {
+      "tokens": 587,
+      "token_hash": "1936c6adb9ff3313be5201be765419139a133b55b774e327b5e46f9be050c04d",
+      "shape": [
+        1,
+        553,
+        30720
+      ],
+      "dtype": "torch.float32",
+      "seconds": [
+        0.981226500000048,
+        0.9169598000007682,
+        0.9226908999999068
+      ],
+      "torch_peak_mib": [
+        3527.107421875,
+        3527.107421875,
+        3527.107421875
+      ],
+      "device_peak_mib": [
+        0,
+        0,
+        0
+      ]
+    },
+    "seven_blocks": {
+      "tokens": 899,
+      "token_hash": "10ab2779d5fc9d490b951129b0d4a945b2edfb0f3dfb8a84960fb99f47da43de",
+      "shape": [
+        1,
+        865,
+        30720
+      ],
+      "dtype": "torch.float32",
+      "seconds": [
+        1.473148800000672,
+        1.4632805999999619,
+        1.4670506000002206
+      ],
+      "torch_peak_mib": [
+        3599.90283203125,
+        3599.90283203125,
+        3599.90283203125
+      ],
+      "device_peak_mib": [
+        0,
+        0,
+        0
+      ]
+    }
+  }
+}

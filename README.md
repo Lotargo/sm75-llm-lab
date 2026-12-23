@@ -4,6 +4,12 @@
 
 [Qwen3 4B с TQK6/7](results/tq67/report.md) · [Gyro-S на 8 ГиБ и протокол Strata](results/gyro-s/report.md) · [W4A4 и проверка контейнеров](results/w4a4/report.md) · [Первый замер INT8 CR](results/strata-cr/report.md) · [Точность INT8 CR](results/strata-cr/quality.json) · [Архив первого сравнения](results/qwen3-4b-q8_0/report.md)
 
+## Конвертер Dense GGUF
+
+[Запуск и сборка](dense_converter/README.md) · [Профиль точности](dense_converter/qwen3-dense-v1.json) · [Контрольные суммы](dense_converter/verification.json)
+
+Преобразует стандартную плотную Qwen3 из safetensors или исходного GGUF на CPU. На Qwen3-4B-Instruct-2507 результат побайтно совпал с файлом из [сравнения с ConvRot](results/cr2507/report.md).
+
 ## Граница интеграции
 
 [Оригинал Strata](https://github.com/Niko1221/Strata/tree/715c2c3b1d19d4b87b1a930e20a3286d25765d11) загружен без правок. Локальная сборка утилит strata-gguf и strata-plan сконфигурирована с CUDA 75. Штатный проверяющий модуль для Flash-Next ожидает qwen4exp и отклоняет плотную qwen3. В этой ревизии нет штатного пути для Qwen3 4B с INT8 CR. Проверка архитектуры сохранена в [журнале](results/strata-cr/strata-check.txt). Утилита может завершаться с кодом 0 даже при сообщении FAIL.

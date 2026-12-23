@@ -1,0 +1,37 @@
+# Run in PowerShell 7 from a checkout on a Windows machine with VS 2022 and CUDA 13.
+$ErrorActionPreference = 'Stop'
+Set-Location "$PSScriptRoot\.."
+foreach ($folder in 'vendor','models','work') {
+    New-Item -ItemType Directory -Force -Path $folder | Out-Null
+}
+function Get-PinnedProject([string]$project,[string]$revision) {
+    $target = "vendor/$(Split-Path -Leaf $project)"
+    if (!(Test-Path $target)) {
+        git init -q $target
+        if ($LASTEXITCODE) {throw "git init $target"}
+        git -C $target remote add origin "https://github.com/$project.git"
+        if ($LASTEXITCODE) {throw "remote $target"}
+        git -C $target fetch --depth 1 origin $revision
+        if ($LASTEXITCODE) {throw "fetch $project"}
+        git -C $target checkout --detach $revision
+        if ($LASTEXITCODE) {throw "checkout $revision"}
+    }
+    if ((git -C $target rev-parse HEAD) -ne $revision) {throw "Different checkout in $target"}
+}
+Get-PinnedProject 'RustingStudio/RustingStrata' 'a0c2595444b3207bf3b5773008176d56b0c31eba'
+Get-PinnedProject 'ggml-org/llama.cpp' 'a8c760a84ee9d7b03c67db474e3a5a96582e0760'
+if (!(Test-Path '.venv/Scripts/python.exe')) {
+    uv venv --system-site-packages --python (Get-Command python.exe).Source .venv
+    if ($LASTEXITCODE) {throw 'venv'}
+}
+uv pip install --python .venv/Scripts/python.exe transformers==4.57.6 tokenizers==0.22.2 sentencepiece==0.2.3 protobuf==4.25.8 pyyaml tqdm requests packaging regex safetensors==0.8.0 numpy==2.2.6
+if ($LASTEXITCODE) {throw 'converter dependencies'}
+Push-Location vendor/RustingStrata
+try {
+    cargo build --release --locked --bin rustingstrata -j 8
+    if ($LASTEXITCODE) {throw 'cargo build'}
+} finally {Pop-Location}
+pwsh -NoProfile -File scripts/build-llama.ps1
+if ($LASTEXITCODE) {throw 'llama.cpp build'}
+pwsh -NoProfile -File scripts/prepare-model.ps1
+if ($LASTEXITCODE) {throw 'GGUF conversion'}

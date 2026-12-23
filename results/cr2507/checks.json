@@ -1,0 +1,14 @@
+{
+  "int8": {
+    "checked": 1916928,
+    "unit_differences": 2,
+    "max_scale_relative_error": 9.043311921530517e-08,
+    "unchanged": 146
+  },
+  "w4": {
+    "checked": 1916928,
+    "unit_differences": 0,
+    "max_scale_relative_error": 1.2304811303209817e-07,
+    "unchanged": 146
+  }
+}

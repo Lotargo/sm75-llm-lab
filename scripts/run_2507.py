@@ -11,6 +11,19 @@ from bench import LLAMA, request
 from eval_server import run
 
 
+def speed_prompt(tok, i):
+    prefix = tok.encode("<|im_start|>user\n" + chr(65 + i) + ". Read these notes.").ids
+    text = tok.encode(
+        " On Monday the research team recorded the temperature and wind speed at the station."
+        * 60
+    ).ids
+    tail = tok.encode(
+        "\nWrite the integers from 1 to 500 separated by commas. Only output the sequence, starting with 1.<|im_end|>\n<|im_start|>assistant\n"
+    ).ids
+    tokens = prefix + text[: 512 - len(tail) - len(prefix)] + tail
+    return tokens
+
+
 def measure(name, port):
     import json
 
@@ -19,17 +32,7 @@ def measure(name, port):
     tok = Tokenizer.from_file("work/Qwen3-4B-Instruct-2507/tokenizer.json")
     rows = []
     for i in range(4):
-        prefix = tok.encode(
-            "<|im_start|>user\n" + chr(65 + i) + ". Read these notes."
-        ).ids
-        text = tok.encode(
-            " On Monday the research team recorded the temperature and wind speed at the station."
-            * 60
-        ).ids
-        tail = tok.encode(
-            "\nWrite the integers from 1 to 500 separated by commas. Only output the sequence, starting with 1.<|im_end|>\n<|im_start|>assistant\n"
-        ).ids
-        tokens = prefix + text[: 512 - len(tail) - len(prefix)] + tail
+        tokens = speed_prompt(tok, i)
         body = {
             "prompt": tokens,
             "temperature": 0,

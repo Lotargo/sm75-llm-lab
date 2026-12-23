@@ -1,0 +1,126 @@
+{
+  "speed": {
+    "dense": {
+      "pp_tps": 2789.804081639144,
+      "tg_tps": 85.64682585442222,
+      "wall_s": 1.6700493500029552,
+      "peak_dedicated_mib": 3483.17,
+      "peaks": [
+        3483.17,
+        3483.17
+      ],
+      "tg_range": [
+        84.88056569221104,
+        86.22831900947425
+      ],
+      "exact_vs_dense": 6,
+      "stable": 3
+    },
+    "int8": {
+      "pp_tps": 2694.1631629914473,
+      "tg_tps": 49.91401594710253,
+      "wall_s": 2.733090549998451,
+      "peak_dedicated_mib": 4823.12,
+      "peaks": [
+        4823.12,
+        4823.12
+      ],
+      "tg_range": [
+        49.57241467114458,
+        50.32378659716292
+      ],
+      "exact_vs_dense": 6,
+      "stable": 3
+    },
+    "w4": {
+      "pp_tps": 3746.9904652978303,
+      "tg_tps": 58.94933425880758,
+      "wall_s": 2.294635300000664,
+      "peak_dedicated_mib": 3085.11,
+      "peaks": [
+        3085.11,
+        3085.11
+      ],
+      "tg_range": [
+        57.732872262335455,
+        58.993098653922814
+      ],
+      "exact_vs_dense": 0,
+      "stable": 3
+    }
+  },
+  "quality": [
+    {
+      "engine": "dense",
+      "cache": "q8_0",
+      "kv_device": "cuda",
+      "peak_dedicated_mib": 4797.22,
+      "total": 12,
+      "groups": {
+        "I": 4,
+        "T": 4,
+        "R": 4
+      },
+      "same_tokens": 12,
+      "failed": [],
+      "wall_s": 25.536602400025004
+    },
+    {
+      "engine": "dense",
+      "cache": "f16",
+      "kv_device": "cuda",
+      "peak_dedicated_mib": 6095.23,
+      "total": 12,
+      "groups": {
+        "I": 4,
+        "T": 4,
+        "R": 4
+      },
+      "same_tokens": 12,
+      "failed": [],
+      "wall_s": 24.599726899978123
+    },
+    {
+      "engine": "int8",
+      "cache": "f16",
+      "kv_device": "cpu",
+      "peak_dedicated_mib": 4775.13,
+      "total": 12,
+      "groups": {
+        "I": 4,
+        "T": 4,
+        "R": 4
+      },
+      "same_tokens": 12,
+      "failed": [],
+      "wall_s": 79.34877500000584
+    },
+    {
+      "engine": "w4",
+      "cache": "f16",
+      "kv_device": "cuda",
+      "peak_dedicated_mib": 5885.14,
+      "total": 1,
+      "groups": {
+        "I": 1,
+        "T": 0,
+        "R": 0
+      },
+      "same_tokens": 1,
+      "failed": [
+        "I1",
+        "I2",
+        "I4",
+        "T1",
+        "T2",
+        "T3",
+        "T4",
+        "R1",
+        "R2",
+        "R3",
+        "R4"
+      ],
+      "wall_s": 102.24931079999078
+    }
+  ]
+}

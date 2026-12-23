@@ -7,7 +7,7 @@ from contextlib import ExitStack
 
 import torch
 import torch.nn.functional as F
-from convert_cr import BASE, DST, META, SRC, W4DST, W4META
+from convert_cr import BASE, IN_DIR, INSTRUCT, META, SRC, W4META, cr_path
 from safetensors import safe_open
 from tokenizers import Tokenizer
 
@@ -109,8 +109,9 @@ class Device4(Device):
         return out
 
 
-def config():
-    cfg = json.loads((SRC.parent / "config.json").read_text(encoding="utf8"))
+def config(instruct=False):
+    folder = IN_DIR if instruct else SRC.parent
+    cfg = json.loads((folder / "config.json").read_text(encoding="utf8"))
     assert [
         cfg[k]
         for k in (
@@ -125,14 +126,14 @@ def config():
             "tie_word_embeddings",
             "vocab_size",
         )
-    ] == [2560, 128, 36, 9728, 32, 8, 1e6, 1e-6, True, 151936]
+    ] == [2560, 128, 36, 9728, 32, 8, 5e6 if instruct else 1e6, 1e-6, True, 151936]
     return cfg
 
 
-def rope_tables(length):
+def rope_tables(length, theta=1e6):
     angles = torch.outer(
         torch.arange(length, device="cuda").float(),
-        1.0 / (1e6 ** (torch.arange(0, 128, 2, device="cuda").float() / 128)),
+        1.0 / (theta ** (torch.arange(0, 128, 2, device="cuda").float() / 128)),
     )
     return angles.cos()[:, None, :], angles.sin()[:, None, :]
 
@@ -155,11 +156,15 @@ def tokenizer():
 
 
 class Qwen:
-    def __init__(self, cap=2560, w4a4=False, source=None, tq=None, host_kv=False):
-        config()
+    def __init__(
+        self, cap=2560, w4a4=False, source=None, tq=None, host_kv=False, instruct=False
+    ):
+        cfg = config(instruct)
+        if instruct and (tq or source is not None):
+            raise ValueError("2507 requires a matching CR checkpoint")
         self.gpu = Device4() if w4a4 else Device()
         self.cap = cap
-        self.cos, self.sin = rope_tables(cap)
+        self.cos, self.sin = rope_tables(cap, cfg["rope_theta"])
         self.pos = torch.arange(cap, device="cuda")
         self.embed = None
         self.blocks = []
@@ -183,9 +188,11 @@ class Qwen:
                 f = stack.enter_context(
                     source
                     if source is not None
-                    else safe_open(W4DST if w4a4 else DST, framework="pt")
+                    else safe_open(cr_path(w4a4, instruct), framework="pt")
                 )
                 assert len(f.keys()) == 902
+                if instruct:
+                    assert f.metadata()["model"] == INSTRUCT
             self.embed = f.get_tensor("model.embed_tokens.weight").cuda()
             self.last = f.get_tensor("model.norm.weight").cuda().float()
             for i in range(36):
@@ -332,7 +339,7 @@ class Qwen:
         for start in range(0, len(ids), 512):
             # Each longer attention prefix otherwise leaves large, unusable cached
             # allocations and Windows starts paging the control weights over PCIe.
-            if not self.kv.is_cuda and start >= 4096:
+            if start >= 4096 and (not self.kv.is_cuda or self.cap >= 16384):
                 torch.cuda.empty_cache()
             logits = self.forward(inp[start : start + 512], offset=start)
         out = []

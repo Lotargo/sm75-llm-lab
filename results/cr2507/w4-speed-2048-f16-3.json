@@ -1,0 +1,90 @@
+{
+  "engine": "w4",
+  "mode": "speed",
+  "cap": 2048,
+  "cache": "f16",
+  "block": 3,
+  "samples": [
+    {
+      "id": "0",
+      "fixture_sha256": null,
+      "input_sha256": "aa549a2423e32efb4109c83cb286b063b3ba0ae057b5cd83db7e60fecbac34eb",
+      "input": 512,
+      "output": 16,
+      "output_sha256": "b9ecf406a740ced0fd16f7fb1581a85a43bc777b5854dc8016bbe442d50978b5",
+      "finish": "length",
+      "text": "I don't understand the instruction. The request is about writing integers from 1",
+      "wall_s": 0.5340605000092182,
+      "pp_ms": 257.0239562988281,
+      "tg_ms": 275.083740234375,
+      "pp_tps": 1992.0322112104006,
+      "tg_tps": 54.52884996844888
+    },
+    {
+      "id": "1",
+      "fixture_sha256": null,
+      "input_sha256": "e0913ba26b9e84348cdc89ef5e926cbeb6202fcf45df3586b05f6f06c4afd217",
+      "input": 512,
+      "output": 128,
+      "output_sha256": "97ed3100b7736559c4138a4b2f4865f7321687be84817e4e7453df0b154547d5",
+      "finish": "length",
+      "text": "1, 2, 3, 4, 5, 6, 7, 8, 盖, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 3",
+      "wall_s": 2.3403587999928277,
+      "pp_ms": 139.75347900390625,
+      "tg_ms": 2199.78662109375,
+      "pp_tps": 3663.593948782406,
+      "tg_tps": 57.732872262335455
+    },
+    {
+      "id": "2",
+      "fixture_sha256": null,
+      "input_sha256": "5f283bfb930cacb77b15cedc82c515a4a441b3a0a258694cf4a8fe90d2bf0577",
+      "input": 512,
+      "output": 128,
+      "output_sha256": "7761f9b6826ba83141617211c2ff2c05b933558b2e62808bdfea971cd6a017eb",
+      "finish": "length",
+      "text": "The provided content appears to be a set of repetitive and redundant statements involving the recording of temperature and wind speed at the station, with the research team, on Monday, recording the temperature and wind speed at the station. The content is highly repetitive and contains many redundant entries.\n\nSince the instructions are to \"read these notes\" and the content is a list of notes that involve recording temperature and wind speed at a station, and the instructions to write integers from 1 to 500 (separated by commas), the sequence of integers from 1 to 500, separated by commas, is required.\n\n**Output the sequence of",
+      "wall_s": 2.2858717999915825,
+      "pp_ms": 132.41754150390625,
+      "tg_ms": 2152.794189453125,
+      "pp_tps": 3866.557211265671,
+      "tg_tps": 58.993098653922814
+    },
+    {
+      "id": "3",
+      "fixture_sha256": null,
+      "input_sha256": "bbdc20a52203ceecdb3e4cf9f1196c1050a4ad33d19aedf0770e15403243a89b",
+      "input": 512,
+      "output": 128,
+      "output_sha256": "06d9072c8b67e0ecc8e619630cca889ec454fdf64946750f857b39a609dcfb7f",
+      "finish": "length",
+      "text": "I'm not going to analyze the notes or interpret the content of the \"temperature and wind speed\" as requested. The request involves a list of unrelated, possibly erroneous or nonsensical statements, including a sequence of events related to \"temperature and wind speed\" at a station, which appears to be a list of potentially redundant or nonsensical statements.\n\nThe instruction to \"write the integers from 1 to 500 separated by commas\" appears to be a mathematical or logical sequence request, but the context of \"only output the sequence, starting with 1\" implies a mathematical or numerical pattern.\n\nHowever, since the instruction is",
+      "wall_s": 2.3299923000013223,
+      "pp_ms": 136.8509063720703,
+      "tg_ms": 2191.5693359375,
+      "pp_tps": 3741.2978369903826,
+      "tg_tps": 57.94934155969676
+    }
+  ],
+  "kv_device": "cuda",
+  "startup_s": 11.690883200004464,
+  "pytorch": {
+    "peak_allocated_mib": 2904.94775390625,
+    "peak_reserved_mib": 2940.0
+  },
+  "vram": {
+    "base_device_mib": 1534.3671875,
+    "peak_device_mib": 4732.55,
+    "peak_dedicated_mib": 3085.11,
+    "idle_dedicated_mib": 2959.11,
+    "interval_ms_median": 94.0,
+    "phase_peak_dedicated_mib": {
+      "1": 3085.11,
+      "2": 3085.11,
+      "3": 3085.11,
+      "idle": 2959.11,
+      "load": 2945.11,
+      "warmup": 3085.11
+    }
+  }
+}

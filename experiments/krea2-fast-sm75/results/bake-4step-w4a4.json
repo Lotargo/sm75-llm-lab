@@ -1,0 +1,11 @@
+{
+  "source": "moodyKrea2Mix_v40-BF16.safetensors",
+  "baked_lora": "krea2_turbo_4step_comfyui.safetensors",
+  "baked_lora_strength": 1.0,
+  "merged_layers": 228,
+  "quantized_layers": 256,
+  "output": "%LOCALAPPDATA%\\Comfy-Desktop\\ComfyUI-Shared\\models\\diffusion_models\\moodyKrea2Mix_v40-4step-W4A4-ConvRot-from-BF16.safetensors",
+  "bytes": 7542885040,
+  "payload_sha256": "100d63a2c6bbdf2d574a1e96c66d340f5047c208ff9e4b7d38bbac684313f1c0",
+  "elapsed_seconds": 98.90593520000039
+}

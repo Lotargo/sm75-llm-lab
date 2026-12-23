@@ -1,0 +1,117 @@
+{
+  "mode": "cr",
+  "max_out": 128,
+  "thinking": false,
+  "temperature": 0,
+  "cases": [
+    {
+      "id": "I1",
+      "fixture_sha256": "70ebcd31af5ae1bc7573136d9a257469d8ad9e85b5d0233980998e957c36d6c2",
+      "input": 41,
+      "output": 11,
+      "finish": "stop",
+      "text": "{\"ok\": true, \"count\": 3}",
+      "ok": true
+    },
+    {
+      "id": "I2",
+      "fixture_sha256": "1cc6e4bc56b5a22043b6e384b3036170dc6d3edeb403be391a8b802b5613f4cb",
+      "input": 49,
+      "output": 17,
+      "finish": "stop",
+      "text": "```json\n[ -4, 1, 2, 9 ]\n```",
+      "ok": false
+    },
+    {
+      "id": "I3",
+      "fixture_sha256": "c29b13e6e31b674ff733202b3c0b1f9410768b9ea9368a4a6a13430b3e011fb8",
+      "input": 44,
+      "output": 18,
+      "finish": "stop",
+      "text": "{\n  \"project\": \"Orion\",\n  \"build\": 17\n}",
+      "ok": true
+    },
+    {
+      "id": "I4",
+      "fixture_sha256": "780fbd1d02f119323cf50ac4dabcfffbd23dd84115efbe18152e7ee9112b041a",
+      "input": 30,
+      "output": 1,
+      "finish": "stop",
+      "text": "READY",
+      "ok": true
+    },
+    {
+      "id": "T1",
+      "fixture_sha256": "6b272ef684b43c1e0004a40b958c807b84dcd9de579d4b2d8819e39ae4196fb2",
+      "input": 178,
+      "output": 22,
+      "finish": "stop",
+      "text": "<tool_call>\n{\"name\": \"lookup_record\", \"arguments\": {\"id\": \"A-17\"}}\n</tool_call>",
+      "ok": true
+    },
+    {
+      "id": "T2",
+      "fixture_sha256": "8253ee4aa6b19e61e28d64406807218c9aa10cf2cf682101e8a2d6a50564de46",
+      "input": 188,
+      "output": 28,
+      "finish": "stop",
+      "text": "<tool_call>\n{\"name\": \"get_weather\", \"arguments\": {\"city\": \"Zagreb\", \"unit\": \"celsius\"}}\n</tool_call>",
+      "ok": true
+    },
+    {
+      "id": "T3",
+      "fixture_sha256": "aa2be8761793f51eab6ef04bc54c96e018f6981b7a6a26b9e50cc3c7ac856803",
+      "input": 205,
+      "output": 33,
+      "finish": "stop",
+      "text": "<tool_call>\n{\"name\": \"convert_units\", \"arguments\": {\"value\": 3, \"from_unit\": \"km\", \"to_unit\": \"m\"}}\n</tool_call>",
+      "ok": true
+    },
+    {
+      "id": "T4",
+      "fixture_sha256": "04043bdec397df487bebd2999e280a9fae5925e5efec1a10fa96055ec3430faa",
+      "input": 192,
+      "output": 28,
+      "finish": "stop",
+      "text": "<tool_call>\n{\"name\": \"get_build_status\", \"arguments\": {\"project\": \"Orion\", \"build\": 17}}\n</tool_call>",
+      "ok": true
+    },
+    {
+      "id": "R1",
+      "fixture_sha256": "3c1e0718ad06e591e47cf8df9c36bab2d13332d44b05e440ec17d0402bf9facc",
+      "input": 3837,
+      "output": 6,
+      "finish": "stop",
+      "text": "ORBIT-731",
+      "ok": true
+    },
+    {
+      "id": "R2",
+      "fixture_sha256": "352e054c48e08e11d339d3a02a14f4f50125071710679b8d04b77aba711fbafc",
+      "input": 3838,
+      "output": 6,
+      "finish": "stop",
+      "text": "CEDAR-284",
+      "ok": true
+    },
+    {
+      "id": "R3",
+      "fixture_sha256": "36770434f1ea046ec84b32691d644e8416e89fbcbb04b8f6032da66016d78291",
+      "input": 15483,
+      "output": 6,
+      "finish": "stop",
+      "text": "DELTA-906",
+      "ok": true
+    },
+    {
+      "id": "R4",
+      "fixture_sha256": "a63df33c784732cc6b4d8a0f2258b7226c8df5a3b4f6818f9e886bbf09604999",
+      "input": 15491,
+      "output": 24,
+      "finish": "stop",
+      "text": "{\n  \"north\": \"N-124\",\n  \"south\": \"S-875\"\n}",
+      "ok": true
+    }
+  ],
+  "passed": 11
+}

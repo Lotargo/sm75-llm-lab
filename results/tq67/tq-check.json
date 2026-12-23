@@ -1,0 +1,56 @@
+[
+  {
+    "name": "model.layers.0.mlp.gate_proj.",
+    "exact_encoded_blocks": 60,
+    "exact_decoded_weights": 24903680,
+    "gemv_rel_l2": 9.207872139669567e-08
+  },
+  {
+    "name": "model.layers.0.mlp.up_proj.",
+    "exact_encoded_blocks": 60,
+    "exact_decoded_weights": 24903680,
+    "gemv_rel_l2": 9.301509202805223e-08
+  },
+  {
+    "name": "model.layers.0.mlp.down_proj.",
+    "exact_encoded_blocks": 228,
+    "exact_decoded_weights": 24903680,
+    "gemv_rel_l2": 1.0547021157932805e-07
+  },
+  {
+    "name": "model.layers.17.mlp.gate_proj.",
+    "exact_encoded_blocks": 60,
+    "exact_decoded_weights": 24903680,
+    "gemv_rel_l2": 9.551738183628933e-08
+  },
+  {
+    "name": "model.layers.17.mlp.up_proj.",
+    "exact_encoded_blocks": 60,
+    "exact_decoded_weights": 24903680,
+    "gemv_rel_l2": 9.198258294228437e-08
+  },
+  {
+    "name": "model.layers.17.mlp.down_proj.",
+    "exact_encoded_blocks": 228,
+    "exact_decoded_weights": 24903680,
+    "gemv_rel_l2": 1.0571908144420824e-07
+  },
+  {
+    "name": "model.layers.35.mlp.gate_proj.",
+    "exact_encoded_blocks": 60,
+    "exact_decoded_weights": 24903680,
+    "gemv_rel_l2": 9.108683788386183e-08
+  },
+  {
+    "name": "model.layers.35.mlp.up_proj.",
+    "exact_encoded_blocks": 60,
+    "exact_decoded_weights": 24903680,
+    "gemv_rel_l2": 9.283299550231631e-08
+  },
+  {
+    "name": "model.layers.35.mlp.down_proj.",
+    "exact_encoded_blocks": 228,
+    "exact_decoded_weights": 24903680,
+    "gemv_rel_l2": 1.0481805179344938e-07
+  }
+]

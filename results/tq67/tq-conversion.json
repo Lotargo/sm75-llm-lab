@@ -1,0 +1,766 @@
+{
+  "input_sha256": "6c671498573ac2f7a5501502ccce8d2b08ea6ca2f661c458e708f36b36edfc5a",
+  "attention_source_sha256": "e741fc3475b14c5c2df1cf45423f56741b420dc7c0628a034c31d9e43613ec2a",
+  "sha256": "b4cac0c57c027191eb74633812ee893e4a617cee901c3a67ceaca9a33d78dbd0",
+  "size": 2298255720,
+  "verified": 794,
+  "elapsed_s": 815.2160850000073,
+  "layers": [
+    {
+      "matrix": "model.layers.0.mlp.gate_proj",
+      "k": 6,
+      "error": 1950.1521944502892,
+      "power": 13902.815151425286,
+      "sqnr": 8.530342424782463
+    },
+    {
+      "matrix": "model.layers.0.mlp.up_proj",
+      "k": 6,
+      "error": 1699.3085197754438,
+      "power": 12114.992433996655,
+      "sqnr": 8.530509124231534
+    },
+    {
+      "matrix": "model.layers.0.mlp.down_proj",
+      "k": 7,
+      "error": 1363.185220689508,
+      "power": 13491.132304013388,
+      "sqnr": 9.954935323842577
+    },
+    {
+      "matrix": "model.layers.1.mlp.gate_proj",
+      "k": 6,
+      "error": 1801.4535603965892,
+      "power": 12848.894267420152,
+      "sqnr": 8.5324268441265
+    },
+    {
+      "matrix": "model.layers.1.mlp.up_proj",
+      "k": 6,
+      "error": 833.8296183318344,
+      "power": 5944.793735038996,
+      "sqnr": 8.530594730426845
+    },
+    {
+      "matrix": "model.layers.1.mlp.down_proj",
+      "k": 7,
+      "error": 682.3992065694305,
+      "power": 6753.036722602173,
+      "sqnr": 9.954605981911545
+    },
+    {
+      "matrix": "model.layers.2.mlp.gate_proj",
+      "k": 6,
+      "error": 1224.1025923583752,
+      "power": 8724.21065918085,
+      "sqnr": 8.529083260573794
+    },
+    {
+      "matrix": "model.layers.2.mlp.up_proj",
+      "k": 6,
+      "error": 1040.7821764112005,
+      "power": 7418.743388610251,
+      "sqnr": 8.529705030237283
+    },
+    {
+      "matrix": "model.layers.2.mlp.down_proj",
+      "k": 7,
+      "error": 688.2629535809436,
+      "power": 6810.616245490834,
+      "sqnr": 9.954320161279094
+    },
+    {
+      "matrix": "model.layers.3.mlp.gate_proj",
+      "k": 6,
+      "error": 2184.428913029257,
+      "power": 15589.000350213786,
+      "sqnr": 8.53480350595884
+    },
+    {
+      "matrix": "model.layers.3.mlp.up_proj",
+      "k": 6,
+      "error": 1195.210640231533,
+      "power": 8520.214890996494,
+      "sqnr": 8.530060976338923
+    },
+    {
+      "matrix": "model.layers.3.mlp.down_proj",
+      "k": 7,
+      "error": 920.7811463679762,
+      "power": 9111.423476906095,
+      "sqnr": 9.954298138308722
+    },
+    {
+      "matrix": "model.layers.4.mlp.gate_proj",
+      "k": 6,
+      "error": 3411.8085069803574,
+      "power": 24319.04466271801,
+      "sqnr": 8.52961862595635
+    },
+    {
+      "matrix": "model.layers.4.mlp.up_proj",
+      "k": 6,
+      "error": 1453.3198761047481,
+      "power": 10361.007549450189,
+      "sqnr": 8.530407769935538
+    },
+    {
+      "matrix": "model.layers.4.mlp.down_proj",
+      "k": 7,
+      "error": 1078.7710094403035,
+      "power": 10673.75741201315,
+      "sqnr": 9.953880613035805
+    },
+    {
+      "matrix": "model.layers.5.mlp.gate_proj",
+      "k": 6,
+      "error": 2994.269436573617,
+      "power": 21346.11412576455,
+      "sqnr": 8.530279496729834
+    },
+    {
+      "matrix": "model.layers.5.mlp.up_proj",
+      "k": 6,
+      "error": 1633.9489143557787,
+      "power": 11649.851149447062,
+      "sqnr": 8.53081902271631
+    },
+    {
+      "matrix": "model.layers.5.mlp.down_proj",
+      "k": 7,
+      "error": 1149.3804295410678,
+      "power": 11372.056567657979,
+      "sqnr": 9.95375213176732
+    },
+    {
+      "matrix": "model.layers.6.mlp.gate_proj",
+      "k": 6,
+      "error": 2667.6360139065205,
+      "power": 19023.587564363024,
+      "sqnr": 8.531658498798436
+    },
+    {
+      "matrix": "model.layers.6.mlp.up_proj",
+      "k": 6,
+      "error": 1725.198803463685,
+      "power": 12299.902799583659,
+      "sqnr": 8.530625311626084
+    },
+    {
+      "matrix": "model.layers.6.mlp.down_proj",
+      "k": 7,
+      "error": 1235.341849404651,
+      "power": 12225.661420275881,
+      "sqnr": 9.954852100210328
+    },
+    {
+      "matrix": "model.layers.7.mlp.gate_proj",
+      "k": 6,
+      "error": 2607.604373100286,
+      "power": 18596.173111070522,
+      "sqnr": 8.531818796555209
+    },
+    {
+      "matrix": "model.layers.7.mlp.up_proj",
+      "k": 6,
+      "error": 1748.60748875952,
+      "power": 12465.583264471723,
+      "sqnr": 8.53020269939227
+    },
+    {
+      "matrix": "model.layers.7.mlp.down_proj",
+      "k": 7,
+      "error": 1252.2159760153875,
+      "power": 12393.63289003203,
+      "sqnr": 9.955193875334677
+    },
+    {
+      "matrix": "model.layers.8.mlp.gate_proj",
+      "k": 6,
+      "error": 2266.242329512247,
+      "power": 16157.67689650911,
+      "sqnr": 8.530725721760096
+    },
+    {
+      "matrix": "model.layers.8.mlp.up_proj",
+      "k": 6,
+      "error": 1831.2297995241133,
+      "power": 13057.986061336329,
+      "sqnr": 8.531333537043292
+    },
+    {
+      "matrix": "model.layers.8.mlp.down_proj",
+      "k": 7,
+      "error": 1328.6880381773774,
+      "power": 13147.819834334528,
+      "sqnr": 9.9543071909197
+    },
+    {
+      "matrix": "model.layers.9.mlp.gate_proj",
+      "k": 6,
+      "error": 2645.836376585599,
+      "power": 18869.729009252875,
+      "sqnr": 8.532026801395196
+    },
+    {
+      "matrix": "model.layers.9.mlp.up_proj",
+      "k": 6,
+      "error": 1686.2387970553673,
+      "power": 12023.075140963612,
+      "sqnr": 8.530964839926002
+    },
+    {
+      "matrix": "model.layers.9.mlp.down_proj",
+      "k": 7,
+      "error": 1193.0588702393552,
+      "power": 11804.695384001212,
+      "sqnr": 9.953929107384388
+    },
+    {
+      "matrix": "model.layers.10.mlp.gate_proj",
+      "k": 6,
+      "error": 2531.416844402283,
+      "power": 18041.19327374881,
+      "sqnr": 8.529015934650289
+    },
+    {
+      "matrix": "model.layers.10.mlp.up_proj",
+      "k": 6,
+      "error": 1752.6549867399174,
+      "power": 12495.33142375291,
+      "sqnr": 8.530513468941072
+    },
+    {
+      "matrix": "model.layers.10.mlp.down_proj",
+      "k": 7,
+      "error": 1253.9154915900883,
+      "power": 12411.288776713496,
+      "sqnr": 9.9554861264061
+    },
+    {
+      "matrix": "model.layers.11.mlp.gate_proj",
+      "k": 6,
+      "error": 2373.4007280977085,
+      "power": 16917.724156801596,
+      "sqnr": 8.529708682580372
+    },
+    {
+      "matrix": "model.layers.11.mlp.up_proj",
+      "k": 6,
+      "error": 1857.0645787907606,
+      "power": 13242.173351320613,
+      "sqnr": 8.531322624212802
+    },
+    {
+      "matrix": "model.layers.11.mlp.down_proj",
+      "k": 7,
+      "error": 1312.0751457026545,
+      "power": 12981.650210977596,
+      "sqnr": 9.953711940969853
+    },
+    {
+      "matrix": "model.layers.12.mlp.gate_proj",
+      "k": 6,
+      "error": 2252.7411418541974,
+      "power": 16056.650837157136,
+      "sqnr": 8.529436727958013
+    },
+    {
+      "matrix": "model.layers.12.mlp.up_proj",
+      "k": 6,
+      "error": 1936.4197892314671,
+      "power": 13807.606032105046,
+      "sqnr": 8.531188747042625
+    },
+    {
+      "matrix": "model.layers.12.mlp.down_proj",
+      "k": 7,
+      "error": 1341.8413108771663,
+      "power": 13278.914061457168,
+      "sqnr": 9.954614019995528
+    },
+    {
+      "matrix": "model.layers.13.mlp.gate_proj",
+      "k": 6,
+      "error": 2103.13368530199,
+      "power": 14995.191434726583,
+      "sqnr": 8.53085135099533
+    },
+    {
+      "matrix": "model.layers.13.mlp.up_proj",
+      "k": 6,
+      "error": 1988.9457263086642,
+      "power": 14181.796754022744,
+      "sqnr": 8.531083246029766
+    },
+    {
+      "matrix": "model.layers.13.mlp.down_proj",
+      "k": 7,
+      "error": 1357.8466115284189,
+      "power": 13436.477644245859,
+      "sqnr": 9.95434721030797
+    },
+    {
+      "matrix": "model.layers.14.mlp.gate_proj",
+      "k": 6,
+      "error": 2044.6176005402153,
+      "power": 14584.706340559309,
+      "sqnr": 8.532855941524762
+    },
+    {
+      "matrix": "model.layers.14.mlp.up_proj",
+      "k": 6,
+      "error": 1934.2374514696992,
+      "power": 13790.100667631512,
+      "sqnr": 8.53057648517569
+    },
+    {
+      "matrix": "model.layers.14.mlp.down_proj",
+      "k": 7,
+      "error": 1327.678561998517,
+      "power": 13141.797538960467,
+      "sqnr": 9.955618294474714
+    },
+    {
+      "matrix": "model.layers.15.mlp.gate_proj",
+      "k": 6,
+      "error": 1909.9432132513905,
+      "power": 13614.529678488641,
+      "sqnr": 8.529821880662638
+    },
+    {
+      "matrix": "model.layers.15.mlp.up_proj",
+      "k": 6,
+      "error": 1891.185737861438,
+      "power": 13485.249829067763,
+      "sqnr": 8.531248126093391
+    },
+    {
+      "matrix": "model.layers.15.mlp.down_proj",
+      "k": 7,
+      "error": 1306.6276051838463,
+      "power": 12929.01612372931,
+      "sqnr": 9.954136477509264
+    },
+    {
+      "matrix": "model.layers.16.mlp.gate_proj",
+      "k": 6,
+      "error": 2007.737057264301,
+      "power": 14310.007896602845,
+      "sqnr": 8.529330384750404
+    },
+    {
+      "matrix": "model.layers.16.mlp.up_proj",
+      "k": 6,
+      "error": 1866.6677893626568,
+      "power": 13310.904452504921,
+      "sqnr": 8.531405325317468
+    },
+    {
+      "matrix": "model.layers.16.mlp.down_proj",
+      "k": 7,
+      "error": 1265.2897666413091,
+      "power": 12521.907270611804,
+      "sqnr": 9.954804877637319
+    },
+    {
+      "matrix": "model.layers.17.mlp.gate_proj",
+      "k": 6,
+      "error": 1952.508270972893,
+      "power": 13921.024268933552,
+      "sqnr": 8.530783083316948
+    },
+    {
+      "matrix": "model.layers.17.mlp.up_proj",
+      "k": 6,
+      "error": 1880.4435289390806,
+      "power": 13404.903494954186,
+      "sqnr": 8.530033959611924
+    },
+    {
+      "matrix": "model.layers.17.mlp.down_proj",
+      "k": 7,
+      "error": 1273.216708474321,
+      "power": 12598.102291847032,
+      "sqnr": 9.954028010854385
+    },
+    {
+      "matrix": "model.layers.18.mlp.gate_proj",
+      "k": 6,
+      "error": 1908.2049417329888,
+      "power": 13604.695948862036,
+      "sqnr": 8.53063823964394
+    },
+    {
+      "matrix": "model.layers.18.mlp.up_proj",
+      "k": 6,
+      "error": 1877.9803119425987,
+      "power": 13389.267847985278,
+      "sqnr": 8.53065794598386
+    },
+    {
+      "matrix": "model.layers.18.mlp.down_proj",
+      "k": 7,
+      "error": 1271.2346721768315,
+      "power": 12581.803047484915,
+      "sqnr": 9.955171530739367
+    },
+    {
+      "matrix": "model.layers.19.mlp.gate_proj",
+      "k": 6,
+      "error": 1882.1787716427812,
+      "power": 13418.821649993737,
+      "sqnr": 8.530535098365903
+    },
+    {
+      "matrix": "model.layers.19.mlp.up_proj",
+      "k": 6,
+      "error": 1888.1440558858806,
+      "power": 13460.585625835665,
+      "sqnr": 8.530288293156872
+    },
+    {
+      "matrix": "model.layers.19.mlp.down_proj",
+      "k": 7,
+      "error": 1269.7900798352523,
+      "power": 12567.717985111,
+      "sqnr": 9.95524496885613
+    },
+    {
+      "matrix": "model.layers.20.mlp.gate_proj",
+      "k": 6,
+      "error": 1847.4538191593638,
+      "power": 13170.905701241987,
+      "sqnr": 8.53042049243109
+    },
+    {
+      "matrix": "model.layers.20.mlp.up_proj",
+      "k": 6,
+      "error": 1896.0329372116341,
+      "power": 13517.419385465158,
+      "sqnr": 8.530479107535998
+    },
+    {
+      "matrix": "model.layers.20.mlp.down_proj",
+      "k": 7,
+      "error": 1289.7193409221418,
+      "power": 12765.205319803848,
+      "sqnr": 9.955325918696843
+    },
+    {
+      "matrix": "model.layers.21.mlp.gate_proj",
+      "k": 6,
+      "error": 1787.7750583738905,
+      "power": 12742.70563447043,
+      "sqnr": 8.529487766622049
+    },
+    {
+      "matrix": "model.layers.21.mlp.up_proj",
+      "k": 6,
+      "error": 1886.1374429789416,
+      "power": 13450.214823899742,
+      "sqnr": 8.531558842242738
+    },
+    {
+      "matrix": "model.layers.21.mlp.down_proj",
+      "k": 7,
+      "error": 1309.5813125376126,
+      "power": 12960.183854735182,
+      "sqnr": 9.954786933792617
+    },
+    {
+      "matrix": "model.layers.22.mlp.gate_proj",
+      "k": 6,
+      "error": 1910.6629982436252,
+      "power": 13619.097029278337,
+      "sqnr": 8.529642208506548
+    },
+    {
+      "matrix": "model.layers.22.mlp.up_proj",
+      "k": 6,
+      "error": 1974.0501176528307,
+      "power": 14073.026196424218,
+      "sqnr": 8.530293216459375
+    },
+    {
+      "matrix": "model.layers.22.mlp.down_proj",
+      "k": 7,
+      "error": 1321.3671368384346,
+      "power": 13074.944170890265,
+      "sqnr": 9.954163416830186
+    },
+    {
+      "matrix": "model.layers.23.mlp.gate_proj",
+      "k": 6,
+      "error": 2049.2857040880726,
+      "power": 14610.321052317307,
+      "sqnr": 8.530572489717382
+    },
+    {
+      "matrix": "model.layers.23.mlp.up_proj",
+      "k": 6,
+      "error": 1986.1257195102626,
+      "power": 14160.35048582129,
+      "sqnr": 8.530672674224478
+    },
+    {
+      "matrix": "model.layers.23.mlp.down_proj",
+      "k": 7,
+      "error": 1336.9769901630852,
+      "power": 13229.4023252443,
+      "sqnr": 9.954162912111665
+    },
+    {
+      "matrix": "model.layers.24.mlp.gate_proj",
+      "k": 6,
+      "error": 2127.0401474274613,
+      "power": 15167.712473688183,
+      "sqnr": 8.531444001855089
+    },
+    {
+      "matrix": "model.layers.24.mlp.up_proj",
+      "k": 6,
+      "error": 1998.1852442723164,
+      "power": 14249.14392318455,
+      "sqnr": 8.531530255023323
+    },
+    {
+      "matrix": "model.layers.24.mlp.down_proj",
+      "k": 7,
+      "error": 1359.3770743030104,
+      "power": 13452.529307540943,
+      "sqnr": 9.954640055343978
+    },
+    {
+      "matrix": "model.layers.25.mlp.gate_proj",
+      "k": 6,
+      "error": 2175.491378866415,
+      "power": 15508.616241349218,
+      "sqnr": 8.530156829600783
+    },
+    {
+      "matrix": "model.layers.25.mlp.up_proj",
+      "k": 6,
+      "error": 2000.5151697832875,
+      "power": 14262.682769918149,
+      "sqnr": 8.53059373796205
+    },
+    {
+      "matrix": "model.layers.25.mlp.down_proj",
+      "k": 7,
+      "error": 1370.9330920452303,
+      "power": 13565.191992096466,
+      "sqnr": 9.954096851346064
+    },
+    {
+      "matrix": "model.layers.26.mlp.gate_proj",
+      "k": 6,
+      "error": 2182.854239033917,
+      "power": 15565.774587259666,
+      "sqnr": 8.53146000517757
+    },
+    {
+      "matrix": "model.layers.26.mlp.up_proj",
+      "k": 6,
+      "error": 2047.2194771678844,
+      "power": 14595.469793517488,
+      "sqnr": 8.530536736973136
+    },
+    {
+      "matrix": "model.layers.26.mlp.down_proj",
+      "k": 7,
+      "error": 1404.7519905508043,
+      "power": 13902.372288502169,
+      "sqnr": 9.954892580356553
+    },
+    {
+      "matrix": "model.layers.27.mlp.gate_proj",
+      "k": 6,
+      "error": 2162.6904454465166,
+      "power": 15415.32760562903,
+      "sqnr": 8.529583971840065
+    },
+    {
+      "matrix": "model.layers.27.mlp.up_proj",
+      "k": 6,
+      "error": 2096.7179838000384,
+      "power": 14950.999371901511,
+      "sqnr": 8.531302030371396
+    },
+    {
+      "matrix": "model.layers.27.mlp.down_proj",
+      "k": 7,
+      "error": 1437.3811707612708,
+      "power": 14221.789946047726,
+      "sqnr": 9.953823084420556
+    },
+    {
+      "matrix": "model.layers.28.mlp.gate_proj",
+      "k": 6,
+      "error": 2119.0963529593905,
+      "power": 15106.62359381895,
+      "sqnr": 8.530167041409605
+    },
+    {
+      "matrix": "model.layers.28.mlp.up_proj",
+      "k": 6,
+      "error": 2142.8017912843998,
+      "power": 15276.361846462589,
+      "sqnr": 8.530379360709896
+    },
+    {
+      "matrix": "model.layers.28.mlp.down_proj",
+      "k": 7,
+      "error": 1470.878516375233,
+      "power": 14555.797811978118,
+      "sqnr": 9.954592096524514
+    },
+    {
+      "matrix": "model.layers.29.mlp.gate_proj",
+      "k": 6,
+      "error": 2122.392265318354,
+      "power": 15129.780757931432,
+      "sqnr": 8.530069805422809
+    },
+    {
+      "matrix": "model.layers.29.mlp.up_proj",
+      "k": 6,
+      "error": 2210.1714886365753,
+      "power": 15757.661960791625,
+      "sqnr": 8.530658074144315
+    },
+    {
+      "matrix": "model.layers.29.mlp.down_proj",
+      "k": 7,
+      "error": 1520.0978352428615,
+      "power": 15045.32085249276,
+      "sqnr": 9.955299132868888
+    },
+    {
+      "matrix": "model.layers.30.mlp.gate_proj",
+      "k": 6,
+      "error": 2097.0426403555675,
+      "power": 14950.791771567081,
+      "sqnr": 8.530569315448068
+    },
+    {
+      "matrix": "model.layers.30.mlp.up_proj",
+      "k": 6,
+      "error": 2262.0621462200534,
+      "power": 16126.325790738532,
+      "sqnr": 8.530308971113712
+    },
+    {
+      "matrix": "model.layers.30.mlp.down_proj",
+      "k": 7,
+      "error": 1559.1149620162512,
+      "power": 15430.82481418744,
+      "sqnr": 9.955110014927513
+    },
+    {
+      "matrix": "model.layers.31.mlp.gate_proj",
+      "k": 6,
+      "error": 2054.0984443282327,
+      "power": 14637.793629288166,
+      "sqnr": 8.528543662970344
+    },
+    {
+      "matrix": "model.layers.31.mlp.up_proj",
+      "k": 6,
+      "error": 2314.7592248052547,
+      "power": 16502.52034614735,
+      "sqnr": 8.530444533424275
+    },
+    {
+      "matrix": "model.layers.31.mlp.down_proj",
+      "k": 7,
+      "error": 1620.6063293570746,
+      "power": 16037.130186715858,
+      "sqnr": 9.9544912401457
+    },
+    {
+      "matrix": "model.layers.32.mlp.gate_proj",
+      "k": 6,
+      "error": 1992.2198319452664,
+      "power": 14199.84725983317,
+      "sqnr": 8.52946413880457
+    },
+    {
+      "matrix": "model.layers.32.mlp.up_proj",
+      "k": 6,
+      "error": 2326.6278458364295,
+      "power": 16587.947378213357,
+      "sqnr": 8.5306572742041
+    },
+    {
+      "matrix": "model.layers.32.mlp.down_proj",
+      "k": 7,
+      "error": 1624.21533391849,
+      "power": 16070.044660939022,
+      "sqnr": 9.95373477463238
+    },
+    {
+      "matrix": "model.layers.33.mlp.gate_proj",
+      "k": 6,
+      "error": 1948.327104450047,
+      "power": 13891.52971198816,
+      "sqnr": 8.530881998292106
+    },
+    {
+      "matrix": "model.layers.33.mlp.up_proj",
+      "k": 6,
+      "error": 2342.822075200608,
+      "power": 16700.86717028269,
+      "sqnr": 8.529997143880816
+    },
+    {
+      "matrix": "model.layers.33.mlp.down_proj",
+      "k": 7,
+      "error": 1587.6416968475585,
+      "power": 15712.816335053863,
+      "sqnr": 9.955015376979011
+    },
+    {
+      "matrix": "model.layers.34.mlp.gate_proj",
+      "k": 6,
+      "error": 2017.9129631309563,
+      "power": 14384.834021744098,
+      "sqnr": 8.530024249210605
+    },
+    {
+      "matrix": "model.layers.34.mlp.up_proj",
+      "k": 6,
+      "error": 2274.476125044512,
+      "power": 16213.903666866065,
+      "sqnr": 8.530062059329879
+    },
+    {
+      "matrix": "model.layers.34.mlp.down_proj",
+      "k": 7,
+      "error": 1418.7247878092683,
+      "power": 14041.289854041604,
+      "sqnr": 9.955088478231712
+    },
+    {
+      "matrix": "model.layers.35.mlp.gate_proj",
+      "k": 6,
+      "error": 2237.3751290690216,
+      "power": 15943.545495875242,
+      "sqnr": 8.528460992938673
+    },
+    {
+      "matrix": "model.layers.35.mlp.up_proj",
+      "k": 6,
+      "error": 1049.580026552967,
+      "power": 7485.075369708605,
+      "sqnr": 8.53180620244974
+    },
+    {
+      "matrix": "model.layers.35.mlp.down_proj",
+      "k": 7,
+      "error": 1105.367486220894,
+      "power": 10936.915630139405,
+      "sqnr": 9.953881759814655
+    }
+  ]
+}

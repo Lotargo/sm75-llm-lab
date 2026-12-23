@@ -110,11 +110,11 @@ class Control(Device):
 
 
 @torch.inference_mode()
-def main():
+def main(mode):
     torch.set_num_threads(4)
     torch.set_float32_matmul_precision("highest")
     ids = tokenizer().encode(TEXT).ids[:256]
-    if sys.argv[1] == "ref":
+    if mode == "ref":
         t, y = ref(ids)
         torch.save((t, y, ids), OUT / "ref.pt")
         print("reference positions", len(ids))
@@ -123,10 +123,18 @@ def main():
         OUT / "ref.pt", map_location="cpu", weights_only=True
     )
     assert ids == ref_ids
-    mode = sys.argv[1]
-    assert mode in ("w4", "cr", "w4a8", "w8a4", "w4check")
+    from convert_tq import FF
+
+    selections = {
+        "tq": list(FF),
+        "tqdown": ["mlp.down_proj"],
+        "tqgate": ["mlp.gate_proj"],
+        "tqup": ["mlp.up_proj"],
+        "tqpair": ["mlp.gate_proj", "mlp.up_proj"],
+    }
+    assert mode in ("w4", "cr", "w4a8", "w8a4", "w4check", *selections)
     w4 = mode in ("w4", "w4a8", "w4check")
-    model = Qwen(cap=512, w4a4=w4)
+    model = Qwen(cap=512, w4a4=w4, tq=selections.get(mode))
     if mode in ("w4a8", "w8a4", "w4check"):
         model.gpu = Control(mode)
     observed = []
@@ -176,4 +184,7 @@ def main():
 
 if __name__ == "__main__":
     with torch.cuda.stream(torch.cuda.Stream()):
-        main()
+        for arg in sys.argv[1:]:
+            print(arg, flush=True)
+            main(arg)
+            torch.cuda.empty_cache()

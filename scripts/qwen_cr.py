@@ -330,6 +330,10 @@ class Qwen:
         assert 0 < len(ids) and len(ids) + limit <= self.cap
         inp = torch.tensor(ids, device="cuda")
         for start in range(0, len(ids), 512):
+            # Each longer attention prefix otherwise leaves large, unusable cached
+            # allocations and Windows starts paging the control weights over PCIe.
+            if not self.kv.is_cuda and start >= 4096:
+                torch.cuda.empty_cache()
             logits = self.forward(inp[start : start + 512], offset=start)
         out = []
         for _ in range(limit):

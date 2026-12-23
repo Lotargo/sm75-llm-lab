@@ -1,0 +1,194 @@
+[
+  {
+    "name": "Qwen3-4B",
+    "shard": 1,
+    "tensors": 174,
+    "url": "https://huggingface.co/Qwen/Qwen3-4B/resolve/1cfa9a7208912126459214e8b04321603b3df60c/model-00001-of-00003.safetensors",
+    "samples": [
+      {
+        "tensor": "model.embed_tokens.weight",
+        "offset": 0,
+        "bytes": 4096,
+        "match": true,
+        "remote_sha256": "4503b61f504ae6473abb0d661a2297a008b7a319e7c00e469ea4ab2702440449",
+        "local_sha256": "4503b61f504ae6473abb0d661a2297a008b7a319e7c00e469ea4ab2702440449"
+      },
+      {
+        "tensor": "model.embed_tokens.weight",
+        "offset": 8192,
+        "bytes": 4096,
+        "match": true,
+        "remote_sha256": "7fa6299600dc555ebb10cec12fd54e4cf8b171ac6bdda3dcd4393952f47fe340",
+        "local_sha256": "7fa6299600dc555ebb10cec12fd54e4cf8b171ac6bdda3dcd4393952f47fe340"
+      },
+      {
+        "tensor": "model.embed_tokens.weight",
+        "offset": 16384,
+        "bytes": 4096,
+        "match": true,
+        "remote_sha256": "d7a718965bc5b7af64941a476e1e9236853b14943813077b6da291256696726e",
+        "local_sha256": "d7a718965bc5b7af64941a476e1e9236853b14943813077b6da291256696726e"
+      }
+    ]
+  },
+  {
+    "name": "Qwen3-4B",
+    "shard": 2,
+    "tensors": 219,
+    "url": "https://huggingface.co/Qwen/Qwen3-4B/resolve/1cfa9a7208912126459214e8b04321603b3df60c/model-00002-of-00003.safetensors",
+    "samples": [
+      {
+        "tensor": "model.layers.15.mlp.down_proj.weight",
+        "offset": 0,
+        "bytes": 4096,
+        "match": true,
+        "remote_sha256": "51fa057957ebf465c54bf49bf30e1f520a3353b5e6f28f3c0538175e403e040d",
+        "local_sha256": "51fa057957ebf465c54bf49bf30e1f520a3353b5e6f28f3c0538175e403e040d"
+      },
+      {
+        "tensor": "model.layers.15.mlp.down_proj.weight",
+        "offset": 8192,
+        "bytes": 4096,
+        "match": true,
+        "remote_sha256": "37de9bb5a1676b77e6f2649480fc78de1d794f6488c7d0d23a046a26a909364c",
+        "local_sha256": "37de9bb5a1676b77e6f2649480fc78de1d794f6488c7d0d23a046a26a909364c"
+      },
+      {
+        "tensor": "model.layers.15.mlp.down_proj.weight",
+        "offset": 16384,
+        "bytes": 4096,
+        "match": true,
+        "remote_sha256": "f7814f24ae55942b5d13c9f088a3304f0c457d3626b5851ee0c870ca46f8f990",
+        "local_sha256": "f7814f24ae55942b5d13c9f088a3304f0c457d3626b5851ee0c870ca46f8f990"
+      }
+    ]
+  },
+  {
+    "name": "Qwen3-4B",
+    "shard": 3,
+    "tensors": 5,
+    "url": "https://huggingface.co/Qwen/Qwen3-4B/resolve/1cfa9a7208912126459214e8b04321603b3df60c/model-00003-of-00003.safetensors",
+    "samples": [
+      {
+        "tensor": "model.layers.35.mlp.down_proj.weight",
+        "offset": 0,
+        "bytes": 4096,
+        "match": true,
+        "remote_sha256": "60cef3eb4663b50e68896c236711123d0b861409ba2d7114eee824545dbc41c9",
+        "local_sha256": "60cef3eb4663b50e68896c236711123d0b861409ba2d7114eee824545dbc41c9"
+      },
+      {
+        "tensor": "model.layers.35.mlp.down_proj.weight",
+        "offset": 8192,
+        "bytes": 4096,
+        "match": true,
+        "remote_sha256": "ff5e5cba39a1d18617f04dd854ff17c73119b2566893a362b88b7008cf0a0cf2",
+        "local_sha256": "ff5e5cba39a1d18617f04dd854ff17c73119b2566893a362b88b7008cf0a0cf2"
+      },
+      {
+        "tensor": "model.layers.35.mlp.down_proj.weight",
+        "offset": 16384,
+        "bytes": 4096,
+        "match": true,
+        "remote_sha256": "066089b69e8dc177e2e6894c2819f89f0ce7f6b99153d1a42c591829c42b7582",
+        "local_sha256": "066089b69e8dc177e2e6894c2819f89f0ce7f6b99153d1a42c591829c42b7582"
+      }
+    ]
+  },
+  {
+    "name": "Qwen3-4B-Instruct-2507",
+    "shard": 1,
+    "tensors": 174,
+    "url": "https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507/resolve/cdbee75f17c01a7cc42f958dc650907174af0554/model-00001-of-00003.safetensors",
+    "samples": [
+      {
+        "tensor": "model.embed_tokens.weight",
+        "offset": 0,
+        "bytes": 4096,
+        "match": false,
+        "remote_sha256": "ac00bb809524c3b92192f631462bd1d9b62c033c2f84b12871c9bd5663f2d9dd",
+        "local_sha256": "4503b61f504ae6473abb0d661a2297a008b7a319e7c00e469ea4ab2702440449"
+      },
+      {
+        "tensor": "model.embed_tokens.weight",
+        "offset": 8192,
+        "bytes": 4096,
+        "match": false,
+        "remote_sha256": "fec4a42c6ef28a64307c87ab0cc17048bf461bba25e916f7393a866afcb9e5e8",
+        "local_sha256": "7fa6299600dc555ebb10cec12fd54e4cf8b171ac6bdda3dcd4393952f47fe340"
+      },
+      {
+        "tensor": "model.embed_tokens.weight",
+        "offset": 16384,
+        "bytes": 4096,
+        "match": false,
+        "remote_sha256": "1813486ebb69f545ec29d81c4fe7fd5d196dd924833dde198db4d59de6825f48",
+        "local_sha256": "d7a718965bc5b7af64941a476e1e9236853b14943813077b6da291256696726e"
+      }
+    ]
+  },
+  {
+    "name": "Qwen3-4B-Instruct-2507",
+    "shard": 2,
+    "tensors": 219,
+    "url": "https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507/resolve/cdbee75f17c01a7cc42f958dc650907174af0554/model-00002-of-00003.safetensors",
+    "samples": [
+      {
+        "tensor": "model.layers.15.mlp.down_proj.weight",
+        "offset": 0,
+        "bytes": 4096,
+        "match": false,
+        "remote_sha256": "0d2153210e110c5eb13dcdcbca7f59e60eb55516ec7930425b92c57ffac99491",
+        "local_sha256": "51fa057957ebf465c54bf49bf30e1f520a3353b5e6f28f3c0538175e403e040d"
+      },
+      {
+        "tensor": "model.layers.15.mlp.down_proj.weight",
+        "offset": 8192,
+        "bytes": 4096,
+        "match": false,
+        "remote_sha256": "0b95e64ea17f6e8a53c85431d250904ff5e65ff3da470b88a15258286d461c21",
+        "local_sha256": "37de9bb5a1676b77e6f2649480fc78de1d794f6488c7d0d23a046a26a909364c"
+      },
+      {
+        "tensor": "model.layers.15.mlp.down_proj.weight",
+        "offset": 16384,
+        "bytes": 4096,
+        "match": false,
+        "remote_sha256": "350d1992692e95234b820da0042cde759d0a0c5a3037f84ff9877244ae28c453",
+        "local_sha256": "f7814f24ae55942b5d13c9f088a3304f0c457d3626b5851ee0c870ca46f8f990"
+      }
+    ]
+  },
+  {
+    "name": "Qwen3-4B-Instruct-2507",
+    "shard": 3,
+    "tensors": 5,
+    "url": "https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507/resolve/cdbee75f17c01a7cc42f958dc650907174af0554/model-00003-of-00003.safetensors",
+    "samples": [
+      {
+        "tensor": "model.layers.35.mlp.down_proj.weight",
+        "offset": 0,
+        "bytes": 4096,
+        "match": false,
+        "remote_sha256": "f0e604cac9d8cd0f31457ccec46c4afbacdeae5cf60bb3c27b6b5997ee2c0251",
+        "local_sha256": "60cef3eb4663b50e68896c236711123d0b861409ba2d7114eee824545dbc41c9"
+      },
+      {
+        "tensor": "model.layers.35.mlp.down_proj.weight",
+        "offset": 8192,
+        "bytes": 4096,
+        "match": false,
+        "remote_sha256": "9571a7162513cadb936b416f66a67524969b06bd0c9aeec87226fb75a37e39f1",
+        "local_sha256": "ff5e5cba39a1d18617f04dd854ff17c73119b2566893a362b88b7008cf0a0cf2"
+      },
+      {
+        "tensor": "model.layers.35.mlp.down_proj.weight",
+        "offset": 16384,
+        "bytes": 4096,
+        "match": false,
+        "remote_sha256": "a4eebad080a56ebd84c5cf17891bd9ca7437d5634cf7a4eb1b97c07b92a75159",
+        "local_sha256": "066089b69e8dc177e2e6894c2819f89f0ce7f6b99153d1a42c591829c42b7582"
+      }
+    ]
+  }
+]

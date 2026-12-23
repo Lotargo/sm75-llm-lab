@@ -1,0 +1,244 @@
+diff --git a/engine/cmake/strata_gpu_engine.cmake b/engine/cmake/strata_gpu_engine.cmake
+index c29380c..942befd 100644
+--- a/engine/cmake/strata_gpu_engine.cmake
++++ b/engine/cmake/strata_gpu_engine.cmake
+@@ -108,6 +108,7 @@ if(STRATA_ENABLE_CUDA OR STRATA_ENABLE_HIP)
+                           src/kernels/cuda/rdna_mmvq.cu
+                           src/kernels/cuda/megakernel_gdn.cu
+                           src/kernels/cuda/vhead_bitplane.cu
++                          src/kernels/cuda/cr75.cu
+                           src/kernels/cuda/dense_i8_tc.cu
+                           src/kernels/cuda/r9700_suffix_sam.cu
+                           src/kernels/ngram.cpp
+diff --git a/engine/src/core/native_dense.cpp b/engine/src/core/native_dense.cpp
+index fc09205..3033b5f 100644
+--- a/engine/src/core/native_dense.cpp
++++ b/engine/src/core/native_dense.cpp
+@@ -1,3 +1,4 @@
++extern void cr75_init();
+ #include "strata/core/native_dense.hpp"
+ #include "strata/core/dense_arena.hpp"
+ #include "strata/core/gfx11_extra.hpp"
+@@ -822,6 +823,7 @@ bool NativeDense::load(const std::vector<std::string>& shards, WeightTable& tabl
+         }
+         uint64_t packed_bytes = 0, inplace_bytes = 0;
+         size_t packed_count = 0, inplace_count = 0;
++        ::cr75_init();
+         for (auto& item : pending) {
+             item.ref->native_data = item.data_ptr;
+             item.ref->native_type = item.type;
+diff --git a/engine/src/core/verify.cpp b/engine/src/core/verify.cpp
+index ae596ac..682c7db 100644
+--- a/engine/src/core/verify.cpp
++++ b/engine/src/core/verify.cpp
+@@ -1,3 +1,4 @@
++extern bool cr75_run(int,const void*,float*,int,int,int,void*);
+ #if defined(STRATA_PAIRED_Q8_BUILD) && STRATA_VERIFY_MAX_T == 32 && !defined(STRATA_USE_HIP) && !defined(STRATA_GPU_METAL)
+ #include "strata/execution/runtime_policy.hpp"
+ #include "../backends/cuda/provider.hpp"
+@@ -3450,9 +3451,11 @@ bool Verifier::record_window(int T, cudaStream_t cs, std::string& err) {
+                 stamp(l, 6, grp);
+                 // STRATA_QFUSE / R9700_Q4_GDN_FUSE_Q8: done above by gdn_step_norm_multi / gdn_tree_wy_norm / gdn_step_norm_groups_q8;
+                 // fallback batch paths pass no q8_1 destination (#1139) and quantize here as without QFUSE.
+-                if (!(batch_rec_ ? gdn_q_done : gdn_qfuse)) quant_in(y_ + (size_t) tb * ZV, (int) ZV);
+-                else il_ready = false;
+-                mm(wout, bo_ + tb * N, (int) ZV, (int) N);
++                if (!cr75_run(l,y_ + (size_t)tb*ZV,bo_ + tb*N,n,0,0,cs)) {
++                    if (!(batch_rec_ ? gdn_q_done : gdn_qfuse)) quant_in(y_ + (size_t) tb * ZV, (int) ZV);
++                    else il_ready = false;
++                    mm(wout, bo_ + tb * N, (int) ZV, (int) N);
++                }
+ #ifdef STRATA_WITH_LOOP
+                 if (has_gdn_l) loop_lora_add(y_ + (size_t) tb * ZV, (int) ZV, bo_ + (size_t) tb * N, (int) N, pass, l, LoopTarget::kGdnOut, n, cs);
+ #endif
+diff --git a/engine/src/kernels/cuda/cr75.cu b/engine/src/kernels/cuda/cr75.cu
+new file mode 100644
+index 0000000..35c6c27
+--- /dev/null
++++ b/engine/src/kernels/cuda/cr75.cu
+@@ -0,0 +1,149 @@
++// Qwen4 35B-A3B single GPU experiment, one serialized session per process.
++#include <cuda_runtime.h>
++#include <cuda_fp16.h>
++#include <cstdio>
++#include <cstdlib>
++#include <vector>
++#include <algorithm>
++namespace {
++constexpr int N=2048,K=4096,MAXM=4096;
++void check(cudaError_t e){if(e!=cudaSuccess){fprintf(stderr,"CR75 %s\n",cudaGetErrorString(e));abort();}}
++bool capture=false,seen[40]={};
++void save(int l,const void*x,int m,int ld,int fmt,cudaStream_t cs){
++ int rows=std::min(m,256);
++ std::vector<unsigned short> data(rows*K);
++ check(cudaMemcpy2DAsync(data.data(),K*2,x,ld*2,K*2,rows,cudaMemcpyDeviceToHost,cs));
++ check(cudaStreamSynchronize(cs));
++ char path[80];sprintf(path,"cal75/%d.%d.raw",l,fmt);
++ FILE*f=fopen(path,"wb");if(!f||fwrite(data.data(),K*2,rows,f)!=rows)abort();fclose(f);
++ fprintf(stderr,"CR75 sample %d %d %d\n",l,rows,fmt);seen[l]=true;
++}
++}
++namespace {
++struct Layer {int bits=0; int*w=nullptr;float*s=nullptr;bool logged[4]={};};
++Layer layers[40];
++int* q=nullptr;
++float* scales=nullptr;
++template<int B> __global__ void pack75(const void* x,int* q,float*s,int ld,int fmt){
++ int t=threadIdx.x, row=blockIdx.x/16, i=row*ld+(blockIdx.x%16)*256+t;
++ float a=fmt==0?((const float*)x)[i]:fmt==1?__half2float(((const half*)x)[i]):__uint_as_float((unsigned)((const unsigned short*)x)[i]<<16);
++ __shared__ float buf[256];
++ #pragma unroll
++ for(int d=1;d<=64;d*=4){
++  buf[t]=a;__syncthreads();int b=t&~(3*d);
++  a=((buf[b]+buf[b+d])+(buf[b+2*d]+buf[b+3*d]))*.5f-buf[t^(3*d)];__syncthreads();
++ }
++ float r=fmaxf(1e-9f,fabsf(a));
++ for(int d=16;d;d/=2)r=fmaxf(r,__shfl_xor_sync(0xffffffffu,r,d));
++ if(!(t&31))buf[t/32]=r;
++ __syncthreads();r=buf[t&7];
++ for(int d=4;d;d/=2)r=fmaxf(r,__shfl_xor_sync(0xffffffffu,r,d));
++ float scale=r/(B==8?127.f:7.f);if(!t)s[blockIdx.x]=scale;
++ int v=__float2int_rn(a/scale);
++ unsigned char* dst=(unsigned char*)q;
++ if(B==8)dst[blockIdx.x*256+t]=v;
++ else{int v2=__shfl_xor_sync(0xffffffffu,v,1);if(!(t&1))dst[blockIdx.x*128+t/2]=(v&15)|((v2&15)<<4);}
++}
++__device__ int unpack4(unsigned a){return int(((a&0x0f0f0f0fu)^0x08080808u)+0x78787878u)^int(0x80808080u);}
++template<int B> __global__ void mv75(const int*x,const int*w,const float*sx,const float*sw,float*y){
++ int lane=threadIdx.x&31,i=blockIdx.x*8+(threadIdx.x>>5),r=blockIdx.y;
++ constexpr int D=256*B/32;float f=0;
++ #pragma unroll 4
++ for(int b=0;b<16;b++){
++  int a=0;
++  #pragma unroll
++  for(int j=lane;j<D;j+=32){
++   int v=x[(r*16+b)*D+j],u=w[(i*16+b)*D+j];
++   if(B==8)a=__dp4a(v,u,a);
++   else a=__dp4a(unpack4(v>>4),unpack4(u>>4),__dp4a(unpack4(v),unpack4(u),a));
++  }
++  f+=a*(sx[r*16+b]*sw[i*16+b]);
++ }
++ for(int d=16;d;d/=2)f+=__shfl_down_sync(0xffffffffu,f,d);
++ if(!lane)y[r*N+i]=f;
++}
++template<int B> __global__ void tc75(const int*x,const int*w,const float*sx,const float*sw,float*y,int m){
++ int lane=threadIdx.x&31, row=blockIdx.y*32+(lane>>2), col=(blockIdx.x*4+threadIdx.x/32)*32;
++ constexpr int D=256*B/32;
++ float z[4][4][2]={};
++ #pragma unroll 1
++ for(int b=0;b<16;b++){
++  int a[4][4][2]={};
++  #pragma unroll
++  for(int j=0;j<D;j+=4){
++   int v[4],u[4];
++   #pragma unroll
++   for(int h=0;h<4;h++){
++    v[h]=row+8*h<m?x[((row+8*h)*16+b)*D+j+(lane&3)]:0;
++    u[h]=w[((col+(lane>>2)+8*h)*16+b)*D+j+(lane&3)];
++   }
++   #pragma unroll
++   for(int h=0;h<4;h++){
++    #pragma unroll
++    for(int t=0;t<4;t++){
++     int* p=a[h][t];
++     if(B==8)asm("mma.sync.aligned.m8n8k16.row.col.s32.s8.s8.s32 {%0,%1},{%2},{%3},{%0,%1};":"+r"(p[0]),"+r"(p[1]):"r"(v[h]),"r"(u[t]));
++     else asm("mma.sync.aligned.m8n8k32.row.col.s32.s4.s4.s32 {%0,%1},{%2},{%3},{%0,%1};":"+r"(p[0]),"+r"(p[1]):"r"(v[h]),"r"(u[t]));
++    }
++   }
++  }
++  #pragma unroll
++  for(int h=0;h<4;h++){
++   float sc=row+8*h<m?sx[(row+8*h)*16+b]:0;
++   #pragma unroll
++   for(int t=0;t<4;t++)
++    for(int e=0;e<2;e++)z[h][t][e]+=a[h][t][e]*(sc*sw[(col+8*t+(lane&3)*2+e)*16+b]);
++  }
++ }
++ #pragma unroll
++ for(int h=0;h<4;h++)if(row+8*h<m){
++  #pragma unroll
++  for(int t=0;t<4;t++)*reinterpret_cast<float2*>(y+(row+8*h)*N+col+8*t+(lane&3)*2)=make_float2(z[h][t][0],z[h][t][1]);
++ }
++}
++template<int B> void run(Layer& a,const void*x,float*y,int m,int ld,int fmt,cudaStream_t cs){
++ pack75<B><<<m*16,256,0,cs>>>(x,q,scales,ld,fmt);
++ if(m<=3)mv75<B><<<dim3(N/8,m),256,0,cs>>>(q,a.w,scales,a.s,y);
++ else tc75<B><<<dim3(N/128,(m+31)/32),128,0,cs>>>(q,a.w,scales,a.s,y,m);
++ check(cudaPeekAtLastError());
++}
++}
++void cr75_init(){
++ static bool initialized=false;
++ if(initialized)return;
++ initialized=true;
++ const char* path=getenv("CR75_PLAN");
++ if(path){
++  FILE*f=fopen(path,"rb");if(!f)abort();
++  int h[4];if(fread(h,4,4,f)!=4||h[0]!=7501||h[1]!=K||h[2]!=N||h[3]<1||h[3]>30)abort();
++  for(int i=0;i<h[3];i++){
++   int l,b;
++   if(fread(&l,4,1,f)!=1||fread(&b,4,1,f)!=1||l<0||l>=40||(b!=4&&b!=8)||layers[l].bits)abort();
++   Layer&a=layers[l];a.bits=b;
++   size_t bytes=N*K*b/8;
++   std::vector<char> buf(bytes+N*16*4);
++   if(fread(buf.data(),1,buf.size(),f)!=buf.size())abort();
++   check(cudaMalloc(&a.w,buf.size()));a.s=(float*)((char*)a.w+bytes);
++   check(cudaMemcpy(a.w,buf.data(),buf.size(),cudaMemcpyHostToDevice));
++  }
++  if(fgetc(f)!=EOF)abort();
++  fclose(f);
++  check(cudaMalloc(&q,MAXM*K));check(cudaMalloc(&scales,MAXM*16*4));
++  fprintf(stderr,"CR75 loaded %d layers\n",h[3]);
++ }
++ capture=getenv("CR75_CAPTURE")!=nullptr;
++}
++bool cr75_run(int l,const void*x,float*y,int m,int ld,int fmt,void* stream){
++ if(l<0||l>=40)return false;
++ cudaStream_t cs=(cudaStream_t)stream;
++ if(!ld)ld=K;
++ if(capture&&fmt&&m>=128&&!seen[l])save(l,x,m,ld,fmt,cs);
++ Layer&a=layers[l]; if(!a.bits)return false;
++ if(m<1||m>MAXM||ld<K)abort();
++ int id=2*(fmt!=0)+(m>3);
++ if(!a.logged[id]){
++  fprintf(stderr,"CR75 layer %d bits %d m %d fmt %d %s\n",l,a.bits,m,fmt,m>3?"MMA":"DP4A");a.logged[id]=true;
++ }
++ if(a.bits==8)run<8>(a,x,y,m,ld,fmt,cs);else run<4>(a,x,y,m,ld,fmt,cs);
++ return true;
++}
+diff --git a/engine/src/prefill/prefill.cpp b/engine/src/prefill/prefill.cpp
+index d925802..1aef2be 100644
+--- a/engine/src/prefill/prefill.cpp
++++ b/engine/src/prefill/prefill.cpp
+@@ -1,3 +1,4 @@
++extern bool cr75_run(int,const void*,float*,int,int,int,void*);
+ #include "../prefill/terminal.hpp"
+ #include "strata/core/dispatch_stats.hpp"
+ #include <fstream>
+@@ -6810,7 +6811,7 @@ bool Prefill::run_impl(const int64_t* tokens, int64_t n, int64_t pos0, std::stri
+ #else
+                     if (!kva_state_only)   // KVA: the out projection feeds only the residual write and the MoE half
+ #endif
+-                        if (!native_proj(m.gemm, wo, m.y_h, m.bo, T, v.name("ssm_out.weight"), err, 0, ld_y, gdn_y_bf16 ? m.y_h : nullptr)) return false;
++                        if (!cr75_run(l,m.y_h,m.bo,T,ld_y,gdn_y_bf16?2:1,m.cs) && !native_proj(m.gemm, wo, m.y_h, m.bo, T, v.name("ssm_out.weight"), err, 0, ld_y, gdn_y_bf16 ? m.y_h : nullptr)) return false;
+ #ifdef STRATA_WITH_LOOP
+                         if (loop_on) strata::kernels::loop_lora_add_f16(m.y_h, (int) (ld_y ? ld_y : ZV), m.bo, (int) N, pass, l, strata::kernels::LoopTarget::kGdnOut, (int) T, m.cs);
+                     }
+@@ -11789,7 +11790,7 @@ bool Prefill::run_suffix_batch(const std::vector<Seg>& segs, std::string& err) {
+                         gdn_conv(conv, m.qkv, (const float*) wc->data, m.hbuf, sl.n, EPS, cs);
+                         gdn_recurrence(state, m.hbuf, m.gate, m.beta, m.z, (const float*) wnm->data, EPS, m.y, m.y_h, sl.n, cs, ld_y);
+                     }
+-                    if (!native_proj(m.gemm, wo, m.y_h, m.bo, sl.n, v.name("ssm_out.weight"), err, 0, ld_y)) return false;
++                    if (!cr75_run(l,m.y_h,m.bo,sl.n,ld_y,1,m.cs) && !native_proj(m.gemm, wo, m.y_h, m.bo, sl.n, v.name("ssm_out.weight"), err, 0, ld_y)) return false;
+                     gr_write(R_s, m.bo, m.inj, HC, sl.n, cs);
+                 }
+                 ++gdn_index;
+@@ -13146,7 +13147,7 @@ bool Prefill::lm_run(const std::vector<Seg>& segs, int depth, const std::vector<
+                         if (!fused_gdn)
+                             gdn_recurrence(state, m.hbuf, m.gate, m.beta, m.z, (const float*) wnm->data, EPS, m.y, m.y_h, T, cs);
+                         pt.mark(kPfGdnOut, cs);
+-                        if (!native_proj(m.gemm, wo, m.y_h, m.bo, T, v.name("ssm_out.weight"), err, 0, 0, gdn_y_bf16 ? m.y_h : nullptr)) return false;
++                        if (!cr75_run(l,m.y_h,m.bo,T,0,gdn_y_bf16?2:1,m.cs) && !native_proj(m.gemm, wo, m.y_h, m.bo, T, v.name("ssm_out.weight"), err, 0, 0, gdn_y_bf16 ? m.y_h : nullptr)) return false;
+                         ++gdn_index;
+                     } else if (half == 0) {
+                         // ======================= QSA (run_impl's, without its debug dumps) =======================

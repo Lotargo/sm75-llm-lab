@@ -1,0 +1,260 @@
+[
+  {
+    "id": 10,
+    "key": "I1",
+    "fixture_sha256": "70ebcd31af5ae1bc7573136d9a257469d8ad9e85b5d0233980998e957c36d6c2",
+    "expected": {
+      "kind": "json",
+      "value": {
+        "ok": true,
+        "count": 3
+      }
+    },
+    "tools": null,
+    "n": 53
+  },
+  {
+    "id": 11,
+    "key": "I2",
+    "fixture_sha256": "1cc6e4bc56b5a22043b6e384b3036170dc6d3edeb403be391a8b802b5613f4cb",
+    "expected": {
+      "kind": "json",
+      "value": [
+        -4,
+        1,
+        2,
+        9
+      ]
+    },
+    "tools": null,
+    "n": 61
+  },
+  {
+    "id": 12,
+    "key": "I3",
+    "fixture_sha256": "c29b13e6e31b674ff733202b3c0b1f9410768b9ea9368a4a6a13430b3e011fb8",
+    "expected": {
+      "kind": "json",
+      "value": {
+        "project": "Orion",
+        "build": 17
+      }
+    },
+    "tools": null,
+    "n": 56
+  },
+  {
+    "id": 13,
+    "key": "I4",
+    "fixture_sha256": "780fbd1d02f119323cf50ac4dabcfffbd23dd84115efbe18152e7ee9112b041a",
+    "expected": {
+      "kind": "text",
+      "value": "READY"
+    },
+    "tools": null,
+    "n": 42
+  },
+  {
+    "id": 14,
+    "key": "T1",
+    "fixture_sha256": "6b272ef684b43c1e0004a40b958c807b84dcd9de579d4b2d8819e39ae4196fb2",
+    "expected": {
+      "kind": "tool_call",
+      "name": "lookup_record",
+      "arguments": {
+        "id": "A-17"
+      }
+    },
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "lookup_record",
+          "description": "Synthetic benchmark lookup; no external action is performed.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    ],
+    "n": 195
+  },
+  {
+    "id": 15,
+    "key": "T2",
+    "fixture_sha256": "8253ee4aa6b19e61e28d64406807218c9aa10cf2cf682101e8a2d6a50564de46",
+    "expected": {
+      "kind": "tool_call",
+      "name": "get_weather",
+      "arguments": {
+        "city": "Zagreb",
+        "unit": "celsius"
+      }
+    },
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "get_weather",
+          "description": "Synthetic benchmark lookup; no external action is performed.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "city": {
+                "type": "string"
+              },
+              "unit": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "city",
+              "unit"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    ],
+    "n": 205
+  },
+  {
+    "id": 16,
+    "key": "T3",
+    "fixture_sha256": "aa2be8761793f51eab6ef04bc54c96e018f6981b7a6a26b9e50cc3c7ac856803",
+    "expected": {
+      "kind": "tool_call",
+      "name": "convert_units",
+      "arguments": {
+        "value": 3,
+        "from_unit": "km",
+        "to_unit": "m"
+      }
+    },
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "convert_units",
+          "description": "Synthetic benchmark lookup; no external action is performed.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "value": {
+                "type": "number"
+              },
+              "from_unit": {
+                "type": "string"
+              },
+              "to_unit": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "value",
+              "from_unit",
+              "to_unit"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    ],
+    "n": 222
+  },
+  {
+    "id": 17,
+    "key": "T4",
+    "fixture_sha256": "04043bdec397df487bebd2999e280a9fae5925e5efec1a10fa96055ec3430faa",
+    "expected": {
+      "kind": "tool_call",
+      "name": "get_build_status",
+      "arguments": {
+        "project": "Orion",
+        "build": 17
+      }
+    },
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "get_build_status",
+          "description": "Synthetic benchmark lookup; no external action is performed.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "project": {
+                "type": "string"
+              },
+              "build": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "project",
+              "build"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    ],
+    "n": 209
+  },
+  {
+    "id": 18,
+    "key": "R1",
+    "fixture_sha256": "3c1e0718ad06e591e47cf8df9c36bab2d13332d44b05e440ec17d0402bf9facc",
+    "expected": {
+      "kind": "text",
+      "value": "ORBIT-731"
+    },
+    "tools": null,
+    "n": 4060
+  },
+  {
+    "id": 19,
+    "key": "R2",
+    "fixture_sha256": "352e054c48e08e11d339d3a02a14f4f50125071710679b8d04b77aba711fbafc",
+    "expected": {
+      "kind": "text",
+      "value": "CEDAR-284"
+    },
+    "tools": null,
+    "n": 4060
+  },
+  {
+    "id": 20,
+    "key": "R3",
+    "fixture_sha256": "36770434f1ea046ec84b32691d644e8416e89fbcbb04b8f6032da66016d78291",
+    "expected": {
+      "kind": "text",
+      "value": "DELTA-906"
+    },
+    "tools": null,
+    "n": 16353
+  },
+  {
+    "id": 21,
+    "key": "R4",
+    "fixture_sha256": "a63df33c784732cc6b4d8a0f2258b7226c8df5a3b4f6818f9e886bbf09604999",
+    "expected": {
+      "kind": "json",
+      "value": {
+        "north": "N-124",
+        "south": "S-875"
+      }
+    },
+    "tools": null,
+    "n": 16361
+  }
+]

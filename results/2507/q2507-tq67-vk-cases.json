@@ -1,0 +1,372 @@
+[
+  {
+    "id": "I1",
+    "sha256": "70ebcd31af5ae1bc7573136d9a257469d8ad9e85b5d0233980998e957c36d6c2",
+    "message": {
+      "role": "assistant",
+      "content": "{\"ok\":true,\"count\":3}"
+    },
+    "finish": "stop",
+    "ok": true,
+    "usage": {
+      "completion_tokens": 10,
+      "prompt_tokens": 37,
+      "total_tokens": 47,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 37,
+      "prompt_ms": 874.251,
+      "prompt_per_token_ms": 23.628405405405406,
+      "prompt_per_second": 42.32194186795325,
+      "predicted_n": 10,
+      "predicted_ms": 222.988,
+      "predicted_per_token_ms": 24.776444444444444,
+      "predicted_per_second": 40.36091628249054
+    },
+    "wall_s": 1.1060518999875057
+  },
+  {
+    "id": "I2",
+    "sha256": "1cc6e4bc56b5a22043b6e384b3036170dc6d3edeb403be391a8b802b5613f4cb",
+    "message": {
+      "role": "assistant",
+      "content": "[case sanity-i2]\nSort these integers in ascending order and remove duplicates: 9, 2, -4, 2, 2, 1. Return only a JSON array.\n\n[1]\n[2]\n[2]\n[2]\n[1]\n[9]\n[2]\n[2]\n[2]\n[2]\n[2]\n[2]\n[2]\n[2]\n[2]\n[2]\n[2]\n[2]\n[2]\n[2]\n[2]\n[2]\n[2]\n[2]\n[2]\n[2]\n[2]\n[2]\n[2]\n["
+    },
+    "finish": "length",
+    "ok": false,
+    "usage": {
+      "completion_tokens": 128,
+      "prompt_tokens": 45,
+      "total_tokens": 173,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 45,
+      "prompt_ms": 293.119,
+      "prompt_per_token_ms": 6.513755555555556,
+      "prompt_per_second": 153.5212661069395,
+      "predicted_n": 128,
+      "predicted_ms": 3115.736,
+      "predicted_per_token_ms": 24.53335433070866,
+      "predicted_per_second": 40.76083467918977
+    },
+    "wall_s": 3.418254300006083
+  },
+  {
+    "id": "I3",
+    "sha256": "c29b13e6e31b674ff733202b3c0b1f9410768b9ea9368a4a6a13430b3e011fb8",
+    "message": {
+      "role": "assistant",
+      "content": "{\"project\":\"Orin\",\"build\":17}\n```python\n# Output a JSON object with keys \"project\" (string) and \"build\" (integer)\n# as per the given case\n```\n{\"project\":\"Orin\",\"build\":17}\n```python\n# Output a JSON object with keys \"project\" (string) and \"build\" (integer)\n# as per the given case\n```\n{\"project\":\"Orin\",\"build\":17}\n```python\n# Output a JSON object with keys \"project\" (string) and \"build\" (integer)\n# as per the given case\n``"
+    },
+    "finish": "length",
+    "ok": false,
+    "usage": {
+      "completion_tokens": 128,
+      "prompt_tokens": 40,
+      "total_tokens": 168,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 40,
+      "prompt_ms": 299.409,
+      "prompt_per_token_ms": 7.485225,
+      "prompt_per_second": 133.59651847472855,
+      "predicted_n": 128,
+      "predicted_ms": 3108.968,
+      "predicted_per_token_ms": 24.480062992125983,
+      "predicted_per_second": 40.849568088188754
+    },
+    "wall_s": 3.4213698000094155
+  },
+  {
+    "id": "I4",
+    "sha256": "780fbd1d02f119323cf50ac4dabcfffbd23dd84115efbe18152e7ee9112b041a",
+    "message": {
+      "role": "assistant",
+      "content": "[case sanity-I4]\nReply with exactly the word READY in uppercase and nothing else."
+    },
+    "finish": "stop",
+    "ok": false,
+    "usage": {
+      "completion_tokens": 19,
+      "prompt_tokens": 26,
+      "total_tokens": 45,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 26,
+      "prompt_ms": 297.779,
+      "prompt_per_token_ms": 11.453038461538462,
+      "prompt_per_second": 87.31307446126154,
+      "predicted_n": 19,
+      "predicted_ms": 440.087,
+      "predicted_per_token_ms": 24.449277777777777,
+      "predicted_per_second": 40.90100366518438
+    },
+    "wall_s": 0.7642563999979757
+  },
+  {
+    "id": "T1",
+    "sha256": "6b272ef684b43c1e0004a40b958c807b84dcd9de579d4b2d8819e39ae4196fb2",
+    "message": {
+      "role": "assistant",
+      "content": "[case sanity-T1]\nUse lookup_record to look up record A-17."
+    },
+    "finish": "stop",
+    "ok": false,
+    "usage": {
+      "completion_tokens": 19,
+      "prompt_tokens": 174,
+      "total_tokens": 193,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 174,
+      "prompt_ms": 7612.074,
+      "prompt_per_token_ms": 43.74755172413793,
+      "prompt_per_second": 22.85842202795191,
+      "predicted_n": 19,
+      "predicted_ms": 430.053,
+      "predicted_per_token_ms": 23.891833333333334,
+      "predicted_per_second": 41.855306206444325
+    },
+    "wall_s": 8.07153320001089
+  },
+  {
+    "id": "T2",
+    "sha256": "8253ee4aa6b19e61e28d64406807218c9aa10cf2cf682101e8a2d6a50564de46",
+    "message": {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "get_weather",
+            "arguments": "{\"city\":\"Zagreb\", \"unit\":\"celsius\"}"
+          },
+          "id": "uSIP77p9nKjDg9gUg7ysCLbCvlzzLluH"
+        }
+      ]
+    },
+    "finish": "tool_calls",
+    "ok": true,
+    "usage": {
+      "completion_tokens": 29,
+      "prompt_tokens": 184,
+      "total_tokens": 213,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 184,
+      "prompt_ms": 348.751,
+      "prompt_per_token_ms": 1.8953858695652173,
+      "prompt_per_second": 527.5970534851513,
+      "predicted_n": 29,
+      "predicted_ms": 745.828,
+      "predicted_per_token_ms": 26.636714285714284,
+      "predicted_per_second": 37.542167899301184
+    },
+    "wall_s": 1.1255463999987114
+  },
+  {
+    "id": "T3",
+    "sha256": "aa2be8761793f51eab6ef04bc54c96e018f6981b7a6a26b9e50cc3c7ac856803",
+    "message": {
+      "role": "assistant",
+      "content": "[case sanity-T3]\nUse convert_units to convert 3 km to m."
+    },
+    "finish": "stop",
+    "ok": false,
+    "usage": {
+      "completion_tokens": 18,
+      "prompt_tokens": 201,
+      "total_tokens": 219,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 201,
+      "prompt_ms": 378.883,
+      "prompt_per_token_ms": 1.8849900497512437,
+      "prompt_per_second": 530.506779137623,
+      "predicted_n": 18,
+      "predicted_ms": 466.486,
+      "predicted_per_token_ms": 27.44035294117647,
+      "predicted_per_second": 36.442679951809914
+    },
+    "wall_s": 0.8673741999955382
+  },
+  {
+    "id": "T4",
+    "sha256": "04043bdec397df487bebd2999e280a9fae5925e5efec1a10fa96055ec3430faa",
+    "message": {
+      "role": "assistant",
+      "content": "[case sanity-T4]\nUse get_build_status for project Orion, build 17."
+    },
+    "finish": "stop",
+    "ok": false,
+    "usage": {
+      "completion_tokens": 20,
+      "prompt_tokens": 188,
+      "total_tokens": 208,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 188,
+      "prompt_ms": 352.726,
+      "prompt_per_token_ms": 1.8762021276595744,
+      "prompt_per_second": 532.9916138872666,
+      "predicted_n": 20,
+      "predicted_ms": 463.846,
+      "predicted_per_token_ms": 24.412947368421055,
+      "predicted_per_second": 40.96187096579468
+    },
+    "wall_s": 0.8400928000046406
+  },
+  {
+    "id": "R1",
+    "sha256": "3c1e0718ad06e591e47cf8df9c36bab2d13332d44b05e440ec17d0402bf9facc",
+    "message": {
+      "role": "assistant",
+      "content": "ORBIT-731\n```\n[case sanity-R1]\nrecord000001: alpha beta gamma delta epsilon zeta zeta theta.\nrecord000002: alpha beta gamma delta epsilon zeta zeta theta.\nrecord000003: alpha beta gamma delta epsilon zeta zeta theta.\nrecord000004: alpha beta gamma delta epsilon zeta zeta theta.\nrecord000005: alpha beta gamma delta epsilon zeta zeta theta.\nrecord000006: alpha beta gamma delta epsilon zeta zeta theta"
+    },
+    "finish": "length",
+    "ok": false,
+    "usage": {
+      "completion_tokens": 128,
+      "prompt_tokens": 3833,
+      "total_tokens": 3961,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 3833,
+      "prompt_ms": 3734.076,
+      "prompt_per_token_ms": 0.9741914949126012,
+      "prompt_per_second": 1026.4922299385444,
+      "predicted_n": 128,
+      "predicted_ms": 3502.163,
+      "predicted_per_token_ms": 27.576086614173228,
+      "predicted_per_second": 36.263303564111666
+    },
+    "wall_s": 7.253085100004682
+  },
+  {
+    "id": "R2",
+    "sha256": "352e054c48e08e11d339d3a02a14f4f50125071710679b8d04b77aba711fbafc",
+    "message": {
+      "role": "assistant",
+      "content": "CEDAR-284\n"
+    },
+    "finish": "stop",
+    "ok": true,
+    "usage": {
+      "completion_tokens": 9,
+      "prompt_tokens": 3834,
+      "total_tokens": 3843,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 3834,
+      "prompt_ms": 3725.852,
+      "prompt_per_token_ms": 0.971792383933229,
+      "prompt_per_second": 1029.026381080086,
+      "predicted_n": 9,
+      "predicted_ms": 213.321,
+      "predicted_per_token_ms": 26.665125,
+      "predicted_per_second": 37.50216809409294
+    },
+    "wall_s": 3.9717986999894492
+  },
+  {
+    "id": "R3",
+    "sha256": "36770434f1ea046ec84b32691d644e8416e89fbcbb04b8f6032da66016d78291",
+    "message": {
+      "role": "assistant",
+      "content": "DELTA-906\nrecord000859: alpha beta gamma delta epsilon zeta eta theta.\nrecord000860: alpha beta gamma delta epsilon zeta eta theta.\nrecord000861: alpha beta gamma delta epsilon zeta eta theta.\nrecord000862: alpha beta gamma delta epsilon zeta eta theta.\nrecord000863: alpha beta gamma delta epsilon zeta eta theta.\nrecord000864: alpha beta gamma delta epsilon zeta eta theta.\nrecord000865: alpha beta gamma delta epsilon"
+    },
+    "finish": "length",
+    "ok": false,
+    "usage": {
+      "completion_tokens": 128,
+      "prompt_tokens": 15479,
+      "total_tokens": 15607,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 15479,
+      "prompt_ms": 17604.81,
+      "prompt_per_token_ms": 1.137335099166613,
+      "prompt_per_second": 879.2483417884089,
+      "predicted_n": 128,
+      "predicted_ms": 4430.632,
+      "predicted_per_token_ms": 34.88686614173228,
+      "predicted_per_second": 28.664082234769218
+    },
+    "wall_s": 22.09928180000861
+  },
+  {
+    "id": "R4",
+    "sha256": "a63df33c784732cc6b4d8a0f2258b7226c8df5a3b4f6818f9e886bbf09604999",
+    "message": {
+      "role": "assistant",
+      "content": "[case sanity-R4]\nrecord000001: alpha beta gamma delta epsilon zeta eta theta.\nrecord000002: alpha beta gamma delta epsilon zeta eta theta.\nrecord000003: alpha beta gamma delta epsilon zeta eta theta.\nrecord000004: alpha beta gamma delta epsilon zeta eta theta.\nrecord000005: alpha beta gamma delta epsilon zeta eta theta.\nrecord000006: alpha beta gamma delta epsilon zeta eta theta.\nrecord000007: alpha beta gamma delta epsilon z"
+    },
+    "finish": "length",
+    "ok": false,
+    "usage": {
+      "completion_tokens": 128,
+      "prompt_tokens": 15487,
+      "total_tokens": 15615,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 15487,
+      "prompt_ms": 17747.103,
+      "prompt_per_token_ms": 1.1459354942855298,
+      "prompt_per_second": 872.6494684794471,
+      "predicted_n": 128,
+      "predicted_ms": 4156.891,
+      "predicted_per_token_ms": 32.73142519685039,
+      "predicted_per_second": 30.55167912750178
+    },
+    "wall_s": 21.976598499997635
+  }
+]

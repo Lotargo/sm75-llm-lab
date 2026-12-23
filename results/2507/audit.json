@@ -1,0 +1,117 @@
+{
+  "dense": {
+    "F32": 145,
+    "Q6_K": 1,
+    "Q5_K": 216,
+    "Q8_0": 36
+  },
+  "tq67": {
+    "F32": 145,
+    "Q6_K": 1,
+    "Q5_K": 144,
+    "TQK7": 36,
+    "TQK6": 72
+  },
+  "max_abs_decoder_delta_64_blocks_per_matrix": 1.2733042240142822e-05,
+  "encoding_seconds": 621.8,
+  "files": [
+    {
+      "file": "model-00001-of-00003.safetensors",
+      "bytes": 3957900840,
+      "sha256": "75311d91bb08cf0b882913da464a1e722a31fb44db35208663487efb7a3d8ed6"
+    },
+    {
+      "file": "model-00002-of-00003.safetensors",
+      "bytes": 3987450520,
+      "sha256": "0b48adbb1f60e901153d91907ba11ce63bd4b8b584482e730f48808d055dfba1"
+    },
+    {
+      "file": "model-00003-of-00003.safetensors",
+      "bytes": 99630640,
+      "sha256": "7dd39ccca5e4de123c74c14af44c9bf2eb75df33b4614382af0134528e060d5d"
+    },
+    {
+      "file": "2507-bf16.gguf",
+      "bytes": 8051283520,
+      "sha256": "b83757d4dd979bcc749d0acdd126c0dda9d715be24d9de6dbfb86e05933c10b3"
+    },
+    {
+      "file": "Qwen3-4B-Instruct-2507-dense.gguf",
+      "bytes": 3159909440,
+      "sha256": "ca5d149002463bb3101ffecdf76f2e384db2c175c9cc3fbe8452a13a950a3357"
+    },
+    {
+      "file": "Qwen3-4B-Instruct-2507-tq67.gguf",
+      "bytes": 1549005440,
+      "sha256": "1ae0e748e1a06dfc03d667736f79ae95ccee412328388a358f08197a7606a81f"
+    }
+  ],
+  "gemma31": {
+    "I": 1,
+    "T": 4,
+    "R": 3,
+    "total": 8,
+    "same_answers_as_bf16": 4,
+    "failed": [
+      "I1",
+      "I2",
+      "I3",
+      "R4"
+    ],
+    "vision": true
+  },
+  "q2507-bf16": {
+    "I": 4,
+    "T": 4,
+    "R": 4,
+    "total": 12,
+    "same_answers_as_bf16": 12,
+    "failed": [],
+    "prompt_per_second": 458.29883411282924,
+    "predicted_per_second": 4.968207967777221,
+    "exact_128_vs_bf16": 3
+  },
+  "q2507-dense": {
+    "I": 4,
+    "T": 4,
+    "R": 4,
+    "total": 12,
+    "same_answers_as_bf16": 12,
+    "failed": [],
+    "prompt_per_second": 2634.463099507582,
+    "predicted_per_second": 79.36463299481504,
+    "exact_128_vs_bf16": 3
+  },
+  "q2507-dense-vk": {
+    "I": 4,
+    "T": 4,
+    "R": 4,
+    "total": 12,
+    "same_answers_as_bf16": 12,
+    "failed": [],
+    "prompt_per_second": 2359.1860808021233,
+    "predicted_per_second": 65.85855966811435,
+    "exact_128_vs_bf16": 3
+  },
+  "q2507-tq67-vk": {
+    "I": 1,
+    "T": 1,
+    "R": 1,
+    "total": 3,
+    "same_answers_as_bf16": 0,
+    "failed": [
+      "I2",
+      "I3",
+      "I4",
+      "T1",
+      "T3",
+      "T4",
+      "R1",
+      "R3",
+      "R4"
+    ],
+    "prompt_per_second": 1089.0952213820024,
+    "predicted_per_second": 40.04132769475771,
+    "exact_128_vs_bf16": 3
+  }
+}

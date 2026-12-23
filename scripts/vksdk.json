@@ -1,0 +1,8 @@
+{
+  "win-64/glslang-16.7.0-h5b93b02_1.conda": "22e86a37a762fb875c8d75cd8279612bc8925044e9ad003203f98aafd8370366",
+  "win-64/libvulkan-headers-1.4.370.0-h18f690b_0.conda": "4ebc6adfe2b00c611128b06569e4414e1ef97da3e9eb79d80d02916029b787ce",
+  "win-64/libvulkan-loader-1.4.370.0-h18f690b_0.conda": "503da8e6434bdc0a421fef40a343cf776ad53713089a4d3c9f95a875730ce9bf",
+  "win-64/shaderc-2026.5-hbf7fae3_0.conda": "c85e13f2cfc6c0bc6672d7a43b7baaf175a3fe295e4d45ef2aaadf2876b04849",
+  "noarch/spirv-headers-1.4.370.0-hebfdc57_0.conda": "5b12b95f0dc6c1654f5104d62e10c7401d28f00a5d0ccd8694df7473930449c8",
+  "win-64/spirv-tools-2026.5-ha52be66_0.conda": "720b222d90cb8948ad4a3820b31245995881b50e3949ae38c05e47486b32f14a"
+}

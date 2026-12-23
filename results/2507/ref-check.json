@@ -1,0 +1,32 @@
+[
+  {
+    "name": "blk.0.ffn_gate.weight",
+    "k": 6,
+    "seconds_ref": 0.18629549999604933,
+    "n": 256,
+    "agention_sqnr": 8.192026138305664,
+    "agention_max_decoder_delta": 1.695007085800171e-06,
+    "strata_sqnr": 8.235589027404785,
+    "strata_max_decoder_delta": 1.6167759895324707e-06
+  },
+  {
+    "name": "blk.0.ffn_up.weight",
+    "k": 6,
+    "seconds_ref": 0.26526459999149665,
+    "n": 256,
+    "agention_sqnr": 8.32177734375,
+    "agention_max_decoder_delta": 1.5106052160263062e-06,
+    "strata_sqnr": 8.355243682861328,
+    "strata_max_decoder_delta": 1.3485550880432129e-06
+  },
+  {
+    "name": "blk.0.ffn_down.weight",
+    "k": 7,
+    "seconds_ref": 0.24012329999823123,
+    "n": 256,
+    "agention_sqnr": 10.062212944030762,
+    "agention_max_decoder_delta": 7.405877113342285e-06,
+    "strata_sqnr": 9.754100799560547,
+    "strata_max_decoder_delta": 6.515532732009888e-06
+  }
+]

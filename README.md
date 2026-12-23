@@ -2,7 +2,7 @@
 
 Локальный проект для RTX 2070 Super 8 ГиБ. Для Qwen3 4B сравниваем INT8 ConvRot, W4A4 ConvRot и llama.cpp Q8_0. Отдельно проверяем влияние файлового формата при побайтно одинаковых весах INT8 CR.
 
-[W4A4 и проверка контейнеров](results/w4a4/report.md) · [Первый замер INT8 CR](results/strata-cr/report.md) · [Точность INT8 CR](results/strata-cr/quality.json) · [Архив первого сравнения](results/qwen3-4b-q8_0/report.md)
+[Gyro-S на 8 ГиБ и протокол Strata](results/gyro-s/report.md) · [W4A4 и проверка контейнеров](results/w4a4/report.md) · [Первый замер INT8 CR](results/strata-cr/report.md) · [Точность INT8 CR](results/strata-cr/quality.json) · [Архив первого сравнения](results/qwen3-4b-q8_0/report.md)
 
 ## Граница интеграции
 

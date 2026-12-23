@@ -1,0 +1,189 @@
+{
+  "url": "https://huggingface.co/agentionai/Qwen3.8-Flash-Next-Gyro-GGUF/resolve/1ada08422e404aca51ab9df665f089f34c419c6b/Qwen3.8-Flash-Next-Gyro-S-TQ1_0.gguf",
+  "lfs_sha256_from_redirect": "c6ea1b08ca312f99095b27588ba35976b53f948268e7f91e7761926aa01d9c87",
+  "file_bytes": 58487015808,
+  "bytes_read": 16777216,
+  "prefix_sha256": "4099f647b0c2b3d6e219a8bbaa84dfa8da3376f3c647bdde60f27bcc7acbe6de",
+  "header_bytes": 11042688,
+  "metadata": {
+    "general.architecture": "qwen4exp",
+    "qwen4exp.block_count": 48,
+    "qwen4exp.context_length": 262144,
+    "qwen4exp.expert_count": 512,
+    "qwen4exp.expert_used_count": 10,
+    "qwen4exp.expert_feed_forward_length": 640,
+    "qwen4exp.embedding_length": 2560
+  },
+  "counts": {
+    "Q6_K": 196,
+    "IQ4_NL": 3,
+    "F32": 340,
+    "Q5_K": 324,
+    "TQK7": 48,
+    "Q8_0": 144,
+    "TQK6": 96,
+    "BF16": 72,
+    "F16": 1
+  },
+  "sample_tensors": {
+    "Q6_K": {
+      "output.weight": [
+        2560,
+        248320
+      ],
+      "token_embd.weight": [
+        2560,
+        248320
+      ],
+      "blk.0.hc_attn_down.weight": [
+        10240,
+        320
+      ]
+    },
+    "IQ4_NL": {
+      "output_hc_down.weight": [
+        10240,
+        320
+      ],
+      "output_hc_up.weight": [
+        320,
+        10240
+      ],
+      "per_layer_token_embd.weight": [
+        160,
+        320001536
+      ]
+    },
+    "F32": {
+      "output_hc_norm.weight": [
+        10240
+      ],
+      "blk.0.ffn_gate_inp_shexp.weight": [
+        2560
+      ],
+      "blk.0.hc_attn_norm.weight": [
+        10240
+      ]
+    },
+    "Q5_K": {
+      "blk.0.attn_gate.weight": [
+        2560,
+        6144
+      ],
+      "blk.0.attn_qkv.weight": [
+        2560,
+        10240
+      ],
+      "blk.0.ffn_gate_shexp.weight": [
+        2560,
+        640
+      ]
+    },
+    "TQK7": {
+      "blk.0.ffn_down_exps.weight": [
+        640,
+        2560,
+        512
+      ],
+      "blk.1.ffn_down_exps.weight": [
+        640,
+        2560,
+        512
+      ],
+      "blk.2.ffn_down_exps.weight": [
+        640,
+        2560,
+        512
+      ]
+    },
+    "Q8_0": {
+      "blk.0.ffn_down_shexp.weight": [
+        640,
+        2560
+      ],
+      "blk.0.hc_attn_up.weight": [
+        320,
+        10240
+      ],
+      "blk.0.hc_ffn_up.weight": [
+        320,
+        10240
+      ]
+    },
+    "TQK6": {
+      "blk.0.ffn_gate_exps.weight": [
+        2560,
+        640,
+        512
+      ],
+      "blk.0.ffn_up_exps.weight": [
+        2560,
+        640,
+        512
+      ],
+      "blk.1.ffn_gate_exps.weight": [
+        2560,
+        640,
+        512
+      ]
+    },
+    "BF16": {
+      "blk.0.ffn_gate_inp.weight": [
+        2560,
+        512
+      ],
+      "blk.1.ffn_gate_inp.weight": [
+        2560,
+        512
+      ],
+      "blk.2.ffn_gate_inp.weight": [
+        2560,
+        512
+      ]
+    },
+    "F16": {
+      "blk.1.ple_conv1d.weight": [
+        4,
+        10240
+      ]
+    }
+  },
+  "largest_tensor_spans_including_padding": [
+    [
+      28800138240,
+      "per_layer_token_embd.weight",
+      "IQ4_NL"
+    ],
+    [
+      521472000,
+      "token_embd.weight",
+      "Q6_K"
+    ],
+    [
+      521472000,
+      "output.weight",
+      "Q6_K"
+    ],
+    [
+      196608000,
+      "blk.9.ffn_down_exps.weight",
+      "TQK7"
+    ],
+    [
+      196608000,
+      "blk.8.ffn_down_exps.weight",
+      "TQK7"
+    ]
+  ],
+  "total_span_per_type": {
+    "Q6_K": 1331097600,
+    "IQ4_NL": 28803824640,
+    "F32": 10554880,
+    "Q5_K": 1952501760,
+    "TQK7": 9437184000,
+    "Q8_0": 417792000,
+    "TQK6": 16357785600,
+    "BF16": 165150720,
+    "F16": 81920
+  }
+}

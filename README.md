@@ -1,40 +1,51 @@
 # SM75 LLM Lab
 
-Локальные эксперименты с Qwen3 4B на GeForce RTX 2070 Super 8 ГиБ. Первый этап сравнивает штатные CUDA-реализации RustingStrata и llama.cpp. Контрольная модель в GGUF Q8_0. INT8 ConvRot пока не реализован.
+Локальный проект для RTX 2070 Super 8 ГиБ. Текущий эксперимент проверяет прямую конвертацию Qwen3 4B из BF16 в INT8 ConvRot и сравнивает работу полученной модели с llama.cpp Q8_0.
 
-## Первый результат
+[Текущие результаты](results/strata-cr/report.md) · [Сводка](results/strata-cr/combined.json) · [Точность](results/strata-cr/quality.json) · [Архив первого сравнения](results/qwen3-4b-q8_0/report.md)
 
-[Отчёт](results/qwen3-4b-q8_0/report.md) · [Измерения](results/qwen3-4b-q8_0/samples.csv) · [Сводка](results/qwen3-4b-q8_0/summary.json)
+## Граница интеграции
 
-На входах 512 и 2048 токенов llama.cpp быстрее читает запрос в 3,00 и 2,59 раза соответственно. RustingStrata чуть быстрее генерирует. На выходе 128 токенов полное время меньше у llama.cpp.
+[Оригинал Strata](https://github.com/Niko1221/Strata/tree/715c2c3b1d19d4b87b1a930e20a3286d25765d11) загружен без правок. Локальная сборка утилит strata-gguf и strata-plan сконфигурирована с CUDA 75. Штатный проверяющий модуль для Flash-Next ожидает qwen4exp и отклоняет плотную qwen3. В этой ревизии нет штатного пути для Qwen3 4B с INT8 CR. Проверка архитектуры сохранена в [журнале](results/strata-cr/strata-check.txt). Утилита может завершаться с кодом 0 даже при сообщении FAIL.
 
-## Воспроизведение
+Код в cuda/cr.cu собирается в отдельную DLL вместе с исходными elementwise.cu и bf16_gemv.cu из Strata. Используются RMSNorm, SiLU, преобразование FP32 в BF16, выходная проекция BF16 и макрос STRATA_DP4A. Модель и её кеш обслуживает scripts/qwen_cr.py. Поворот Адамара по 256 каналов, квантование активаций и однострочное умножение реализованы в локальном модуле. На входе torch._int_mm умножает INT8 с накоплением INT32, при генерации работает CUDA Graph с DP4A. Для RoPE, внимания и работы с тензорами используется PyTorch. Штатный сервер Strata, его маршрутизация экспертов и готовые модели MoE в эксперимент не входят.
 
-Открыть PowerShell 7 в корне проекта. Нужны Git, Rust с MSVC, VS 2022 Community с C++, Windows SDK, CUDA Toolkit 13.0 с NVRTC, Ninja, CMake, uv и Python 3.12 с PyTorch. Проверено с Rust 1.96 и PyTorch 2.12.1+cu130. Путь к VS задаётся в `scripts/build-llama.ps1`. Для установки с нуля нужны сетевой доступ к GitHub, Hugging Face и реестрам пакетов и локальный файл BF16 по пути из `scripts/prepare-model.ps1`.
+## Запуск подготовленного проекта
+
+Из корня проекта в PowerShell 7 выполнить нужную команду. Первая задаёт свой вопрос. Вторая проверяет два контрольных примера. Третья открывает локальный тестовый сервер и работает до Ctrl+C.
+
+```powershell
+.venv/Scripts/python.exe -X utf8 scripts/ask.py "Сколько будет 37 умножить на 12? Напиши только число."
+.venv/Scripts/python.exe scripts/qwen_cr.py
+.venv/Scripts/python.exe scripts/serve_cr.py --port 8095
+```
+
+Сервер слушает только 127.0.0.1. Поддерживаются GET /v1/models и POST /v1/chat/completions. Один user, temperature 0, stream false, без режима рассуждений, суммарно до 2560 токенов. Сервер вычисляет заданное число шагов и обрезает вывод по первому токену завершения. Это режим проверки времени для фиксированной длины.
+
+## Проверки и замеры
+
+```powershell
+.venv/Scripts/python.exe scripts/check_cr.py
+.venv/Scripts/python.exe scripts/quality.py ref
+.venv/Scripts/python.exe scripts/quality.py cr
+.venv/Scripts/python.exe scripts/bench.py work/test-a
+.venv/Scripts/python.exe scripts/bench.py work/test-b --order ll,cr,cr,ll
+.venv/Scripts/python.exe scripts/collect.py work/summary work/test-a work/test-b
+```
+
+Каждому повтору нужен новый каталог. Сравнение предполагает один активный процесс модели. Рабочие файлы, журнал сборки и модели остаются вне Git. Скрипт проверки качества читает один слой исходной модели за раз. Файл ref.pt содержит локальные промежуточные состояния. Для проверки архивного эксперимента используется прежний коммит 167f8bc. Новая установка RustingStrata не загружает.
+
+## Сборка с нуля
+
+Нужны Windows, PowerShell 7, Git, CMake, Ninja, VS 2022 Community с C++, Windows SDK, CUDA Toolkit 13.0, uv и Python 3.12 с PyTorch 2.12.1+cu130. Локальный BF16-файл берётся по пути из scripts/prepare-model.ps1. Скачиваются исходники, зависимости, конфигурация и токенизатор. Подготовка llama.cpp на ноутбуке занимает десятки минут.
 
 ```powershell
 pwsh -NoProfile -File scripts/setup.ps1
+work/strata/strata-gguf.exe models/Qwen3-4B-Q8_0.gguf --check
 ```
 
-Команда загружает две фиксированные ревизии в `vendor/`, собирает RustingStrata в release и llama.cpp под compute capability 7.5, загружает конфигурацию и токенизатор Qwen и конвертирует локальные BF16-веса официальным конвертером llama.cpp. Первичная сборка и первая компиляция CUDA через NVRTC занимают время. Повторный запуск теста в готовом проекте требует только двух команд ниже. Каждый раз выбирайте новое имя каталога.
+Для пересборки только CUDA-модуля используется scripts/build-cr.ps1. Конвертер scripts/convert_cr.py отказывается перезаписывать готовый или незавершённый файл. Источники и модель привязаны к проверенным ревизиям.
 
-```powershell
-.venv/Scripts/python.exe scripts/bench.py work/retest
-.venv/Scripts/python.exe scripts/summarize.py work/retest
-```
-
-При первом обращении RustingStrata подготавливает CUDA-ядра. Время подготовки исключено. Локальные серверы слушают только 127.0.0.1 на временных портах, запускаются последовательно и останавливаются после блока. Тест не требует внешних API. В `work/` остаются служебные журналы. Модели, внешние репозитории и сборки исключены из Git.
-
-## Источники и идентичность
-
-- [RustingStrata 1.8.8](https://github.com/RustingStudio/RustingStrata/tree/a0c2595444b3207bf3b5773008176d56b0c31eba) собрана через Cargo с исходным Cargo.lock. Ядра компилирует сам движок через NVRTC для фактической видеокарты.
-- [llama.cpp](https://github.com/ggml-org/llama.cpp/tree/a8c760a84ee9d7b03c67db474e3a5a96582e0760) включает конвертер, llama-bench и llama-server. Для сравнения используется llama-server.
-- [BF16 из Comfy-Org/Z-Image](https://huggingface.co/Comfy-Org/Z-Image/blob/main/split_files/text_encoders/qwen_3_4b.safetensors), 398 тензоров. SHA-256 `6c671498573ac2f7a5501502ccce8d2b08ea6ca2f661c458e708f36b36edfc5a`.
-- [Конфигурация и токенизатор Qwen3-4B](https://huggingface.co/Qwen/Qwen3-4B/tree/1cfa9a7208912126459214e8b04321603b3df60c). Модель использует общую матрицу эмбеддингов и выходной проекции.
-- Файл измеренной модели `models/Qwen3-4B-Q8_0.gguf`, 4 280 404 960 байт. SHA-256 `ba49b60363c793feb7a96f36aeb706cccbe83060c91cc7b54c843801a25e6309`.
-
-## Методика
-
-Одинаковый клиент обращается к `/v1/chat/completions`. В каждом блоке есть контрольный вопрос о простых числах, прогрев для каждой длины и три измерения на длину с чередованием порядка. Блоки идут в порядке RustingStrata, llama.cpp, llama.cpp, RustingStrata. Итого по шесть измерений на каждую пару движка и длины. Вход формируется из повторяющегося текста, запрос требует вывести ряд чисел. Входы 512 и 2048 токенов уже включают шаблон чата, лимит ответа 128 токенов. Установлены temperature 0, enable_thinking false, KV FP16, контекст 2560 токенов, блок обработки 512, шесть CPU-потоков, один клиент. Без спекулятивного декодирования. Частоты GPU динамические.
-
-Фазы обработки входа и генерации измеряются по полям timings самих движков. В samples.csv поле decode_tps равно 128 / время генерации в секундах, а engine_decode_tps содержит собственную оценку движка. Граница первого токена и накладные расходы могут учитываться по-разному. Независимая метрика wall_s измеряет весь запрос на стороне клиента до разбора полного ответа через локальный HTTP. При сравнении важны все три показателя. Прогревы имеют sample=0 и в статистику не попадают. Проверяются размеры входа и выхода, отсутствие повторного использования кеша и хеши текста. Равенство полученных строк не доказывает равенство логитов или качества модели. Телеметрия nvidia-smi охватывает всю видеокарту, включая рабочий стол.
+- [Qwen3 4B BF16](https://huggingface.co/Comfy-Org/Z-Image/blob/main/split_files/text_encoders/qwen_3_4b.safetensors) и [конфигурация Qwen](https://huggingface.co/Qwen/Qwen3-4B/tree/1cfa9a7208912126459214e8b04321603b3df60c).
+- [llama.cpp](https://github.com/ggml-org/llama.cpp/tree/a8c760a84ee9d7b03c67db474e3a5a96582e0760) для контрольного GGUF Q8_0 и сервера.
+- Сведения о происхождении и SHA-256 весов хранятся в [cr-conversion.json](results/strata-cr/cr-conversion.json). Лицензия Strata находится в vendor/Strata/LICENSE. Архив лаборатории содержит только собственные исходники и результаты измерений.

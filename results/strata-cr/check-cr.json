@@ -1,0 +1,13 @@
+{
+  "gpu": "NVIDIA GeForce RTX 2070 Super",
+  "torch": "2.12.1+cu130",
+  "fp64_sample_codes": 1916928,
+  "code_diff_by_one": 4,
+  "max_relative_scale_error": 1.0148144524713132e-07,
+  "unmodified_tensors": 146,
+  "max_activation_code_delta": 1,
+  "exact_integer_cases": 6,
+  "cached_vs_full_matched": 19,
+  "cached_vs_full_count": 19,
+  "answer": "2,3,5,7,11,13,17,19"
+}

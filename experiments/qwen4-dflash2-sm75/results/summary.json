@@ -1167,6 +1167,242 @@
         "decode_mean_tps": 65.7,
         "vision_cpu_s": 12.74
       }
+    },
+    "bottlenecks": {
+      "bn_base_arena_profile": {
+        "load_s": 22.1,
+        "full_arena": true,
+        "vram_cache_slots": 1552,
+        "vram_free_mib": 740,
+        "hit_rate_median_pct": 74.4,
+        "long_prefill_tps": 1262.2,
+        "accept_pct": 81.0,
+        "per_task_accept_pct": [
+          61.3,
+          85.1,
+          85.4,
+          86.4,
+          68.6
+        ],
+        "decode_tps_tasks": [
+          62.6,
+          77.7,
+          88.8,
+          68.3,
+          65.6
+        ],
+        "decode_median_tps": 68.3,
+        "decode_mean_tps": 72.6,
+        "vision_cpu_s": 11.7
+      },
+      "bn_base_arena_clean": {
+        "load_s": 22.6,
+        "full_arena": true,
+        "vram_cache_slots": 1575,
+        "vram_free_mib": 696,
+        "hit_rate_median_pct": 74.5,
+        "long_prefill_tps": 1278.5,
+        "accept_pct": 79.8,
+        "per_task_accept_pct": [
+          53.6,
+          82.6,
+          84.6,
+          89.9,
+          70.6
+        ],
+        "decode_tps_tasks": [
+          58.0,
+          73.9,
+          90.4,
+          67.6,
+          67.3
+        ],
+        "decode_median_tps": 67.6,
+        "decode_mean_tps": 71.4,
+        "vision_cpu_s": 11.85
+      },
+      "bn_mtp_dv_cyr": {
+        "load_s": 23.1,
+        "full_arena": true,
+        "vram_cache_slots": 1517,
+        "vram_free_mib": 711,
+        "hit_rate_median_pct": 68.8,
+        "long_prefill_tps": 1274.7,
+        "accept_pct": 76.4,
+        "per_task_accept_pct": [
+          55.6,
+          77.8,
+          80.7,
+          84.9,
+          68.7
+        ],
+        "decode_tps_tasks": [
+          58.5,
+          74.9,
+          92.8,
+          67.7,
+          71.0
+        ],
+        "decode_median_tps": 71.0,
+        "decode_mean_tps": 73.0,
+        "vision_cpu_s": 11.56
+      },
+      "bn_mtp_q4head_dv_cyr": {
+        "load_s": 22.6,
+        "full_arena": true,
+        "vram_cache_slots": 1510,
+        "vram_free_mib": 674,
+        "hit_rate_median_pct": 68.0,
+        "long_prefill_tps": 1275.1,
+        "accept_pct": 77.5,
+        "per_task_accept_pct": [
+          57.1,
+          77.7,
+          84.3,
+          85.0,
+          65.1
+        ],
+        "decode_tps_tasks": [
+          59.3,
+          75.4,
+          94.9,
+          67.8,
+          70.6
+        ],
+        "decode_median_tps": 70.6,
+        "decode_mean_tps": 73.6,
+        "vision_cpu_s": 11.75
+      },
+      "bn_mtp_q4all_dv_cyr": {
+        "load_s": 24.1,
+        "full_arena": true,
+        "vram_cache_slots": 1505,
+        "vram_free_mib": 646,
+        "hit_rate_median_pct": 70.0,
+        "long_prefill_tps": 1270.0,
+        "accept_pct": 77.4,
+        "per_task_accept_pct": [
+          56.7,
+          76.7,
+          84.2,
+          87.7,
+          63.4
+        ],
+        "decode_tps_tasks": [
+          58.5,
+          72.8,
+          88.4,
+          68.6,
+          62.4
+        ],
+        "decode_median_tps": 68.6,
+        "decode_mean_tps": 70.1,
+        "vision_cpu_s": 11.85
+      },
+      "bn_adapt_async1": {
+        "load_s": 23.1,
+        "full_arena": true,
+        "vram_cache_slots": 1564,
+        "vram_free_mib": 720,
+        "hit_rate_median_pct": 72.5,
+        "long_prefill_tps": 1268.9,
+        "accept_pct": 80.6,
+        "per_task_accept_pct": [
+          59.8,
+          80.2,
+          86.2,
+          88.7,
+          73.0
+        ],
+        "decode_tps_tasks": [
+          60.2,
+          74.1,
+          87.7,
+          71.0,
+          68.6
+        ],
+        "decode_median_tps": 71.0,
+        "decode_mean_tps": 72.3,
+        "vision_cpu_s": 11.99
+      },
+      "bn_adapt_every4_s96": {
+        "load_s": 22.1,
+        "full_arena": true,
+        "vram_cache_slots": 1575,
+        "vram_free_mib": 650,
+        "hit_rate_median_pct": 66.7,
+        "long_prefill_tps": 1270.4,
+        "accept_pct": 79.9,
+        "per_task_accept_pct": [
+          65.1,
+          83.3,
+          82.9,
+          87.7,
+          65.4
+        ],
+        "decode_tps_tasks": [
+          59.4,
+          74.9,
+          87.1,
+          63.8,
+          61.1
+        ],
+        "decode_median_tps": 63.8,
+        "decode_mean_tps": 69.3,
+        "vision_cpu_s": 11.86
+      },
+      "bn_combo_q4head_adapt_async": {
+        "load_s": 22.6,
+        "full_arena": true,
+        "vram_cache_slots": 1517,
+        "vram_free_mib": 668,
+        "hit_rate_median_pct": 70.6,
+        "long_prefill_tps": 1273.9,
+        "accept_pct": 80.2,
+        "per_task_accept_pct": [
+          61.0,
+          80.0,
+          86.7,
+          84.7,
+          73.0
+        ],
+        "decode_tps_tasks": [
+          65.6,
+          77.5,
+          92.8,
+          67.1,
+          71.6
+        ],
+        "decode_median_tps": 71.6,
+        "decode_mean_tps": 74.9,
+        "vision_cpu_s": 11.74
+      },
+      "profile_combo_champion": {
+        "full_arena": true,
+        "vram_cache_slots": 1519,
+        "vram_free_mib": 644,
+        "hit_rate_median_pct": 69.3,
+        "long_prefill_tps": 1277.7,
+        "accept_pct": 77.5,
+        "decode_tps_tasks": [
+          65.6,
+          74.4,
+          94.4,
+          69.6,
+          72.9
+        ],
+        "decode_median_tps": 72.9,
+        "decode_mean_tps": 75.4,
+        "vision_cpu_s": 11.65,
+        "mtp_head_gemv_ms_round": 0.193,
+        "mtp_head_gemv_ms_step": 0.191,
+        "mtp_step_total_ms": 0.613,
+        "adapt_wait_ms_window": 0.08,
+        "adapt_join_ms_window": 0.0,
+        "draft_ms_window_ru": 2.1,
+        "draft_head_tokens": 58963,
+        "draft_head_q4_mib": 64.8
+      }
     }
   }
 }

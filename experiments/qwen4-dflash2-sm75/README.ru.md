@@ -86,17 +86,49 @@
 - **`dense-hq-q8.gguf`:** теряет ~390 слотов VRAM относительно `extended251` на 8 GiB VRAM, заметно медленнее без явного выигрыша качества в этом наборе.
 - **Исходник `dflash2-src`:** удалён после упаковки и проверки SHA-256.
 
+## Профилирование и снятие узких мест (`STRATA_DECODE_TIMING=1`, `STRATA_MTP_PROFILE=1`)
+
+Профилировщик на связке `extended251` + `MTP s4` + CPU Vision (`512`) выявил два программно устранимых тормоза:
+
+1. **`MTP head gemv` занимал `73.8%` времени черновика:** `1.235-1.294 ms` из `1.679-1.714 ms` на шаг уходило на полную `248,320`-токенную `Q8_0`-голову черновика. Сужение словаря через `--mtp-draft-vocab draft_vocab_cyrillic.bin` (`58,963` токена с кириллицей) и квант головы `--mtp-q4 head` (`64.8 MiB` вместо `94.5 MiB` на шаг) ускорили `head gemv` в **`6.7x`** (`1.294 -> 0.193-0.214 ms`), а весь шаг MTP в **`2.7x`** (`1.714 -> 0.613-0.629 ms`).
+2. **Ожидание адаптивных свопов (`adapt wait + join`):** `6.56 ms/окно` (`16.9%`) в fallback-режиме и `1.62 ms/окно` (`4.9%`) в `ExpertArena`. Флаг `--adapt-async 1` свёл его к **`0.07-0.09 ms/окно`** (`join: 0.00 ms`).
+
+Значение `--ram-keep-gib 1.5` обеспечило стабильный вход в полный `ExpertArena` на 32 GiB RAM.
+
+### Серия замеров по узким местам (всё `FULL_ARENA=True`, `extended251`, CPU Vision `512`)
+
+| Конфиг | `ru` | `py` | `math` | `copy` | `long` | Медиана | Среднее | Принятие | Vision |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `bn_base_arena_clean` | 58.0 | 73.9 | 90.4 | 67.6 | 67.3 | 67.6 | 71.4 | 79.8% | 11.85 s |
+| `bn_adapt_every4_s96` | 59.4 | 74.9 | 87.1 | 63.8 | 61.1 | 63.8 | 69.3 | 79.9% | 11.86 s |
+| `bn_mtp_q4all_dv_cyr` | 58.5 | 72.8 | 88.4 | 68.6 | 62.4 | 68.6 | 70.1 | 77.4% | 11.85 s |
+| `bn_adapt_async1` | 60.2 | 74.1 | 87.7 | **71.0** | 68.6 | 71.0 | 72.3 | **80.6%** | 11.99 s |
+| `bn_mtp_dv_cyr` | 58.5 | 74.9 | 92.8 | 67.7 | 71.0 | 71.0 | 73.0 | 76.4% | **11.56 s** |
+| `bn_mtp_q4head_dv_cyr` | 59.3 | 75.4 | **94.9** | 67.8 | 70.6 | 70.6 | 73.6 | 77.5% | 11.75 s |
+| `bn_combo_q4head_adapt_async` | **65.6** | **77.5** | 92.8 | 67.1 | 71.6 | 71.6 | 74.9 | 80.2% | 11.74 s |
+| `profile_combo_champion` | **65.6** | 74.4 | 94.4 | 69.6 | **72.9** | **72.9** | **75.4** | 77.5% | 11.65 s |
+
+### Оставшиеся аппаратные ограничения (`profile_combo_champion`)
+
+- **Декод (`ru_prose`, `32.24 ms/окно`):** `CPU experts` `14.50 ms` (45%), `GPU-reach wait` `13.34 ms` (41%), `MTP draft` `2.10 ms` (6.5%), `adapt wait+join` `0.08 ms` (0.2%), `commit/emit` `0.15 ms` (0.5%).
+- **Декод (`copy_edit`, `54.71 ms/окно`):** `CPU experts` `34.15 ms` (62%), `GPU-reach wait` `15.02 ms` (27%), `MTP draft` `2.55 ms` (4.7%), `adapt wait+join` `0.09 ms` (0.2%).
+- **Короткий префилл (`76 tok`, `755 ms`, `Full ExpertArena`):** `gather` упал в `23x` относительно fallback (`496 -> 21 ms`); оставшиеся `518 ms` (69%) - `wait copy` по `PCIe Gen3 x16`.
+- **Длинный префилл (`9,480 tok`, `7,288 ms`):** `gemm gate/up` 48.3%, `qsa attn` 11.2%, `hc read/write` 10.4%, `gdn` 7.2%, `wait copy` 2.6%, `PLE` 0.7%, `KV` 0.1%.
+
 ## Рекомендуемые настройки
 
 ```text
 Dense оверлей:      extended251.gguf (он же --embd-gguf)
-Драфтер (основной): MTP Q5_K, --spec 4 --spec-min-p 0.5
+Драфтер (основной): MTP Q5_K, --spec 4 --spec-min-p 0.5 --mtp-q4 head --mtp-draft-vocab draft_vocab_cyrillic.bin --adapt-async 1
 Драфтер (запасной): DFlash2 selq4, --draft-tap block-input --draft-fallback none --draft-conf 0.35 --spec 6, STRATA_DF2_HEAD=native
 Vision:             mmproj-BF16.gguf, CPU (gpu: false), max_tokens: 512
 Контекст / KV:      --max-context 131072 --kv int8 --kv-resident 16384 --prefill 4096
-Память:             --ram-keep-gib 2 --vram-reserve-mib 512 --ple-io direct --prompt-cache 5 --conversation-cache-mib 0
+Память:             --ram-keep-gib 1.5 --vram-reserve-mib 512 --ple-io direct --prompt-cache 5 --conversation-cache-mib 0
 Env:                STRATA_SM75_PERF=1, STRATA_SELECT_SIMT=1, STRATA_BF16_TC=1, STRATA_RESIDENT_HEADROOM_GIB=2, STRATA_ARENA_RAM_WAIT_S=0
 ```
+
+Примечания:
+- `--mtp-q4 head`, `--mtp-draft-vocab` и `--adapt-async 1` не снижают качество итоговых ответов: каждый черновой токен строго проверяется основной моделью.
 
 Примечания:
 - Уберите `--native-head-gguf` для `dense-mixed-v1` и `extended251` (нужен только для `Q8_0`-головы `dense-hq-q8`).

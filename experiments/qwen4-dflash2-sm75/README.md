@@ -86,17 +86,49 @@ With 32 GiB RAM on Windows 11, available RAM before engine launch sits around `2
 - **`dense-hq-q8.gguf`:** Costs ~390 VRAM slots vs `extended251` on 8 GiB VRAM, reducing throughput without clear quality upside in this suite (and leaked an English word into one Russian sentence).
 - **Raw `dflash2-src` download:** Deleted after SHA-256-verified packing.
 
+## Profiling & Bottleneck Removal (`STRATA_DECODE_TIMING=1`, `STRATA_MTP_PROFILE=1`)
+
+Profiling our winning `extended251` + `MTP s4` + CPU Vision (`512`) run revealed two software-fixable bottlenecks:
+
+1. **MTP `head gemv` dominated drafting (`73.8%`):** `1.235-1.294 ms` out of `1.679-1.714 ms` per MTP step went into the full `248,320`-token `Q8_0` draft head. Pruning with `--mtp-draft-vocab draft_vocab_cyrillic.bin` (`58,963` tokens, keeping Cyrillic) and quantizing it via `--mtp-q4 head` (`64.8 MiB` read per step vs `94.5 MiB`) cut `head gemv` by **`6.7x`** (`1.294 -> 0.193-0.214 ms`) and total MTP draft per step by **`2.7x`** (`1.714 -> 0.613-0.629 ms`).
+2. **Adaptive tier wait/join:** Took `6.56 ms/window` (`16.9%`) in fallback mode and `1.62 ms/window` (`4.9%`) in `ExpertArena`. Adding `--adapt-async 1` reduced it to **`0.07-0.09 ms/window`** (`join: 0.00 ms`).
+
+Using `--ram-keep-gib 1.5` ensured reliable `Full ExpertArena` activation on 32 GiB RAM.
+
+### Bottleneck Sweep (All `FULL_ARENA=True`, `extended251`, CPU Vision `512`)
+
+| Arm | `ru` | `py` | `math` | `copy` | `long` | Median | Mean | Accept % | Vision |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `bn_base_arena_clean` | 58.0 | 73.9 | 90.4 | 67.6 | 67.3 | 67.6 | 71.4 | 79.8% | 11.85 s |
+| `bn_adapt_every4_s96` | 59.4 | 74.9 | 87.1 | 63.8 | 61.1 | 63.8 | 69.3 | 79.9% | 11.86 s |
+| `bn_mtp_q4all_dv_cyr` | 58.5 | 72.8 | 88.4 | 68.6 | 62.4 | 68.6 | 70.1 | 77.4% | 11.85 s |
+| `bn_adapt_async1` | 60.2 | 74.1 | 87.7 | **71.0** | 68.6 | 71.0 | 72.3 | **80.6%** | 11.99 s |
+| `bn_mtp_dv_cyr` | 58.5 | 74.9 | 92.8 | 67.7 | 71.0 | 71.0 | 73.0 | 76.4% | **11.56 s** |
+| `bn_mtp_q4head_dv_cyr` | 59.3 | 75.4 | **94.9** | 67.8 | 70.6 | 70.6 | 73.6 | 77.5% | 11.75 s |
+| `bn_combo_q4head_adapt_async` | **65.6** | **77.5** | 92.8 | 67.1 | 71.6 | 71.6 | 74.9 | 80.2% | 11.74 s |
+| `profile_combo_champion` | **65.6** | 74.4 | 94.4 | 69.6 | **72.9** | **72.9** | **75.4** | 77.5% | 11.65 s |
+
+### Remaining Hardware-Bound Breakdown (`profile_combo_champion`)
+
+- **Decode (`ru_prose`, `32.24 ms/window`):** `CPU experts` `14.50 ms` (45%), `GPU-reach wait` `13.34 ms` (41%), `MTP draft` `2.10 ms` (6.5%), `adapt wait+join` `0.08 ms` (0.2%), `commit/emit` `0.15 ms` (0.5%).
+- **Decode (`copy_edit`, `54.71 ms/window`):** `CPU experts` `34.15 ms` (62%), `GPU-reach wait` `15.02 ms` (27%), `MTP draft` `2.55 ms` (4.7%), `adapt wait+join` `0.09 ms` (0.2%).
+- **Short prefill (`76 tok`, `755 ms`, `Full ExpertArena`):** `gather` dropped `23x` vs fallback (`496 -> 21 ms`); remaining `518 ms` (69%) is PCIe Gen3 x16 `wait copy`.
+- **Long prefill (`9,480 tok`, `7,288 ms`):** `gemm gate/up` 48.3%, `qsa attn` 11.2%, `hc read/write` 10.4%, `gdn` 7.2%, `wait copy` 2.6%, `PLE` 0.7%, `KV` 0.1%.
+
 ## Recommended Settings
 
 ```text
 Dense overlay:     extended251.gguf (also used for --embd-gguf)
-Drafter (primary): MTP Q5_K, --spec 4 --spec-min-p 0.5
+Drafter (primary): MTP Q5_K, --spec 4 --spec-min-p 0.5 --mtp-q4 head --mtp-draft-vocab draft_vocab_cyrillic.bin --adapt-async 1
 Drafter (alt):     DFlash2 selq4, --draft-tap block-input --draft-fallback none --draft-conf 0.35 --spec 6, STRATA_DF2_HEAD=native
 Vision:            mmproj-BF16.gguf, CPU (gpu: false), max_tokens: 512
 Context / KV:      --max-context 131072 --kv int8 --kv-resident 16384 --prefill 4096
-Memory:            --ram-keep-gib 2 --vram-reserve-mib 512 --ple-io direct --prompt-cache 5 --conversation-cache-mib 0
+Memory:            --ram-keep-gib 1.5 --vram-reserve-mib 512 --ple-io direct --prompt-cache 5 --conversation-cache-mib 0
 Env:               STRATA_SM75_PERF=1, STRATA_SELECT_SIMT=1, STRATA_BF16_TC=1, STRATA_RESIDENT_HEADROOM_GIB=2, STRATA_ARENA_RAM_WAIT_S=0
 ```
+
+Notes:
+- `--mtp-q4 head`, `--mtp-draft-vocab`, and `--adapt-async 1` are lossless for output quality: every drafted token is still strictly verified by the target model.
 
 Notes:
 - Remove `--native-head-gguf` when using `dense-mixed-v1` or `extended251` (only needed for `dense-hq-q8`'s `Q8_0` head).

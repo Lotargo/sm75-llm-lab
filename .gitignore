@@ -5,3 +5,17 @@ work/
 __pycache__/
 *.pyc
 .ruff_cache/
+*.safetensors.partial
+*.dll
+*.pyd
+*.exe
+
+# Local notes and assistant workspace files
+/notes/
+*.local.md
+*.notes.md
+TODO*.md
+tomorrow_*.md
+.claude/
+.codex/
+.gemini/

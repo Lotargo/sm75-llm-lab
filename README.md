@@ -6,7 +6,7 @@ Local research archive for **8 GiB RTX 2070 Super (NVIDIA Turing, SM75)**. On `Q
 
 [Qwen3 4B with TQK6/7](results/tq67/report.md) · [Gyro-S on 8 GiB & Strata protocol](results/gyro-s/report.md) · [W4A4 & container A/B](results/w4a4/report.md) · [Initial INT8 CR run](results/strata-cr/report.md) · [INT8 CR accuracy](results/strata-cr/quality.json) · [First Q8_0 archive](results/qwen3-4b-q8_0/report.md) · [Qwen4 SM75](experiments/qwen4-cr75/README.md) · [Krea 2 Fast SM75](experiments/krea2-fast-sm75/README.md)
 
-**Companion repositories:** [sm75-quant-lab](https://github.com/Lotargo/sm75-quant-lab) (public diffusion/encoder benchmarks and tools) · [sm75-quant-studio](https://github.com/Lotargo/sm75-quant-studio) (Windows GUI/CLI converter) · [ComfyUI-Krea2-SM75](https://github.com/Lotargo/ComfyUI-Krea2-SM75) (bit-exact RGB reference) · [Apache-2.0](LICENSE)
+**Companion repositories:** [sm75-quant-lab](https://github.com/Lotargo/sm75-quant-lab) (public diffusion/encoder benchmarks and tools) · [sm75-quant-studio](https://github.com/Lotargo/sm75-quant-studio) (Windows GUI/CLI converter) · [ComfyUI-Krea2-SM75](https://github.com/Lotargo/ComfyUI-Krea2-SM75) (bit-exact RGB reference) · [Apache-2.0](LICENSE) · [Notices](NOTICE.md)
 
 ## Standalone Dense GGUF converter
 

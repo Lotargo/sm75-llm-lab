@@ -6,7 +6,7 @@
 
 [Qwen3 4B с TQK6/7](results/tq67/report.md) · [Gyro-S на 8 ГиБ и протокол Strata](results/gyro-s/report.md) · [W4A4 и проверка контейнеров](results/w4a4/report.md) · [Первый замер INT8 CR](results/strata-cr/report.md) · [Точность INT8 CR](results/strata-cr/quality.json) · [Архив первого сравнения](results/qwen3-4b-q8_0/report.md) · [Qwen4 SM75](experiments/qwen4-cr75/README.md) · [Krea 2 Fast SM75](experiments/krea2-fast-sm75/README.md)
 
-**Связанные репозитории:** [sm75-quant-lab](https://github.com/Lotargo/sm75-quant-lab) (публичные бенчмарки и инструменты диффузии/энкодеров) · [sm75-quant-studio](https://github.com/Lotargo/sm75-quant-studio) (Windows GUI/CLI конвертер) · [ComfyUI-Krea2-SM75](https://github.com/Lotargo/ComfyUI-Krea2-SM75) (точный побайтный эталон RGB) · [Лицензия Apache-2.0](LICENSE)
+**Связанные репозитории:** [sm75-quant-lab](https://github.com/Lotargo/sm75-quant-lab) (публичные бенчмарки и инструменты диффузии/энкодеров) · [sm75-quant-studio](https://github.com/Lotargo/sm75-quant-studio) (Windows GUI/CLI конвертер) · [ComfyUI-Krea2-SM75](https://github.com/Lotargo/ComfyUI-Krea2-SM75) (точный побайтный эталон RGB) · [Лицензия Apache-2.0](LICENSE) · [Уведомления](NOTICE.md)
 
 ## Конвертер Dense GGUF
 

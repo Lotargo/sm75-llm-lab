@@ -209,7 +209,7 @@ Applied to Strata `0.2.40` (commit `715c2c3`), compiled with `CUDA 13.0`, `MSVC 
 ## Recommended Settings (Final Portable Build)
 
 Installed binary: `dist/Strata Studio/engine/strata.exe` (`0.2.40-sm75-custom`, `75-real`, `66.9 MB`; portable bundle shrank from `921.7 MiB` to `751.8 MiB`).
-Ready profile: `dist/Strata Studio/profiles/Оптимум-251-SM75-Custom-89tps.json`.
+Ready profile: `dist/Strata Studio/profiles/Optimum-251-SM75-Custom.json`.
 Stock `0.1.79` engine backup and `opencode.json` backups are stored separately outside `dist/`.
 
 ```text
@@ -218,14 +218,13 @@ Drafter (primary): MTP Q5_K, --spec 4 --spec-min-p 0.5 --mtp-q4 head --mtp-draft
 Drafter (alt):     DFlash2 selq4, --draft-tap block-input --draft-fallback none --draft-conf 0.35 --spec 6, STRATA_DF2_HEAD=native
 Vision:            mmproj-BF16.gguf, CPU (gpu: false), max_tokens: 512
 Context / KV:      --max-context 131072 --kv int8 --kv-resident 16384 --prefill 4096
-Memory:            --ram-keep-gib 1.0 --vram-reserve-mib 512 --ple-io direct --prompt-cache 5 --conversation-cache-mib 0
-Env:               STRATA_SM75_PERF=1, STRATA_SELECT_SIMT=1, STRATA_BF16_TC=1, STRATA_RESIDENT_HEADROOM_GIB=2, STRATA_ARENA_RAM_WAIT_S=0, STRATA_POOL_SPIN_US=200, STRATA_EXP_MODE=8, STRATA_QFUSE=1, STRATA_LFUSE=1, STRATA_GDN_SPLIT=4, STRATA_SIDE_MIXER=2, STRATA_GU_NT512=1
+Memory:            --ram-keep-gib 0.5 --vram-reserve-mib 256 --ple-io direct --prompt-cache 5 --conversation-cache-mib 0
+Env:               STRATA_SM75_PERF=1, STRATA_SELECT_SIMT=1, STRATA_BF16_TC=1, STRATA_RESIDENT_HEADROOM_GIB=2, STRATA_ARENA_RAM_WAIT_S=0, STRATA_POOL_SPIN_US=200, STRATA_EXP_MODE=8, STRATA_QFUSE=1, STRATA_LFUSE=1, STRATA_GDN_SPLIT=4, STRATA_SIDE_MIXER=2, STRATA_GU_NT512=1, STRATA_WDDM_SHARED_RESERVE_MIB=256
 ```
 
 Notes:
 - `--mtp-q4 head`, `--mtp-draft-vocab`, and `--adapt-async 1` are lossless for output quality: every drafted token is still strictly verified by the target model.
 - `STRATA_KQ256=0` (unset) is preferred on Comet Lake `i7-10750H`; users on Zen 3+ can test `STRATA_KQ256=1 STRATA_KQ256_ZEN3=1`.
-
-Notes:
+- `--ram-keep-gib 0.5`, `--vram-reserve-mib 256`, and `STRATA_WDDM_SHARED_RESERVE_MIB=256` match the live `ExpertArena` profile; `--ram-keep-gib 1.0` and `--vram-reserve-mib 512` are conservative alternatives if more desktop headroom is needed.
 - Remove `--native-head-gguf` when using `dense-mixed-v1` or `extended251` (only needed for `dense-hq-q8`'s `Q8_0` head).
 - Remove `STRATA_ADAPT_OVERLAP_RESIDENT=1` (inactive without `STRATA_ADAPT_OVERLAP=1`, which regresses on Windows laptops).

@@ -209,7 +209,7 @@ Hyper-Threading резко снижает пропускную способно�
 ## Рекомендуемые настройки (финальная портативная сборка)
 
 Установленный движок: `dist/Strata Studio/engine/strata.exe` (`0.2.40-sm75-custom`, `75-real`, `66.9 MB`; размер портативной папки снизился с `921.7 MiB` до `751.8 MiB`).
-Готовый профиль: `dist/Strata Studio/profiles/Оптимум-251-SM75-Custom-89tps.json`.
+Готовый профиль: `dist/Strata Studio/profiles/Optimum-251-SM75-Custom.json`.
 Бэкапы стокового `0.1.79` движка и `opencode.json` вынесены отдельно за пределы `dist/`.
 
 ```text
@@ -218,14 +218,13 @@ Dense оверлей:      extended251.gguf (он же --embd-gguf)
 Драфтер (запасной): DFlash2 selq4, --draft-tap block-input --draft-fallback none --draft-conf 0.35 --spec 6, STRATA_DF2_HEAD=native
 Vision:             mmproj-BF16.gguf, CPU (gpu: false), max_tokens: 512
 Контекст / KV:      --max-context 131072 --kv int8 --kv-resident 16384 --prefill 4096
-Память:             --ram-keep-gib 1.0 --vram-reserve-mib 512 --ple-io direct --prompt-cache 5 --conversation-cache-mib 0
-Env:                STRATA_SM75_PERF=1, STRATA_SELECT_SIMT=1, STRATA_BF16_TC=1, STRATA_RESIDENT_HEADROOM_GIB=2, STRATA_ARENA_RAM_WAIT_S=0, STRATA_POOL_SPIN_US=200, STRATA_EXP_MODE=8, STRATA_QFUSE=1, STRATA_LFUSE=1, STRATA_GDN_SPLIT=4, STRATA_SIDE_MIXER=2, STRATA_GU_NT512=1
+Память:             --ram-keep-gib 0.5 --vram-reserve-mib 256 --ple-io direct --prompt-cache 5 --conversation-cache-mib 0
+Env:                STRATA_SM75_PERF=1, STRATA_SELECT_SIMT=1, STRATA_BF16_TC=1, STRATA_RESIDENT_HEADROOM_GIB=2, STRATA_ARENA_RAM_WAIT_S=0, STRATA_POOL_SPIN_US=200, STRATA_EXP_MODE=8, STRATA_QFUSE=1, STRATA_LFUSE=1, STRATA_GDN_SPLIT=4, STRATA_SIDE_MIXER=2, STRATA_GU_NT512=1, STRATA_WDDM_SHARED_RESERVE_MIB=256
 ```
 
 Примечания:
 - `--mtp-q4 head`, `--mtp-draft-vocab` и `--adapt-async 1` не снижают качество итоговых ответов: каждый черновой токен строго проверяется основной моделью.
 - `STRATA_KQ256=0` (не задан) предпочтителен на Comet Lake `i7-10750H`; на Zen 3+ стоит отдельно проверить `STRATA_KQ256=1 STRATA_KQ256_ZEN3=1`.
-
-Примечания:
+- `--ram-keep-gib 0.5`, `--vram-reserve-mib 256` и `STRATA_WDDM_SHARED_RESERVE_MIB=256` соответствуют рабочему профилю с `ExpertArena`; `--ram-keep-gib 1.0` и `--vram-reserve-mib 512` остаются более консервативным вариантом при большом расходе памяти системой.
 - Уберите `--native-head-gguf` для `dense-mixed-v1` и `extended251` (нужен только для `Q8_0`-головы `dense-hq-q8`).
 - Уберите `STRATA_ADAPT_OVERLAP_RESIDENT=1` (без `STRATA_ADAPT_OVERLAP=1` не активен, а сам overlap на Windows-ноутбуках замедляет генерацию).

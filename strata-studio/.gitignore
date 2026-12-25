@@ -1,0 +1,23 @@
+# Byte-compiled / cache
+__pycache__/
+*.py[cod]
+.ruff_cache/
+.pytest_cache/
+
+# Virtualenv
+.venv/
+
+# Build outputs & bundled binaries
+build/
+dist/
+work/
+engine/
+vendor/
+
+# Local user state (bundled portable presets in profiles/*.json are tracked)
+settings.json
+*.log
+*.gguf
+*.safetensors
+*.bin
+*.bak

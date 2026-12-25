@@ -1,115 +1,43 @@
 # SM75 LLM Lab
 
-**English** · [Русский](README.ru.md)
+**English** · [Русский](README.ru.md) · [Apache-2.0](LICENSE) · [Notices](NOTICE.md)
 
-Local research archive for **8 GiB RTX 2070 Super (NVIDIA Turing, SM75)**. On `Qwen3 4B`, it compares `INT8 ConvRot`, `W4A4 ConvRot`, a dense `TQK6/7` adaptation, and `llama.cpp Q8_0`, and isolates file-container overhead on byte-identical `INT8 CR` weights. The `experiments/` folder also archives `Qwen4` SM75 projection tests and the `Krea 2 / Moody v4` fast-stack benchmarks.
+Monorepo for **NVIDIA Turing (SM75, 8 GiB RTX 2070 Super Mobile)** LLM inference research, custom engine patches, portable desktop tooling, and reproducible conversion utilities.
 
-[Qwen3 4B with TQK6/7](results/tq67/report.md) · [Gyro-S on 8 GiB & Strata protocol](results/gyro-s/report.md) · [W4A4 & container A/B](results/w4a4/report.md) · [Initial INT8 CR run](results/strata-cr/report.md) · [INT8 CR accuracy](results/strata-cr/quality.json) · [First Q8_0 archive](results/qwen3-4b-q8_0/report.md) · [Qwen4 SM75](experiments/qwen4-cr75/README.md) · [Krea 2 Fast SM75](experiments/krea2-fast-sm75/README.md)
+No model weights are stored in or distributed by this repository.
 
-**Companion repositories:** [sm75-quant-lab](https://github.com/Lotargo/sm75-quant-lab) (public diffusion/encoder benchmarks and tools) · [sm75-quant-studio](https://github.com/Lotargo/sm75-quant-studio) (Windows GUI/CLI converter) · [ComfyUI-Krea2-SM75](https://github.com/Lotargo/ComfyUI-Krea2-SM75) (bit-exact RGB reference) · [Apache-2.0](LICENSE) · [Notices](NOTICE.md)
+## Repository Map
 
-## Standalone Dense GGUF converter
+| Path | Purpose |
+| --- | --- |
+| [`strata-studio/`](strata-studio/README.md) | **Strata Studio** portable Windows GUI wrapper (bilingual `en`/`ru`, default `minimal` low-VRAM theme, portable `models/` layout, OpenCode/OpenAI/Anthropic/SDK snippets, screenshots) |
+| [`dense_converter/`](dense_converter/README.md) | Standalone CPU **Dense GGUF converter** for `Qwen3` (`safetensors` or raw GGUF, pinned `qwen3-dense-v1.json` profile, SHA-256 verification) |
+| [`experiments/qwen4-dflash2-sm75/`](experiments/qwen4-dflash2-sm75/README.md) | **Qwen4-35B-A3B** SM75 optimization: final best results, patched engine diff ([`sm75_avx2_qwen4_v1.patch`](experiments/qwen4-dflash2-sm75/patches/sm75_avx2_qwen4_v1.patch)), archived full report ([`results/report.md`](experiments/qwen4-dflash2-sm75/results/report.md)), and raw [`summary.json`](experiments/qwen4-dflash2-sm75/results/summary.json) |
+| [`experiments/qwen4-cr75/`](experiments/qwen4-cr75/README.md) | Earlier Qwen4 SM75 projection tests and patch archive |
+| [`experiments/krea2-fast-sm75/`](experiments/krea2-fast-sm75/README.md) | Krea 2 / Moody v4 fast-stack benchmarks |
+| [`cuda/`](cuda/) · [`scripts/`](scripts/) · [`results/`](results/) | Archived `Qwen3 4B` SM75 experiments (`INT8 ConvRot`, `W4A4 ConvRot`, `TQK6/7`, `llama.cpp Q8_0`) and benchmark reports |
 
-[Usage & build](dense_converter/README.md) · [Precision profile](dense_converter/qwen3-dense-v1.json) · [Checksums](dense_converter/verification.json)
+## Compatibility & Engine Boundary
 
-Converts standard dense `Qwen3` checkpoints from `safetensors` or raw GGUF on CPU. On `Qwen3-4B-Instruct-2507`, the output matched the file from the [ConvRot comparison](results/cr2507/report.md) byte-for-byte.
+> [!IMPORTANT]
+> - The **Qwen4-35B-A3B** numbers use a **custom-patched Strata engine** (`0.2.40-sm75-custom`, base commit `715c2c3`, CUDA `13.0`, `75-real`) with [`sm75_avx2_qwen4_v1.patch`](experiments/qwen4-dflash2-sm75/patches/sm75_avx2_qwen4_v1.patch). It is **not** unmodified upstream Strata `0.1.79`.
+> - **Strata Studio** is built to wrap this patched engine and Strata's terminal server (`serve`). Running the UI over an unmodified upstream binary will not necessarily accept all flags or match the measured speeds.
+> - All timings were collected on one laptop (`RTX 2070 Super Mobile 8 GiB`, `Intel Core i7-10750H` 6C/12T AVX-2, `32 GiB` DDR4-2933, Windows 11 Home). Different hardware or headless Linux servers have different memory headroom and need re-tuning.
+> - **Minimum free RAM before launch (`Qwen4-35B-A3B`):** ensure at least **~20 GiB of free RAM** before starting the engine (close heavy browsers/apps). Otherwise Strata drops out of CUDA-pinned `ExpertArena` (`0` SSD reads) into SSD streaming fallback and decode speed drops sharply.
 
-## Integration boundary
+## Headline Results (`Qwen4-35B-A3B`, `ctx 131K`, CPU Vision `max_tokens: 512`)
 
-[Upstream Strata](https://github.com/Niko1221/Strata/tree/715c2c3b1d19d4b87b1a930e20a3286d25765d11) is fetched unmodified. The local `strata-gguf` and `strata-plan` utilities are configured for CUDA SM75. The built-in Flash-Next validator expects `qwen4exp` and rejects dense `qwen3`; that revision has no native path for `Qwen3 4B INT8 CR`. The architecture check log is archived in [strata-check.txt](results/strata-cr/strata-check.txt) (note: the utility may exit with code `0` even when reporting `FAIL`).
+| Build | Prefill ~9.5K | Accept % | Median | Mean | Vision |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Stock `0.1.79` + MTP `s4` (pre-tuning) | 1275.1 | 79.8% | 68.1 | 71.9 | 11.68 s |
+| Stock `0.1.79` + 6 SM75 fusions | 1335.5 | **80.8%** | 81.1 | 86.9 | 9.83 s |
+| **Patched `0.2.40` (`r2_custom_nokq`)** | **1365.6** | 78.7% | **85.0** | **89.1** | **9.61 s** |
 
-`cuda/cr.cu` builds into a standalone DLL alongside unmodified `elementwise.cu` and `bf16_gemv.cu` from Strata (RMSNorm, SiLU, FP32-to-BF16 cast, BF16 output projection, and `STRATA_DP4A`). `scripts/qwen_cr.py` manages the model and KV cache. 256-channel Hadamard rotation, activation quantization, and single-row GEMV run in the local module; prefill uses `torch._int_mm` with INT32 accumulation, and decode runs under a CUDA Graph with DP4A. RoPE, attention, and tensor plumbing stay in PyTorch. Strata's server, expert routing, and MoE models are outside this experiment's scope.
+See [`experiments/qwen4-dflash2-sm75/README.md`](experiments/qwen4-dflash2-sm75/README.md) for the full per-task table and recommended profile, and [`experiments/qwen4-dflash2-sm75/results/report.md`](experiments/qwen4-dflash2-sm75/results/report.md) for the complete benchmark archive.
 
-## Qwen3 4B with TQK6 and TQK7
+## Companion Repositories
 
-[Quality, speed, and weight checks](results/tq67/report.md). Adapts Gyro-S types and bit layouts to the three dense MLP projections (no expert routing). Original BF16 and `INT8 CR` files are kept separately: attention reuses `INT8 CR`, while MLP weights are encoded directly from BF16. The resulting `safetensors` runs through the local SM75 adapter in the verified setup.
-
-Commands for an already-prepared workspace (local Strata source and base CUDA module). The first build temporarily converts HIP source into `work/` without touching `vendor/`. Conversion resumes from the last saved matrix on rerun, requires a pinned BF16 SHA-256, and refuses to overwrite finished outputs.
-
-```powershell
-pwsh -NoProfile -File scripts/build-trellis.ps1
-pwsh -NoProfile -File scripts/build-tq-runtime.ps1
-.venv/Scripts/python.exe scripts/trellis.py
-.venv/Scripts/python.exe -u scripts/convert_tq.py
-.venv/Scripts/python.exe scripts/check_tq.py
-.venv/Scripts/python.exe -X utf8 scripts/ask.py --tq "What is 37 multiplied by 12? Output only the number."
-```
-
-Run measurement commands sequentially. Checks reuse `work/ref.pt` generated by `ref` mode. The 12-task sanity script reads Strata inputs from the local checkout with network and external tools disabled. Completed sanity reports are preserved for resume rather than overwritten; move previous JSON files before starting a fresh series. The 128-token cap, greedy non-thinking decoding, and Qwen3 chat template differ from protocol #7379; reported speeds reflect fixed-length decode.
-
-```powershell
-.venv/Scripts/python.exe scripts/quality.py ref
-.venv/Scripts/python.exe scripts/quality.py tq tqdown tqgate tqup tqpair cr
-.venv/Scripts/python.exe scripts/tq_sanity.py cr
-.venv/Scripts/python.exe scripts/tq_sanity.py tq
-.venv/Scripts/python.exe scripts/verify_source_answer.py
-.venv/Scripts/python.exe scripts/tq_pairs.py
-.venv/Scripts/python.exe scripts/verify_tq.py work
-```
-
-`scripts/identify_qwen.py` independently checks BF16 provenance by fetching 128 KiB range samples from each of the three shards across two official releases without modifying local files. `Instruct-2507` uses a different RoPE base frequency and chat template; do not drop it into an existing `work/Qwen3-4B` directory.
-
-## W4A4 and container comparison
-
-On a prepared `INT8 CR` environment, install the pinned dependency once and generate a separate `W4A4` file (`setup.ps1` includes this on fresh installs). `W4A4` uses per-row packing and calls the CUTLASS Turing kernel in `comfy-kitchen 0.2.31` (failing fast if unavailable). `INT8 CR` remains the default query mode.
-
-```powershell
-uv pip install --python .venv/Scripts/python.exe --no-deps comfy-kitchen==0.2.31
-.venv/Scripts/python.exe scripts/convert_cr.py --w4a4
-.venv/Scripts/python.exe scripts/check_w4.py
-.venv/Scripts/python.exe -X utf8 scripts/ask.py --w4a4 "What is 37 multiplied by 12? Output only the number."
-```
-
-Run benchmarks sequentially and choose a fresh directory for each repeat. Quality comparisons share `work/ref.pt` (FP32 hidden states). Modes `w4a8`, `w8a4`, and `w4check` unpack 4-bit codes for reference integer matmuls and are strictly diagnostic.
-
-```powershell
-.venv/Scripts/python.exe scripts/quality.py ref
-foreach ($mode in "cr","w4","w4a8","w8a4","w4check") {
-    .venv/Scripts/python.exe scripts/quality.py $mode
-}
-.venv/Scripts/python.exe scripts/bench.py work/paired-repeat --order w4,cr,ll,ll,cr,w4 --reps 3
-.venv/Scripts/python.exe scripts/summarize.py work/paired-repeat
-.venv/Scripts/python.exe scripts/container_ab.py
-```
-
-The container test needs ~4.42 GB of free disk space and creates an experimental `convrot-transport` GGUF inside `work/` containing the exact `INT8 CR` payload, read via `gguf-py` from local `llama.cpp`. That file is not runnable in `llama-server` (use the dedicated `Q8_0` model instead).
-
-## Running the prepared workspace
-
-Run from the repository root in PowerShell 7: ask a single question, run two smoke prompts, or launch the local benchmark server until `Ctrl+C`.
-
-```powershell
-.venv/Scripts/python.exe -X utf8 scripts/ask.py "What is 37 multiplied by 12? Output only the number."
-.venv/Scripts/python.exe scripts/qwen_cr.py
-.venv/Scripts/python.exe scripts/serve_cr.py --port 8095
-```
-
-The server binds exclusively to `127.0.0.1` and exposes `GET /v1/models` and `POST /v1/chat/completions` (single `user` message, `temperature 0`, `stream false`, no thinking mode, up to 2560 total tokens). It computes a fixed step budget and trims at the first EOS token for timing consistency.
-
-## Verification and benchmarks
-
-```powershell
-.venv/Scripts/python.exe scripts/check_cr.py
-.venv/Scripts/python.exe scripts/quality.py ref
-.venv/Scripts/python.exe scripts/quality.py cr
-.venv/Scripts/python.exe scripts/bench.py work/test-a
-.venv/Scripts/python.exe scripts/bench.py work/test-b --order ll,cr,cr,ll
-.venv/Scripts/python.exe scripts/collect.py work/summary work/test-a work/test-b
-```
-
-Use a new folder for each repeat and keep only one model process active at a time. Scratch files, build logs, and model weights remain excluded from Git. The quality script streams one layer at a time; `ref.pt` stores local intermediate states. For the archived baseline comparison, check out commit `167f8bc`. Fresh setups no longer fetch `RustingStrata`.
-
-## Building from scratch
-
-Requirements: Windows, PowerShell 7, Git, CMake, Ninja, Visual Studio 2022 Community (C++), Windows SDK, CUDA Toolkit 13.0, `uv`, and Python 3.12 with `PyTorch 2.12.1+cu130`. The local BF16 source path is configured in `scripts/prepare-model.ps1`. Setup fetches upstream sources, dependencies, configs, and tokenizers (`llama.cpp` compilation takes tens of minutes on a laptop).
-
-```powershell
-pwsh -NoProfile -File scripts/setup.ps1
-work/strata/strata-gguf.exe models/Qwen3-4B-Q8_0.gguf --check
-```
-
-To rebuild only the CUDA module, run `scripts/build-cr.ps1`. `scripts/convert_cr.py` refuses to overwrite finished or partial outputs. Sources and models are pinned to verified revisions:
-
-- [Qwen3 4B BF16](https://huggingface.co/Comfy-Org/Z-Image/blob/main/split_files/text_encoders/qwen_3_4b.safetensors) and [Qwen config](https://huggingface.co/Qwen/Qwen3-4B/tree/1cfa9a7208912126459214e8b04321603b3df60c).
-- [llama.cpp](https://github.com/ggml-org/llama.cpp/tree/a8c760a84ee9d7b03c67db474e3a5a96582e0760) for the `Q8_0` baseline GGUF and server.
-- Weight provenance and SHA-256 digests are recorded in [cr-conversion.json](results/strata-cr/cr-conversion.json). Strata's license resides in `vendor/Strata/LICENSE`. This repository contains only original scripts, source code, and measurement results.
+- [sm75-quant-lab](https://github.com/Lotargo/sm75-quant-lab) - public diffusion/encoder benchmarks and tools
+- [sm75-quant-studio](https://github.com/Lotargo/sm75-quant-studio) - Windows GUI/CLI converter
+- [ComfyUI-Krea2-SM75](https://github.com/Lotargo/ComfyUI-Krea2-SM75) - bit-exact RGB reference
+- [Upstream Strata](https://github.com/Niko1221/Strata/tree/715c2c3b1d19d4b87b1a930e20a3286d25765d11)

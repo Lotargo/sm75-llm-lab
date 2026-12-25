@@ -10,6 +10,16 @@ __pycache__/
 *.pyd
 *.exe
 
+# Strata Studio local build outputs and runtime state
+strata-studio/dist/
+strata-studio/build/
+strata-studio/work/
+strata-studio/engine/
+strata-studio/vendor/
+strata-studio/models/
+strata-studio/.venv/
+strata-studio/settings.json
+
 # Local notes and assistant workspace files
 /notes/
 *.local.md

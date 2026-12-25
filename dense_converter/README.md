@@ -22,14 +22,14 @@
 Проверить структуру и узнать размер без записи, затем выполнить конвертацию с явным именем файла.
 
 ```powershell
-.\dense-gguf.exe --plan "F:\models\Qwen3-4B-Instruct-2507"
-.\dense-gguf.exe "F:\models\Qwen3-4B-Instruct-2507" "F:\models\Qwen3-4B-Instruct-2507-dense.gguf" --threads 6
+.\dense-gguf.exe --plan "models\Qwen3-4B-Instruct-2507"
+.\dense-gguf.exe "models\Qwen3-4B-Instruct-2507" "models\Qwen3-4B-Instruct-2507-dense.gguf" --threads 6
 ```
 
 Проверить результат для нашей контрольной модели.
 
 ```powershell
-.\dense-gguf.exe --verify "F:\models\Qwen3-4B-Instruct-2507-dense.gguf" --expect-sha256 ca5d149002463bb3101ffecdf76f2e384db2c175c9cc3fbe8452a13a950a3357
+.\dense-gguf.exe --verify "models\Qwen3-4B-Instruct-2507-dense.gguf" --expect-sha256 ca5d149002463bb3101ffecdf76f2e384db2c175c9cc3fbe8452a13a950a3357
 ```
 
 Без `--expect-sha256` проверяются заголовок, типы, смещения и размер, затем выводится хеш. Для обнаружения изменений в самих весах укажите заранее известный хеш. Его можно передать и при конвертации. При несовпадении итоговые файлы не сохраняются.
@@ -58,7 +58,7 @@
 Из корня архива можно запустить скрипт через Python 3.11+ x64 с комплектной библиотекой и выполнить восемь тестов.
 
 ```powershell
-python .\dense_converter\dense.py "F:\models\Qwen3-4B-Instruct-2507" --lib .\ggml-base.dll
+python .\dense_converter\dense.py "models\Qwen3-4B-Instruct-2507" --lib .\ggml-base.dll
 $env:DENSE_GGML = "$PWD\ggml-base.dll"
 python .\dense_converter\test_dense.py -v
 ```

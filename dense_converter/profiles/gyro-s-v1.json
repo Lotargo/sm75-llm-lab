@@ -1,0 +1,24 @@
+{
+  "version": 2,
+  "name": "gyro-s-v1",
+  "description": "Universal Gyro-S v1 mixed precision: Q6_K embeddings/output, Q5_K attention & FFN gate/up, Q8_0 FFN down, F32 norms & MoE routers.",
+  "defaults": {
+    "matrix": "Q5_K",
+    "vector": "F32"
+  },
+  "groups": {
+    "embeddings": "Q6_K",
+    "output": "Q6_K",
+    "attention": "Q5_K",
+    "ffn_gate_up": "Q5_K",
+    "ffn_down": "Q8_0",
+    "moe_experts": "Q5_K",
+    "moe_shared": "Q5_K",
+    "moe_router": "F32",
+    "norms": "F32",
+    "other": "Q5_K"
+  },
+  "rules": [],
+  "fallback": ["Q5_0", "Q8_0", "F16", "F32"],
+  "file_type": "auto"
+}

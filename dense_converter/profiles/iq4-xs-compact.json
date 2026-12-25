@@ -1,0 +1,30 @@
+{
+  "version": 2,
+  "name": "iq4-xs-compact",
+  "description": "High-compression IQ4_XS mix (~4.25 bpw) with Q6_K embeddings/output and Q5_K FFN down.",
+  "defaults": {
+    "matrix": "IQ4_XS",
+    "vector": "F32"
+  },
+  "groups": {
+    "embeddings": "Q6_K",
+    "output": "Q6_K",
+    "attention": "IQ4_XS",
+    "ffn_gate_up": "IQ4_XS",
+    "ffn_down": "Q5_K",
+    "moe_experts": "IQ4_XS",
+    "moe_shared": "Q5_K",
+    "moe_router": "F32",
+    "norms": "F32",
+    "other": "IQ4_XS"
+  },
+  "rules": [
+    {
+      "match": "attn_v",
+      "layers": "first-2,last-2",
+      "type": "Q5_K"
+    }
+  ],
+  "fallback": ["IQ4_NL", "Q4_0", "Q8_0", "F16", "F32"],
+  "file_type": 30
+}

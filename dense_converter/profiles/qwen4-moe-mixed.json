@@ -1,0 +1,42 @@
+{
+  "version": 2,
+  "name": "qwen4-moe-mixed",
+  "description": "Qwen4-MoE (qwen4exp) mixed-precision recipe: IQ4_XS gate/up experts, Q4_K down experts, Q5_K linear attn, Q8_0 full attn / SSM / shared experts / hyper-connections, BF16 indexer & PLE, F32 norms / conv1d / routers.",
+  "defaults": {
+    "matrix": "Q5_K",
+    "vector": "F32"
+  },
+  "groups": {
+    "embeddings": "Q5_K",
+    "output": "Q6_K",
+    "attention": "Q5_K",
+    "ffn_gate_up": "Q5_K",
+    "ffn_down": "Q8_0",
+    "moe_experts": "IQ4_XS",
+    "moe_shared": "Q8_0",
+    "moe_router": "F32",
+    "norms": "F32",
+    "other": "Q8_0"
+  },
+  "rules": [
+    {
+      "match": "ffn_down_exps",
+      "type": "Q4_K"
+    },
+    {
+      "match": "attn_q|attn_k|attn_v|attn_output|ssm_out|ssm_alpha|ssm_beta|ssm_beta_alpha",
+      "type": "Q8_0"
+    },
+    {
+      "match": "hc_attn_up|hc_ffn_up",
+      "type": "Q6_K"
+    },
+    {
+      "match": "indexer.q_proj|indexer.k_proj|ple_key|ple_value",
+      "rank": "matrix",
+      "type": "BF16"
+    }
+  ],
+  "fallback": ["IQ4_NL", "Q4_0", "Q8_0", "F16", "F32"],
+  "file_type": "auto"
+}

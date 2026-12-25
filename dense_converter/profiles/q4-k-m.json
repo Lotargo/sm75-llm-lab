@@ -1,0 +1,35 @@
+{
+  "version": 2,
+  "name": "q4-k-m",
+  "description": "Compact Q4_K_M-style mix: Q4_K base with Q6_K embeddings/output and boosted attention V / FFN down.",
+  "defaults": {
+    "matrix": "Q4_K",
+    "vector": "F32"
+  },
+  "groups": {
+    "embeddings": "Q6_K",
+    "output": "Q6_K",
+    "attention": "Q4_K",
+    "ffn_gate_up": "Q4_K",
+    "ffn_down": "Q5_K",
+    "moe_experts": "Q4_K",
+    "moe_shared": "Q5_K",
+    "moe_router": "F32",
+    "norms": "F32",
+    "other": "Q4_K"
+  },
+  "rules": [
+    {
+      "match": "attn_v",
+      "layers": "first-2,last-2,even",
+      "type": "Q6_K"
+    },
+    {
+      "match": "ffn_down",
+      "layers": "first-2,last-2",
+      "type": "Q6_K"
+    }
+  ],
+  "fallback": ["Q4_0", "Q8_0", "F16", "F32"],
+  "file_type": 15
+}

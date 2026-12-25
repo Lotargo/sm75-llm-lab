@@ -11,7 +11,7 @@
 | Путь | Назначение |
 | --- | --- |
 | [`strata-studio/`](strata-studio/README.ru.md) | **Strata Studio** - портативная Windows GUI-оболочка (`en`/`ru`, тема `minimal` по умолчанию, переносимая структура `models/`, живые сниппеты OpenCode/OpenAI/Anthropic/SDK, скриншоты) |
-| [`dense_converter/`](dense_converter/README.md) | Автономный CPU **конвертер Dense GGUF** для `Qwen3` (`safetensors` или исходный GGUF, профиль `qwen3-dense-v1.json`, проверка SHA-256) |
+| [`dense_converter/`](dense_converter/README.ru.md) | **Strata Forge** - портативный Windows GUI и CLI конвертер (`en`/`ru`, тема `minimal` по умолчанию): универсальный квантователь LLM / MoE со смешанной точностью в `.gguf` + нативные ComfyUI ConvRot `.safetensors` для диффузии и энкодеров |
 | [`experiments/qwen4-dflash2-sm75/`](experiments/qwen4-dflash2-sm75/README.ru.md) | **Qwen4-35B-A3B** на SM75: финальные лучшие результаты, патч движка ([`sm75_avx2_qwen4_v1.patch`](experiments/qwen4-dflash2-sm75/patches/sm75_avx2_qwen4_v1.patch)), полный архив тестов ([`results/report.ru.md`](experiments/qwen4-dflash2-sm75/results/report.ru.md)) и сырые данные [`summary.json`](experiments/qwen4-dflash2-sm75/results/summary.json) |
 | [`experiments/qwen4-cr75/`](experiments/qwen4-cr75/README.md) | Более ранние тесты проекций Qwen4 SM75 и архив патчей |
 | [`experiments/krea2-fast-sm75/`](experiments/krea2-fast-sm75/README.md) | Бенчмарки быстрого стека Krea 2 / Moody v4 |

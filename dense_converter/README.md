@@ -1,74 +1,112 @@
-# Dense GGUF для Qwen3
+# Strata Forge (Portable Model Converter)
 
-Распакуйте архив целиком. Перетащите папку модели на **dense-gguf.exe**. Оставьте рядом с EXE файлы `ggml-base.dll` и `qwen3-dense-v1.json`. Для готовой сборки Windows x64 достаточно CPU. Устанавливать Python, CUDA, PyTorch или Strata не требуется.
+**English** · [Русский](README.ru.md) · [Monorepo root](../README.md)
 
-Для папки `Qwen3-4B-Instruct-2507` рядом с ней появятся два файла.
+An offline, streaming mixed-precision model converter, quantizer, and inspector for Windows. Works with both **LLM / MoE models** (`.gguf`) and **diffusion models / text encoders** (native ComfyUI ConvRot `.safetensors`), all controllable from a clean desktop GUI without editing JSON or CLI flags.
 
-- `Qwen3-4B-Instruct-2507-dense.gguf` можно загрузить в llama.cpp.
-- `Qwen3-4B-Instruct-2507-dense.json` содержит копию профиля, список тензоров, размеры, время, SHA-256 библиотеки и итоговой модели.
+- **LLM / MoE -> `.gguf`:** runs locally on CPU via bundled `ggml-base.dll` from `llama.cpp` (no PyTorch or CUDA required for native architectures).
+- **Diffusion & encoders -> `.safetensors`:** produces native ComfyUI ConvRot checkpoints (`INT8 ConvRot`, `W4A4 ConvRot`, `FP16`, `BF16`) with optional FP32 LoRA baking for instant ComfyUI startup without GGUF load lag (uses a local Python environment with `torch` and `safetensors`).
 
-Если одно из имён уже занято, выберите другое имя результата. Исходные веса остаются на месте. Конвертер читает их порциями, без промежуточного BF16 GGUF. Для нашей 4B нужно чуть больше 2,94 ГиБ свободного места.
+Models are never bundled.
 
-## Входные данные
+## Screenshots (Default `minimal` Theme, English)
 
-Поддерживается стандартная плотная текстовая `Qwen3ForCausalLM` с весами BF16, F16 или F32.
+![Strata Forge Convert tab](assets/strata-forge-convert.png)
 
-- В папке Hugging Face нужны `config.json`, `tokenizer.json`, `tokenizer_config.json` и `model.safetensors` либо все части с `model.safetensors.index.json`. Сохраните также `generation_config.json` и `chat_template.jinja`, если они есть. Можно перетащить одну часть весов из полной папки.
-- Можно передать один исходный GGUF v3 Qwen3 с токенизатором и выравниванием 32 байта. Это полезно, если прямой импорт не распознал вариант токенизатора.
-- Повторное квантование, MoE, VL и другие архитектуры не поддерживаются. Для прямого импорта нужны стандартный токенизатор Qwen3 и обычная конфигурация без модификаций RoPE. Предварительно проверьте новую модель через `--plan`.
+![Strata Forge Verify tab](assets/strata-forge-verify.png)
 
-## Команды PowerShell из папки с EXE
+## Defaults & Portability
 
-Проверить структуру и узнать размер без записи, затем выполнить конвертацию с явным именем файла.
+- **Default theme:** `minimal` (flat matte console, low VRAM, software OpenGL, zero PNG textures/animations). Switch between all 6 themes (`Minimal`, `Dark`, `Light`, `MAGI`, `EVA-01`, `EVA-02`) live in the header or **Settings**.
+- **Default language:** English (`en`), switchable to Russian (`ru`) live in **Settings**.
+- **Portable bundle:** `dist/Strata Forge/` is self-contained and can be moved to any drive or folder. Settings are stored locally in `converter_settings.json` next to `Strata Forge.exe`, and `ggml-base.dll` + built-in presets in `profiles/` are resolved automatically.
+
+## User Guide
+
+### Launch and Load a Model
+
+1. Run `Strata Forge.exe` (or start from source).
+2. Drag and drop a model anywhere onto the window, or click **Model folder** / **File**:
+   - **Hugging Face folder** (containing `config.json` and `.safetensors` shards)
+   - **Unquantized `.gguf` file** (BF16 / F16 / F32)
+   - **Standalone diffusion or encoder `.safetensors`** (Krea 2, SDXL, SD 1.5, WAN 2.1 / 2.2, Qwen3-VL / CLIP encoders)
+3. The **Model** card immediately displays detected architecture, layers, dimensions, MoE experts, source size, and any compatibility notices.
+
+### Converting LLMs & MoE Models to `.gguf`
+
+1. Pick a preset in **Precision & profile** (for example `gyro-s-v1`, `q4-k-m`, `q5-k-m`, `q6-k-balanced`, `q8-0-high`, `iq4-xs-compact`, `qwen4-moe-mixed`, or `f16-unquantized`).
+2. Optionally fine-tune individual tensor groups (`Embeddings`, `Output head`, `Attention`, `FFN`, `MoE experts`, `Normalizations`) via dropdowns, or expand **Layer rules** to override specific layers (e.g. `first-2,last-2,even`).
+3. To unlock `IQ2_*` / `IQ3_*` types, load an existing `llama.cpp` `.imatrix` or `.dat` file in **Importance matrix**.
+4. Check **Live plan** for predicted output size, compression ratio, free disk space, and any automatic block-width fallbacks. Open the **Tensors** tab to inspect or filter every tensor before writing.
+5. Choose the output path (or leave **Auto: next to source model**) and overwrite policy (`Stop (safe)`, `Auto-rename`, or `Overwrite`), then click **Convert**.
+6. **Exotic HF architectures (e.g. Qwen4-MoE):** if a Hugging Face folder needs `llama.cpp`'s converter first, Strata Forge shows a one-click **Convert via llama.cpp bridge** button to create a BF16 `.gguf` and load it automatically for quantization.
+
+### Converting Diffusion & Encoders to `.safetensors` (ComfyUI ConvRot)
+
+1. Drop a standalone diffusion or encoder `.safetensors` file into the window. The left panel automatically switches to **Diffusion / Encoder (Safetensors ConvRot)**.
+2. Choose the target format:
+   - `INT8 ConvRot` - recommended high-quality 8-bit Hadamard quantization (~1.5x-2x smaller, fast load in ComfyUI)
+   - `W4A4 ConvRot` - compact 4-bit quantization (~3.5x smaller)
+   - `FP16` / `BF16` - clean half-precision conversion
+3. Pick **Device** (`Auto (CUDA -> CPU)`, `CUDA`, or `CPU`).
+4. For full SDXL checkpoints, keep **Preserve CLIP & VAE bit-exact** checked (default) so text encoders and VAE remain untouched.
+5. Optionally select a ComfyUI LoRA `.safetensors` and merge strength to bake it in FP32 before quantization.
+6. Check **Live plan** and click **Convert**.
+
+### Verifying Converted Files
+
+1. Open the **Verify** tab and drop any `.gguf` or `.safetensors` file (or click **Browse**).
+2. Leave **Verification mode** on `Auto (manifest -> structure)` to validate against the sidecar `.json` manifest created during conversion, or check structure / active profile / SHA-256 independently.
+3. Click **Verify file** to confirm tensor headers, types, alignment, and checksums.
+
+## Supported Architectures & Types
+
+- **Native HF -> GGUF (zero intermediate file):** Llama, Mistral, Qwen2, Qwen2-MoE, Qwen3, Qwen3-MoE, Gemma 2, Gemma 3, Phi-3 (with automatic Q/K RoPE permutation, Gemma RMSNorm +1.0 shift, MoE 3D expert stacking, and pure-Python BPE / SentencePiece tokenizer parsing).
+- **Any unquantized GGUF v3 input:** architecture-agnostic quantization including 3D MoE experts and vision `mmproj` files.
+- **GGML quantization types:** `F32`, `F16`, `BF16`, `Q8_0`, `Q6_K`, `Q5_K`, `Q5_1`, `Q5_0`, `Q4_K`, `Q4_1`, `Q4_0`, `IQ4_NL`, `IQ4_XS`, `MXFP4`, `Q3_K`, `Q2_K`, plus imatrix-gated `IQ3_S`, `IQ3_XXS`, `IQ2_S`, `IQ2_XS`, `IQ2_XXS`.
+- **Diffusion / Encoder Safetensors:** Krea 2 (BF16/FP16/FP8/scaled FP8), SDXL, SD 1.5, WAN 2.1 / 2.2, Qwen3-VL / CLIP text encoders.
+
+## Command-Line Interface (`strata-forge.exe`)
+
+The portable bundle also includes `strata-forge.exe` for scripting and automation:
 
 ```powershell
-.\dense-gguf.exe --plan "models\Qwen3-4B-Instruct-2507"
-.\dense-gguf.exe "models\Qwen3-4B-Instruct-2507" "models\Qwen3-4B-Instruct-2507-dense.gguf" --threads 6
+# Inspect any model (HF folder, GGUF, or safetensors)
+.\strata-forge.exe --inspect "models\MyModel"
+
+# Preview conversion plan without writing
+.\strata-forge.exe --plan "models\MyModel" --profile .\profiles\q4-k-m.json
+
+# Quantize LLM to GGUF (with optional imatrix)
+.\strata-forge.exe "models\MyModel" "models\MyModel-q4km.gguf" --profile .\profiles\q4-k-m.json --threads 6
+.\strata-forge.exe "models\MyModel.gguf" --profile .\profiles\iq4-xs-compact.json --imatrix .\model.imatrix
+
+# Quantize diffusion checkpoint to ComfyUI ConvRot .safetensors
+.\strata-forge.exe "models\sdxl.safetensors" --safetensors-format int8_convrot --device auto
+
+# Verify a GGUF or .safetensors output
+.\strata-forge.exe --verify "models\MyModel-q4km.gguf"
 ```
 
-Проверить результат для нашей контрольной модели.
+Pass `--json-events` for machine-readable JSON Lines progress output. Legacy `dense.py` remains available as a compatible CLI shim.
+
+## Run From Source
 
 ```powershell
-.\dense-gguf.exe --verify "models\Qwen3-4B-Instruct-2507-dense.gguf" --expect-sha256 ca5d149002463bb3101ffecdf76f2e384db2c175c9cc3fbe8452a13a950a3357
+..\strata-studio\.venv\Scripts\python.exe gui.py
 ```
 
-Без `--expect-sha256` проверяются заголовок, типы, смещения и размер, затем выводится хеш. Для обнаружения изменений в самих весах укажите заранее известный хеш. Его можно передать и при конвертации. При несовпадении итоговые файлы не сохраняются.
-
-## Профиль qwen3-dense-v1
-
-Правила для общих слоёв взяты из заголовка [Gyro-S v1](https://huggingface.co/agentionai/Qwen3.8-Flash-Next-Gyro-GGUF/tree/1ada08422e404aca51ab9df665f089f34c419c6b) и применены к плотной Qwen3. Квантование выполняет обычный GGML из llama.cpp. Алгоритм кодирования экспертов AgentionAI здесь не реализован. В названии прежнего теста Dense CUDA слово CUDA относится к запуску модели.
-
-| Роль | Тип | Тензоров у 4B Instruct 2507 |
-|---|---|---:|
-| Эмбеддинги и отдельная выходная матрица, если есть | Q6_K | 1 |
-| Attention Q, K, V и выход, FFN gate и up | Q5_K | 216 |
-| FFN down | Q8_0 | 36 |
-| Нормализации | F32 | 145 |
-
-В этой модели эмбеддинги и выход используют одни веса. Конвертер вычисляет число слоёв и размеры из самой модели. Для нового варианта скопируйте `qwen3-dense-v1.json`, измените `name` и поля `types`, затем добавьте `--profile .\my-profile.json` к командам конвертации и проверки. В исходниках есть копия стандартного профиля.
-
-Для матриц допускаются Q5_K и Q6_K с шириной строки, кратной 256, либо Q8_0 с шириной, кратной 32. Векторы остаются F32. Код `general_file_type` зафиксирован на 16 (Q5_K_S). Для смешанной модели точные типы указаны в описании каждого тензора.
-
-## Воспроизводимость
-
-На [Qwen3-4B-Instruct-2507](https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507/tree/cdbee75f17c01a7cc42f958dc650907174af0554) скрипт и EXE независимо получили те же 3 159 909 440 байт, что и ранее проверенный эталон Dense CUDA. SHA-256 всех трёх файлов совпал. Контрольные данные находятся в `verification.json`. Имя входной папки влияет на метаданные GGUF. У другой ревизии, другого профиля или при переименовании папки хеш может отличаться. На других полноразмерных моделях этот профиль пока не проверялся.
-
-## Работа с исходниками
-
-Из корня архива можно запустить скрипт через Python 3.11+ x64 с комплектной библиотекой и выполнить восемь тестов.
+## Build Portable Bundle
 
 ```powershell
-python .\dense_converter\dense.py "models\Qwen3-4B-Instruct-2507" --lib .\ggml-base.dll
-$env:DENSE_GGML = "$PWD\ggml-base.dll"
-python .\dense_converter\test_dense.py -v
+pwsh -NoProfile -File package.ps1
 ```
 
-Для самостоятельной сборки нужны PowerShell 7, Git, uv, CMake, Ninja и Visual Studio 2022 Community с C++. Если Visual Studio установлена в другое место, поправьте путь к Launch-VsDevShell.ps1 в `build-lib.ps1`. В чистом каталоге с папкой `dense_converter` выполните следующие команды.
+Output is written to `dist/Strata Forge/` containing `Strata Forge.exe`, `strata-forge.exe`, `ggml-base.dll`, built-in `profiles/`, `assets/`, `gguf_forge/`, licenses, and docs. To rebuild `ggml-base.dll` from `vendor/llama.cpp`, run `build-lib.ps1` first.
+
+## Tests
 
 ```powershell
-git clone --no-checkout https://github.com/ggml-org/llama.cpp.git vendor/llama.cpp
-git -C vendor/llama.cpp checkout --detach a8c760a84ee9d7b03c67db474e3a5a96582e0760
-pwsh -NoProfile -File .\dense_converter\package.ps1
+$env:DENSE_GGML = "$PWD\..\work\dense-ggml\bin\ggml-base.dll"
+..\.venv\Scripts\python.exe -m unittest discover -s . -p "test_*.py" -v
 ```
-
-Готовые файлы появятся в `work/dense-portable`. Скрипт упаковки использует уже собранную DLL, если она есть. Для её пересборки вызовите `dense_converter/build-lib.ps1` перед упаковкой.

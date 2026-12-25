@@ -1,0 +1,24 @@
+{
+  "version": 2,
+  "name": "f16-unquantized",
+  "description": "Unquantized F16 matrices with F32 norms and MoE routers.",
+  "defaults": {
+    "matrix": "F16",
+    "vector": "F32"
+  },
+  "groups": {
+    "embeddings": "F16",
+    "output": "F16",
+    "attention": "F16",
+    "ffn_gate_up": "F16",
+    "ffn_down": "F16",
+    "moe_experts": "F16",
+    "moe_shared": "F16",
+    "moe_router": "F32",
+    "norms": "F32",
+    "other": "F16"
+  },
+  "rules": [],
+  "fallback": ["F32"],
+  "file_type": 1
+}

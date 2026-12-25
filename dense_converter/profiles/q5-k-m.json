@@ -1,0 +1,30 @@
+{
+  "version": 2,
+  "name": "q5-k-m",
+  "description": "Balanced Q5_K_M-style mix: Q5_K base with Q6_K embeddings, output, FFN down, and key attention V layers.",
+  "defaults": {
+    "matrix": "Q5_K",
+    "vector": "F32"
+  },
+  "groups": {
+    "embeddings": "Q6_K",
+    "output": "Q6_K",
+    "attention": "Q5_K",
+    "ffn_gate_up": "Q5_K",
+    "ffn_down": "Q6_K",
+    "moe_experts": "Q5_K",
+    "moe_shared": "Q5_K",
+    "moe_router": "F32",
+    "norms": "F32",
+    "other": "Q5_K"
+  },
+  "rules": [
+    {
+      "match": "attn_v",
+      "layers": "first-2,last-2,even",
+      "type": "Q6_K"
+    }
+  ],
+  "fallback": ["Q5_0", "Q8_0", "F16", "F32"],
+  "file_type": 17
+}

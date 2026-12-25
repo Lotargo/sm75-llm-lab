@@ -11,7 +11,7 @@ No model weights are stored in or distributed by this repository.
 | Path | Purpose |
 | --- | --- |
 | [`strata-studio/`](strata-studio/README.md) | **Strata Studio** portable Windows GUI wrapper (bilingual `en`/`ru`, default `minimal` low-VRAM theme, portable `models/` layout, OpenCode/OpenAI/Anthropic/SDK snippets, screenshots) |
-| [`dense_converter/`](dense_converter/README.md) | Standalone CPU **Dense GGUF converter** for `Qwen3` (`safetensors` or raw GGUF, pinned `qwen3-dense-v1.json` profile, SHA-256 verification) |
+| [`dense_converter/`](dense_converter/README.md) | **Strata Forge** portable Windows GUI & CLI converter (`en`/`ru`, default `minimal` low-VRAM theme): universal LLM / MoE mixed-precision `.gguf` quantizer (HF folders & raw GGUF) + diffusion / encoder native ComfyUI ConvRot `.safetensors` |
 | [`experiments/qwen4-dflash2-sm75/`](experiments/qwen4-dflash2-sm75/README.md) | **Qwen4-35B-A3B** SM75 optimization: final best results, patched engine diff ([`sm75_avx2_qwen4_v1.patch`](experiments/qwen4-dflash2-sm75/patches/sm75_avx2_qwen4_v1.patch)), archived full report ([`results/report.md`](experiments/qwen4-dflash2-sm75/results/report.md)), and raw [`summary.json`](experiments/qwen4-dflash2-sm75/results/summary.json) |
 | [`experiments/qwen4-cr75/`](experiments/qwen4-cr75/README.md) | Earlier Qwen4 SM75 projection tests and patch archive |
 | [`experiments/krea2-fast-sm75/`](experiments/krea2-fast-sm75/README.md) | Krea 2 / Moody v4 fast-stack benchmarks |

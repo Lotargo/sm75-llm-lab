@@ -19,6 +19,8 @@ strata-studio/vendor/
 strata-studio/models/
 strata-studio/.venv/
 strata-studio/settings.json
+dense_converter/dist/
+dense_converter/build/
 dense_converter/converter_settings.json
 
 # Local notes and assistant workspace files

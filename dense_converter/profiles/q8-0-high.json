@@ -1,0 +1,24 @@
+{
+  "version": 2,
+  "name": "q8-0-high",
+  "description": "Near-lossless Q8_0 across all matrices and experts; F32 norms and MoE routers.",
+  "defaults": {
+    "matrix": "Q8_0",
+    "vector": "F32"
+  },
+  "groups": {
+    "embeddings": "Q8_0",
+    "output": "Q8_0",
+    "attention": "Q8_0",
+    "ffn_gate_up": "Q8_0",
+    "ffn_down": "Q8_0",
+    "moe_experts": "Q8_0",
+    "moe_shared": "Q8_0",
+    "moe_router": "F32",
+    "norms": "F32",
+    "other": "Q8_0"
+  },
+  "rules": [],
+  "fallback": ["F16", "F32"],
+  "file_type": "auto"
+}

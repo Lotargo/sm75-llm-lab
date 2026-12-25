@@ -1,0 +1,24 @@
+{
+  "version": 2,
+  "name": "q6-k-balanced",
+  "description": "High-fidelity Q6_K across all matrices and experts; F32 norms and MoE routers.",
+  "defaults": {
+    "matrix": "Q6_K",
+    "vector": "F32"
+  },
+  "groups": {
+    "embeddings": "Q6_K",
+    "output": "Q6_K",
+    "attention": "Q6_K",
+    "ffn_gate_up": "Q6_K",
+    "ffn_down": "Q6_K",
+    "moe_experts": "Q6_K",
+    "moe_shared": "Q6_K",
+    "moe_router": "F32",
+    "norms": "F32",
+    "other": "Q6_K"
+  },
+  "rules": [],
+  "fallback": ["Q8_0", "F16", "F32"],
+  "file_type": "auto"
+}

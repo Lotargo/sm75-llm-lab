@@ -7,11 +7,19 @@ Date: 2026-12-25
 - GPU: RTX 2070 Super Mobile 8 GiB (Turing SM75, PCIe Gen3 x16, 115 W TDP)
 - CPU: Intel Core i7-10750H (6C/12T, AVX-2)
 - RAM: 32 GiB
-- OS: Windows 11
-- Engine: Strata `0.1.79` (commit `bda530469671`, CUDA `13.0`, archs `75/86/89/120`)
+- OS: Microsoft Windows 11 Home Single Language `10.0.26300` (Build `26300`), NVIDIA driver `621.47`
+- Engines tested:
+  - Stock Strata `0.1.79` (commit `bda530469671`, CUDA `13.0`, archs `75/86/89/120`, 236.9 MB)
+  - Custom patched Strata `0.2.40` (base commit `715c2c3`, CUDA `13.0`, `75-real`, 66.9 MB, patch: [sm75_avx2_qwen4_v1.patch](patches/sm75_avx2_qwen4_v1.patch))
 - Target model: `Qwen4-35B-A3B-UD-IQ4_XS` (`trunk40.gguf`, 18.55 GiB + Unsloth PLE shard 10.73 GiB)
 - Vision projector: `mmproj-BF16.gguf` (861 MiB, BF16 required by `strata-vision`)
 - Data file: [summary.json](results/summary.json)
+
+> [!NOTE]
+> **Desktop OS Overhead & Server Caveat:** All measurements were collected inside a live desktop OS (`Windows 11 Home 10.0.26300`, Build `26300`). In this environment, **~8 GiB of host RAM** was already occupied by the OS and background services (`24.27 GiB` free at clean idle out of `31.84 GiB`), **~0.7 GiB (`675 MiB`) of VRAM** remained continuously used by the desktop/OS, and the OS/driver did not allow exceeding **~7.6 GiB usable VRAM** (`7229 MiB` free at idle out of `8192 MiB`). In a headless server environment (such as a Linux server without desktop overhead), noticeably more RAM and VRAM would be available, leaving substantial headroom for larger expert caches and less contention. However, **server tests were not performed**, so claiming a large server speedup would be an unverified assumption rather than a measured fact; it is simply a hypothesis consistent with common sense.
+
+> [!IMPORTANT]
+> **Hardware-Specific Tuning:** Every patch, warp-row table, worker count, and environment flag in this report was tuned and measured specifically for this laptop configuration (`RTX 2070 Super Mobile 8 GiB` Turing SM75, `Intel Core i7-10750H` 6C/12T AVX-2, dual-channel DDR4-2933). Using a CPU or GPU of a different microarchitecture (e.g., Zen 3/4/5, AVX-512, Ampere, Ada, Blackwell, or AMD/Intel GPUs) may yield different trade-offs and require additional tuning.
 
 ## Workload Suite
 
@@ -115,20 +123,108 @@ Using `--ram-keep-gib 1.5` ensured reliable `Full ExpertArena` activation on 32 
 - **Short prefill (`76 tok`, `755 ms`, `Full ExpertArena`):** `gather` dropped `23x` vs fallback (`496 -> 21 ms`); remaining `518 ms` (69%) is PCIe Gen3 x16 `wait copy`.
 - **Long prefill (`9,480 tok`, `7,288 ms`):** `gemm gate/up` 48.3%, `qsa attn` 11.2%, `hc read/write` 10.4%, `gdn` 7.2%, `wait copy` 2.6%, `PLE` 0.7%, `KV` 0.1%.
 
-## Recommended Settings
+## Hardware Threading, `sm_75` Fusions & Custom AVX-2 / CUDA Patches
+
+### CPU Worker Count & Spin Wait (`hw_pool_probe.json`, all with Q4 head + Cyrillic vocab + `--adapt-async 1`)
+
+| Arm | Workers | `STRATA_POOL_SPIN_US` | Median | Mean | Prefill ~9K | Vision |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `hw_w5_base` | 5 | default | 71.4 | 72.9 | **1282.5** | 12.68 s |
+| `hw_w6` | 6 | default | 67.3 | 71.1 | 1271.9 | 12.47 s |
+| `hw_w8_ht` (SMT) | 8 | default | 46.6 | 49.2 | 1268.1 | 12.29 s |
+| `hw_w10_ht` (SMT) | 10 | default | 44.7 | 47.7 | 1263.3 | **11.68 s** |
+| `hw_w11_ht` (SMT) | 11 | default | 34.3 | 35.8 | 1245.2 | 12.45 s |
+| `hw_w5_spin200` | 5 | `200` | 69.6 | **73.9** | 1270.6 | 11.86 s |
+
+Hyper-Threading severely regresses AVX-2 MoE pool throughput (`49.2 -> 35.8 tok/s`) due to L1/L2 cache thrashing and barrier latency. Keep `--pool-workers 5` (+1 host thread = 6 physical cores) with `STRATA_POOL_SPIN_US=200`.
+
+### Turing `sm_75` Runtime Fusion Screening (`sm75_fusions.json`, same thermal batch)
+
+| Arm | Env flag | `ru` | `py` | `math` | `copy` | `long` | Median | Mean | Delta vs base |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `f_base_spin200` | baseline | 49.3 | 67.9 | 88.2 | 59.8 | 63.1 | 63.1 | 65.7 | - |
+| `f_exp_mode8` | `STRATA_EXP_MODE=8` | 61.0 | **71.2** | **88.5** | 60.0 | 64.6 | 64.6 | **69.1** | **+3.4** |
+| `f_qfuse1` | `STRATA_QFUSE=1` | 62.7 | 68.0 | 87.3 | 61.2 | 63.0 | 63.0 | 68.4 | +2.7 |
+| `f_gdn_split4` | `STRATA_GDN_SPLIT=4` | **63.6** | 66.8 | 86.6 | 61.6 | 63.5 | 63.6 | 68.4 | +2.7 |
+| `f_side_mixer2` | `STRATA_SIDE_MIXER=2` | 62.9 | 69.6 | 86.6 | 61.5 | 61.3 | 62.9 | 68.4 | +2.7 |
+| `f_gu_nt512` | `STRATA_GU_NT512=1` | 59.8 | 67.6 | 87.1 | **63.0** | 63.4 | 63.4 | 68.2 | +2.5 |
+| `f_lfuse1` | `STRATA_LFUSE=1` | 61.6 | 67.2 | 84.9 | 60.2 | **65.7** | **65.7** | 67.9 | +2.2 |
+| `f_i8tc_t5` | `STRATA_DENSE_I8_TC_MIN_T=5` | 61.0 | 66.6 | 83.4 | 59.9 | 62.3 | 62.3 | 66.6 | +0.9 |
+| `f_i8tc_t4` | `STRATA_DENSE_I8_TC_MIN_T=4` | 59.8 | 64.9 | 81.3 | 60.2 | 60.5 | 60.5 | 65.3 | -0.4 |
+
+### Custom Bit-Exact Patch ([sm75_avx2_qwen4_v1.patch](patches/sm75_avx2_qwen4_v1.patch))
+
+Applied to Strata `0.2.40` (commit `715c2c3`), compiled with `CUDA 13.0`, `MSVC 14.43`, `CMAKE_CUDA_ARCHITECTURES=75-real`, `Release`:
+
+1. `engine/src/kernels/cpu/native_expert.cpp`: add missing `f.d_type == 12` (`Q4_K` down) to `kq256_rows` dispatch (unlocks `STRATA_KQ256=1` and `STRATA_KQ256_ZEN3=1`).
+2. `engine/src/kernels/cpu/iq_avx2_rows.inl`: custom AVX-2 path for `IQ4_XS` (`TY == 23 && !STRATA_ROWS_VNNI`) loading 32 bytes (2 sub-blocks) once via `_mm256_broadcastsi128_si256` + `_mm256_permute2x128_si256` (halving loads, masks, shifts, and shuffles) and expanding accumulators `A = 2` for `NT = 3..4` (0-ULP bit-exact).
+3. `engine/src/kernels/cuda/native_mmvq.cu`: add `kIlRows58_75` to `kIl58Arch` to remove the Turing `T = 5..6` dense MMVQ cliff, and widen `native_quantize_q8_1_il` host guard from `ncols <= 4` to `ncols <= 8`.
+4. `engine/src/core/verify.cpp`: widen fused `native_quantize_q8_1_il` dispatch from `n <= 4` to `n <= 8`.
+
+### Window Warm-up Latency Proof (`ms` per verify width `T`)
+
+| Build | `T=1` | `T=2` | `T=3` | `T=4` | `T=5` | `T=6` | `T=8` |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Stock `0.1.79` base (`hw_w5_verify_prof`) | 29 | 39 | 50 | 52 | **84** | 73 | - |
+| Stock `0.1.79` + 6 fusions (`r3_stock_all`) | 26 | 36 | 44 | 49 | 63 | 67 | 84 |
+| Custom `0.2.40` + patch (`r2_custom_all`) | 27 | 34 | 42 | 45 | **51** | **56** | **69** |
+
+### Interleaved 3-Round Paired A/B (`paired_ab_final.json`, all `FULL_ARENA=True`, `extended251`, CPU Vision `512`)
+
+| Arm | Slots | Free VRAM | Prefill ~9.5K | Accept % | `ru` | `py` | `math` | `copy` | `long` | Median | Mean | Vision |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `r1_stock_all` | 1605 | 695 MiB | 1305.1 | 79.1% | 75.3 | 86.0 | 106.7 | 75.7 | 70.6 | 75.7 | 82.9 | 11.32 s |
+| `r1_custom_all` | 1577 | 701 MiB | 1363.8 | 80.2% | 75.0 | 86.2 | 104.4 | 80.2 | 76.4 | 80.2 | 84.4 | 9.66 s |
+| `r2_custom_nokq` | 1684 | 614 MiB | **1365.6** | 78.7% | 80.9 | 89.5 | 110.0 | **85.0** | 80.1 | **85.0** | **89.1** | **9.61 s** |
+| `r2_stock_all` | 1692 | 616 MiB | 1337.0 | 77.6% | 77.0 | 86.1 | 108.4 | 81.8 | **80.2** | 81.8 | 86.7 | 9.79 s |
+| `r2_custom_all` | 1684 | 614 MiB | 1361.4 | 77.4% | 79.4 | **90.1** | 110.6 | 82.6 | 72.3 | 82.6 | 87.0 | 10.08 s |
+| `r3_custom_all` | 1684 | 614 MiB | 1364.2 | 79.9% | **82.9** | 90.0 | **111.6** | 84.6 | 75.0 | 84.6 | 88.8 | 9.85 s |
+| `r3_stock_all` | 1692 | 616 MiB | 1335.5 | 80.8% | 76.8 | 87.8 | 110.5 | 81.1 | 78.3 | 81.1 | 86.9 | 9.83 s |
+
+- `custom_all` beat `stock_all` in **3/3 paired rounds** on mean decode (`84.4 vs 82.9`, `87.0 vs 86.7`, `88.8 vs 86.9`), median (`82.6 vs 81.1`), and prefill (`1363.8 vs 1335.5 tok/s`).
+- `custom_nokq` (`STRATA_KQ256=0`, keeping custom `IQ4_XS` AVX-2 + `kIlRows58_75` + `qil n<=8` + 6 `sm_75` fusions) achieved the highest overall mean (`89.1 tok/s`) and median (`85.0 tok/s`) because `q4k_dot_zen3_t` regressed `long_ru` slightly on Comet Lake AVX-2 (`n=1`, worth keeping `STRATA_KQ256=0` by default on `i7-10750H`).
+
+### Observed Peak Values (Across All Runs)
+
+| Metric | Peak value | Arm |
+| --- | ---: | --- |
+| Decode mean (5-task avg) | **89.1 tok/s** | `r2_custom_nokq` |
+| Decode median (5-task med) | **85.0 tok/s** | `r2_custom_nokq` |
+| `math_reason` decode | **111.6 tok/s** | `r3_custom_all` |
+| `py_code` decode | **90.1 tok/s** | `r2_custom_all` |
+| `copy_edit` decode | **85.0 tok/s** | `r2_custom_nokq` |
+| `ru_prose` decode | **82.9 tok/s** | `r3_custom_all` |
+| `long_ru` (~9.5K ctx) decode | **80.2 tok/s** | `r2_stock_all` |
+| Long prefill (~9.5K prompt) | **1466.7 tok/s** | `custom_all_win_prof` |
+| CPU Vision OCR + answer (`max_tokens: 512`) | **9.61 s** | `r2_custom_nokq` |
+
+### Per-Stage Breakdown (`custom_all_win_prof`, `ru_prose`: `27.08 ms/window`, `76.2 tok/s`)
+
+- `CPU experts`: `10.74 ms` (`~70 us` per missed expert, down from `78-87 us`)
+- `GPU-reach wait`: `11.90 ms`
+- `MTP draft`: `1.93 ms` (`3.1x` faster than initial `6.01 ms`; `head gemv` `0.193 ms`)
+- `adapt wait + join`: `0.30 ms` (`join: 0.00 ms`)
+- `commit / emit`: `0.06 ms`
+
+## Recommended Settings (Final Portable Build)
+
+Installed binary: `dist/Strata Studio/engine/strata.exe` (`0.2.40-sm75-custom`, `75-real`, `66.9 MB`; portable bundle shrank from `921.7 MiB` to `751.8 MiB`).
+Ready profile: `dist/Strata Studio/profiles/Оптимум-251-SM75-Custom-89tps.json`.
+Stock `0.1.79` engine backup and `opencode.json` backups are stored separately outside `dist/`.
 
 ```text
 Dense overlay:     extended251.gguf (also used for --embd-gguf)
-Drafter (primary): MTP Q5_K, --spec 4 --spec-min-p 0.5 --mtp-q4 head --mtp-draft-vocab draft_vocab_cyrillic.bin --adapt-async 1
+Drafter (primary): MTP Q5_K, --spec 4 --spec-min-p 0.5 --mtp-q4 head --mtp-draft-vocab draft_vocab_cyrillic.bin --adapt-async 1 --pool-workers 5
 Drafter (alt):     DFlash2 selq4, --draft-tap block-input --draft-fallback none --draft-conf 0.35 --spec 6, STRATA_DF2_HEAD=native
 Vision:            mmproj-BF16.gguf, CPU (gpu: false), max_tokens: 512
 Context / KV:      --max-context 131072 --kv int8 --kv-resident 16384 --prefill 4096
-Memory:            --ram-keep-gib 1.5 --vram-reserve-mib 512 --ple-io direct --prompt-cache 5 --conversation-cache-mib 0
-Env:               STRATA_SM75_PERF=1, STRATA_SELECT_SIMT=1, STRATA_BF16_TC=1, STRATA_RESIDENT_HEADROOM_GIB=2, STRATA_ARENA_RAM_WAIT_S=0
+Memory:            --ram-keep-gib 1.0 --vram-reserve-mib 512 --ple-io direct --prompt-cache 5 --conversation-cache-mib 0
+Env:               STRATA_SM75_PERF=1, STRATA_SELECT_SIMT=1, STRATA_BF16_TC=1, STRATA_RESIDENT_HEADROOM_GIB=2, STRATA_ARENA_RAM_WAIT_S=0, STRATA_POOL_SPIN_US=200, STRATA_EXP_MODE=8, STRATA_QFUSE=1, STRATA_LFUSE=1, STRATA_GDN_SPLIT=4, STRATA_SIDE_MIXER=2, STRATA_GU_NT512=1
 ```
 
 Notes:
 - `--mtp-q4 head`, `--mtp-draft-vocab`, and `--adapt-async 1` are lossless for output quality: every drafted token is still strictly verified by the target model.
+- `STRATA_KQ256=0` (unset) is preferred on Comet Lake `i7-10750H`; users on Zen 3+ can test `STRATA_KQ256=1 STRATA_KQ256_ZEN3=1`.
 
 Notes:
 - Remove `--native-head-gguf` when using `dense-mixed-v1` or `extended251` (only needed for `dense-hq-q8`'s `Q8_0` head).

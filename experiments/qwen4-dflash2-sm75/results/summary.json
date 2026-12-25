@@ -1403,6 +1403,670 @@
         "draft_head_tokens": 58963,
         "draft_head_q4_mib": 64.8
       }
+    },
+    "hw_pool_probe": {
+      "hw_w5_base": {
+        "full_arena": null,
+        "warmup": null,
+        "vram_cache_slots": 1519,
+        "vram_free_mib": 696,
+        "ssd_blobs": null,
+        "hit_rate_median_pct": 68.7,
+        "long_prefill_tps": 1282.5,
+        "accept_pct": 77.8,
+        "decode_tps_tasks": [
+          64.8,
+          71.4,
+          87.1,
+          69.2,
+          71.8
+        ],
+        "decode_median_tps": 71.4,
+        "decode_mean_tps": 72.9,
+        "vision_cpu_s": 12.68
+      },
+      "hw_w6": {
+        "full_arena": null,
+        "warmup": null,
+        "vram_cache_slots": 1510,
+        "vram_free_mib": 712,
+        "ssd_blobs": null,
+        "hit_rate_median_pct": 68.8,
+        "long_prefill_tps": 1271.9,
+        "accept_pct": 77.2,
+        "decode_tps_tasks": [
+          64.8,
+          72.2,
+          87.3,
+          63.8,
+          67.3
+        ],
+        "decode_median_tps": 67.3,
+        "decode_mean_tps": 71.1,
+        "vision_cpu_s": 12.47
+      },
+      "hw_w8_ht": {
+        "full_arena": null,
+        "warmup": null,
+        "vram_cache_slots": 1510,
+        "vram_free_mib": 730,
+        "ssd_blobs": null,
+        "hit_rate_median_pct": 75.5,
+        "long_prefill_tps": 1268.1,
+        "accept_pct": 78.6,
+        "decode_tps_tasks": [
+          45.3,
+          46.2,
+          59.7,
+          46.6,
+          48.3
+        ],
+        "decode_median_tps": 46.6,
+        "decode_mean_tps": 49.2,
+        "vision_cpu_s": 12.29
+      },
+      "hw_w10_ht": {
+        "full_arena": null,
+        "warmup": null,
+        "vram_cache_slots": 1510,
+        "vram_free_mib": 737,
+        "ssd_blobs": null,
+        "hit_rate_median_pct": 74.4,
+        "long_prefill_tps": 1263.3,
+        "accept_pct": 79.3,
+        "decode_tps_tasks": [
+          44.6,
+          47.5,
+          59.7,
+          42.1,
+          44.7
+        ],
+        "decode_median_tps": 44.7,
+        "decode_mean_tps": 47.7,
+        "vision_cpu_s": 11.68
+      },
+      "hw_w11_ht": {
+        "full_arena": null,
+        "warmup": null,
+        "vram_cache_slots": 1529,
+        "vram_free_mib": 660,
+        "ssd_blobs": null,
+        "hit_rate_median_pct": 77.3,
+        "long_prefill_tps": 1245.2,
+        "accept_pct": 77.8,
+        "decode_tps_tasks": [
+          32.6,
+          34.3,
+          44.1,
+          35.1,
+          32.7
+        ],
+        "decode_median_tps": 34.3,
+        "decode_mean_tps": 35.8,
+        "vision_cpu_s": 12.45
+      },
+      "hw_w5_spin200": {
+        "full_arena": null,
+        "warmup": null,
+        "vram_cache_slots": 1525,
+        "vram_free_mib": 657,
+        "ssd_blobs": null,
+        "hit_rate_median_pct": 68.6,
+        "long_prefill_tps": 1270.6,
+        "accept_pct": 77.6,
+        "decode_tps_tasks": [
+          63.4,
+          77.1,
+          90.3,
+          69.6,
+          69.2
+        ],
+        "decode_median_tps": 69.6,
+        "decode_mean_tps": 73.9,
+        "vision_cpu_s": 11.86
+      },
+      "hw_w5_verify_prof": {
+        "full_arena": null,
+        "warmup": null,
+        "vram_cache_slots": 1510,
+        "vram_free_mib": 723,
+        "ssd_blobs": null,
+        "hit_rate_median_pct": 68.2,
+        "long_prefill_tps": 1274.9,
+        "accept_pct": 77.7,
+        "decode_tps_tasks": [
+          61.8,
+          74.3,
+          92.2,
+          63.9,
+          64.3
+        ],
+        "decode_median_tps": 64.3,
+        "decode_mean_tps": 71.3,
+        "vision_cpu_s": 11.86
+      }
+    },
+    "sm75_fusions": {
+      "f_base_spin200": {
+        "full_arena": null,
+        "warmup": null,
+        "vram_cache_slots": 1509,
+        "vram_free_mib": 679,
+        "ssd_blobs": null,
+        "hit_rate_median_pct": 70.6,
+        "long_prefill_tps": 1267.6,
+        "accept_pct": 77.7,
+        "decode_tps_tasks": [
+          49.3,
+          67.9,
+          88.2,
+          59.8,
+          63.1
+        ],
+        "decode_median_tps": 63.1,
+        "decode_mean_tps": 65.7,
+        "vision_cpu_s": 14.15
+      },
+      "f_qfuse1": {
+        "full_arena": null,
+        "warmup": null,
+        "vram_cache_slots": 1554,
+        "vram_free_mib": 673,
+        "ssd_blobs": null,
+        "hit_rate_median_pct": 75.2,
+        "long_prefill_tps": 1243.6,
+        "accept_pct": 79.7,
+        "decode_tps_tasks": [
+          62.7,
+          68.0,
+          87.3,
+          61.2,
+          63.0
+        ],
+        "decode_median_tps": 63.0,
+        "decode_mean_tps": 68.4,
+        "vision_cpu_s": 13.45
+      },
+      "f_lfuse1": {
+        "full_arena": null,
+        "warmup": null,
+        "vram_cache_slots": 1558,
+        "vram_free_mib": 674,
+        "ssd_blobs": null,
+        "hit_rate_median_pct": 73.4,
+        "long_prefill_tps": 1235.9,
+        "accept_pct": 77.7,
+        "decode_tps_tasks": [
+          61.6,
+          67.2,
+          84.9,
+          60.2,
+          65.7
+        ],
+        "decode_median_tps": 65.7,
+        "decode_mean_tps": 67.9,
+        "vision_cpu_s": 13.6
+      },
+      "f_side_mixer2": {
+        "full_arena": null,
+        "warmup": null,
+        "vram_cache_slots": 1554,
+        "vram_free_mib": 680,
+        "ssd_blobs": null,
+        "hit_rate_median_pct": 73.7,
+        "long_prefill_tps": 1237.8,
+        "accept_pct": 76.8,
+        "decode_tps_tasks": [
+          62.9,
+          69.6,
+          86.6,
+          61.5,
+          61.3
+        ],
+        "decode_median_tps": 62.9,
+        "decode_mean_tps": 68.4,
+        "vision_cpu_s": 13.6
+      },
+      "f_gdn_split4": {
+        "full_arena": null,
+        "warmup": null,
+        "vram_cache_slots": 1548,
+        "vram_free_mib": 706,
+        "ssd_blobs": null,
+        "hit_rate_median_pct": 74.3,
+        "long_prefill_tps": 1243.5,
+        "accept_pct": 79.4,
+        "decode_tps_tasks": [
+          63.6,
+          66.8,
+          86.6,
+          61.6,
+          63.5
+        ],
+        "decode_median_tps": 63.6,
+        "decode_mean_tps": 68.4,
+        "vision_cpu_s": 13.71
+      },
+      "f_i8tc_t4": {
+        "full_arena": null,
+        "warmup": null,
+        "vram_cache_slots": 1552,
+        "vram_free_mib": 694,
+        "ssd_blobs": null,
+        "hit_rate_median_pct": 73.7,
+        "long_prefill_tps": 1234.0,
+        "accept_pct": 80.3,
+        "decode_tps_tasks": [
+          59.8,
+          64.9,
+          81.3,
+          60.2,
+          60.5
+        ],
+        "decode_median_tps": 60.5,
+        "decode_mean_tps": 65.3,
+        "vision_cpu_s": 13.38
+      },
+      "f_i8tc_t5": {
+        "full_arena": null,
+        "warmup": null,
+        "vram_cache_slots": 1548,
+        "vram_free_mib": 695,
+        "ssd_blobs": null,
+        "hit_rate_median_pct": 74.4,
+        "long_prefill_tps": 1236.4,
+        "accept_pct": 77.2,
+        "decode_tps_tasks": [
+          61.0,
+          66.6,
+          83.4,
+          59.9,
+          62.3
+        ],
+        "decode_median_tps": 62.3,
+        "decode_mean_tps": 66.6,
+        "vision_cpu_s": 12.95
+      },
+      "f_exp_mode8": {
+        "full_arena": null,
+        "warmup": null,
+        "vram_cache_slots": 1556,
+        "vram_free_mib": 686,
+        "ssd_blobs": null,
+        "hit_rate_median_pct": 74.0,
+        "long_prefill_tps": 1241.0,
+        "accept_pct": 78.9,
+        "decode_tps_tasks": [
+          61.0,
+          71.2,
+          88.5,
+          60.0,
+          64.6
+        ],
+        "decode_median_tps": 64.6,
+        "decode_mean_tps": 69.1,
+        "vision_cpu_s": 13.07
+      },
+      "f_gu_nt512": {
+        "full_arena": null,
+        "warmup": null,
+        "vram_cache_slots": 1554,
+        "vram_free_mib": 690,
+        "ssd_blobs": null,
+        "hit_rate_median_pct": 73.2,
+        "long_prefill_tps": 1231.4,
+        "accept_pct": 76.8,
+        "decode_tps_tasks": [
+          59.8,
+          67.6,
+          87.1,
+          63.0,
+          63.4
+        ],
+        "decode_median_tps": 63.4,
+        "decode_mean_tps": 68.2,
+        "vision_cpu_s": 13.12
+      }
+    },
+    "custom_vs_stock_v2": {
+      "stock_0179_base": {
+        "full_arena": false,
+        "warmup": null,
+        "vram_cache_slots": 1563,
+        "vram_free_mib": 745,
+        "ssd_blobs": 335,
+        "hit_rate_median_pct": 66.2,
+        "long_prefill_tps": 1091.0,
+        "accept_pct": 80.6,
+        "decode_tps_tasks": [
+          59.4,
+          71.3,
+          83.5,
+          61.4,
+          63.6
+        ],
+        "decode_median_tps": 63.6,
+        "decode_mean_tps": 67.8,
+        "vision_cpu_s": 14.42
+      },
+      "custom_bare": {
+        "full_arena": false,
+        "warmup": null,
+        "vram_cache_slots": 1568,
+        "vram_free_mib": 723,
+        "ssd_blobs": 44022,
+        "hit_rate_median_pct": 72.2,
+        "long_prefill_tps": 1122.0,
+        "accept_pct": 79.1,
+        "decode_tps_tasks": [
+          44.9,
+          43.5,
+          58.6,
+          40.1,
+          44.1
+        ],
+        "decode_median_tps": 44.1,
+        "decode_mean_tps": 46.2,
+        "vision_cpu_s": 14.71
+      },
+      "custom_kq256": {
+        "full_arena": false,
+        "warmup": null,
+        "vram_cache_slots": 1593,
+        "vram_free_mib": 666,
+        "ssd_blobs": 42775,
+        "hit_rate_median_pct": 73.0,
+        "long_prefill_tps": 1230.4,
+        "accept_pct": 76.0,
+        "decode_tps_tasks": [
+          43.6,
+          44.4,
+          61.5,
+          39.1,
+          43.1
+        ],
+        "decode_median_tps": 43.6,
+        "decode_mean_tps": 46.3,
+        "vision_cpu_s": 14.89
+      },
+      "custom_kq256_zen3": {
+        "full_arena": true,
+        "warmup": null,
+        "vram_cache_slots": 1566,
+        "vram_free_mib": 755,
+        "ssd_blobs": null,
+        "hit_rate_median_pct": 72.7,
+        "long_prefill_tps": 1210.0,
+        "accept_pct": 79.4,
+        "decode_tps_tasks": [
+          64.4,
+          73.5,
+          86.7,
+          66.7,
+          63.3
+        ],
+        "decode_median_tps": 66.7,
+        "decode_mean_tps": 70.9,
+        "vision_cpu_s": 12.61
+      },
+      "custom_all_win": {
+        "full_arena": true,
+        "warmup": null,
+        "vram_cache_slots": 1551,
+        "vram_free_mib": 706,
+        "ssd_blobs": null,
+        "hit_rate_median_pct": 72.8,
+        "long_prefill_tps": 1315.5,
+        "accept_pct": 78.2,
+        "decode_tps_tasks": [
+          66.2,
+          78.4,
+          104.1,
+          75.4,
+          71.8
+        ],
+        "decode_median_tps": 75.4,
+        "decode_mean_tps": 79.2,
+        "vision_cpu_s": 10.58
+      },
+      "stock_0179_all_win": {
+        "full_arena": true,
+        "warmup": null,
+        "vram_cache_slots": 1557,
+        "vram_free_mib": 787,
+        "ssd_blobs": null,
+        "hit_rate_median_pct": 73.6,
+        "long_prefill_tps": 1316.9,
+        "accept_pct": 79.1,
+        "decode_tps_tasks": [
+          69.8,
+          81.5,
+          104.2,
+          75.1,
+          74.9
+        ],
+        "decode_median_tps": 75.1,
+        "decode_mean_tps": 81.1,
+        "vision_cpu_s": 10.45
+      },
+      "custom_all_win_prof": {
+        "full_arena": true,
+        "warmup": null,
+        "vram_cache_slots": 1615,
+        "vram_free_mib": 678,
+        "ssd_blobs": null,
+        "hit_rate_median_pct": 74.2,
+        "long_prefill_tps": 1466.7,
+        "accept_pct": 78.7,
+        "decode_tps_tasks": [
+          76.2,
+          86.5,
+          100.7,
+          73.5,
+          72.7
+        ],
+        "decode_median_tps": 76.2,
+        "decode_mean_tps": 81.9,
+        "vision_cpu_s": 10.57
+      }
+    },
+    "paired_ab_final": {
+      "r1_stock_all": {
+        "full_arena": true,
+        "warmup": "strata serve: window warm-up: ms per width 1:26 2:38 3:45 4:48 5:61 6:63 8:79, total 466 ms",
+        "vram_cache_slots": 1605,
+        "vram_free_mib": 695,
+        "ssd_blobs": null,
+        "hit_rate_median_pct": 73.2,
+        "long_prefill_tps": 1305.1,
+        "accept_pct": 79.1,
+        "decode_tps_tasks": [
+          75.3,
+          86.0,
+          106.7,
+          75.7,
+          70.6
+        ],
+        "decode_median_tps": 75.7,
+        "decode_mean_tps": 82.9,
+        "vision_cpu_s": 11.32
+      },
+      "r1_custom_all": {
+        "full_arena": true,
+        "warmup": "strata serve: window warm-up: ms per width 1:28 2:35 3:43 4:52 5:54 6:67 8:72, total 503 ms",
+        "vram_cache_slots": 1577,
+        "vram_free_mib": 701,
+        "ssd_blobs": null,
+        "hit_rate_median_pct": 73.3,
+        "long_prefill_tps": 1363.8,
+        "accept_pct": 80.2,
+        "decode_tps_tasks": [
+          75.0,
+          86.2,
+          104.4,
+          80.2,
+          76.4
+        ],
+        "decode_median_tps": 80.2,
+        "decode_mean_tps": 84.4,
+        "vision_cpu_s": 9.66
+      },
+      "r2_custom_nokq": {
+        "full_arena": true,
+        "warmup": "strata serve: window warm-up: ms per width 1:27 2:35 3:42 4:47 5:55 6:59 8:76, total 469 ms",
+        "vram_cache_slots": 1684,
+        "vram_free_mib": 614,
+        "ssd_blobs": null,
+        "hit_rate_median_pct": 76.1,
+        "long_prefill_tps": 1365.6,
+        "accept_pct": 78.7,
+        "decode_tps_tasks": [
+          80.9,
+          89.5,
+          110.0,
+          85.0,
+          80.1
+        ],
+        "decode_median_tps": 85.0,
+        "decode_mean_tps": 89.1,
+        "vision_cpu_s": 9.61
+      },
+      "r2_stock_all": {
+        "full_arena": true,
+        "warmup": "strata serve: window warm-up: ms per width 1:26 2:36 3:42 4:46 5:55 6:62 8:80, total 447 ms",
+        "vram_cache_slots": 1692,
+        "vram_free_mib": 616,
+        "ssd_blobs": null,
+        "hit_rate_median_pct": 73.4,
+        "long_prefill_tps": 1337.0,
+        "accept_pct": 77.6,
+        "decode_tps_tasks": [
+          77.0,
+          86.1,
+          108.4,
+          81.8,
+          80.2
+        ],
+        "decode_median_tps": 81.8,
+        "decode_mean_tps": 86.7,
+        "vision_cpu_s": 9.79
+      },
+      "r2_custom_all": {
+        "full_arena": true,
+        "warmup": "strata serve: window warm-up: ms per width 1:27 2:34 3:42 4:45 5:51 6:56 8:69, total 456 ms",
+        "vram_cache_slots": 1684,
+        "vram_free_mib": 614,
+        "ssd_blobs": null,
+        "hit_rate_median_pct": 74.6,
+        "long_prefill_tps": 1361.4,
+        "accept_pct": 77.4,
+        "decode_tps_tasks": [
+          79.4,
+          90.1,
+          110.6,
+          82.6,
+          72.3
+        ],
+        "decode_median_tps": 82.6,
+        "decode_mean_tps": 87.0,
+        "vision_cpu_s": 10.08
+      },
+      "r3_custom_all": {
+        "full_arena": true,
+        "warmup": "strata serve: window warm-up: ms per width 1:28 2:35 3:41 4:45 5:52 6:61 8:70, total 466 ms",
+        "vram_cache_slots": 1684,
+        "vram_free_mib": 614,
+        "ssd_blobs": null,
+        "hit_rate_median_pct": 76.4,
+        "long_prefill_tps": 1364.2,
+        "accept_pct": 79.9,
+        "decode_tps_tasks": [
+          82.9,
+          90.0,
+          111.6,
+          84.6,
+          75.0
+        ],
+        "decode_median_tps": 84.6,
+        "decode_mean_tps": 88.8,
+        "vision_cpu_s": 9.85
+      },
+      "r3_stock_all": {
+        "full_arena": true,
+        "warmup": "strata serve: window warm-up: ms per width 1:26 2:36 3:44 4:49 5:63 6:67 8:84, total 467 ms",
+        "vram_cache_slots": 1692,
+        "vram_free_mib": 616,
+        "ssd_blobs": null,
+        "hit_rate_median_pct": 73.6,
+        "long_prefill_tps": 1335.5,
+        "accept_pct": 80.8,
+        "decode_tps_tasks": [
+          76.8,
+          87.8,
+          110.5,
+          81.1,
+          78.3
+        ],
+        "decode_median_tps": 81.1,
+        "decode_mean_tps": 86.9,
+        "vision_cpu_s": 9.83
+      }
+    }
+  },
+  "os": "Microsoft Windows 11 Home Single Language 10.0.26300 (Build 26300)",
+  "gpu_driver": "621.47",
+  "os_overhead_observed": {
+    "ram_total_gib": 31.84,
+    "ram_os_used_gib_approx": 8.0,
+    "ram_idle_free_gib": 24.27,
+    "vram_total_mib": 8192,
+    "vram_os_used_mib_baseline": 675,
+    "vram_idle_free_mib": 7229,
+    "vram_os_usable_ceiling_gib_approx": 7.6
+  },
+  "custom_engine": {
+    "base_version": "0.2.40",
+    "base_commit": "715c2c3",
+    "cuda_arch": "75-real",
+    "patch": "patches/sm75_avx2_qwen4_v1.patch",
+    "binary_bytes": 70136832
+  },
+  "peaks_observed": {
+    "decode_mean_tps": {
+      "value": 89.1,
+      "arm": "r2_custom_nokq"
+    },
+    "decode_median_tps": {
+      "value": 85.0,
+      "arm": "r2_custom_nokq"
+    },
+    "ru_prose_tps": {
+      "value": 82.9,
+      "arm": "r3_custom_all"
+    },
+    "py_code_tps": {
+      "value": 90.1,
+      "arm": "r2_custom_all"
+    },
+    "math_reason_tps": {
+      "value": 111.6,
+      "arm": "r3_custom_all"
+    },
+    "copy_edit_tps": {
+      "value": 85.0,
+      "arm": "r2_custom_nokq"
+    },
+    "long_ru_tps": {
+      "value": 80.2,
+      "arm": "r2_stock_all"
+    },
+    "long_prefill_tps": {
+      "value": 1466.7,
+      "arm": "custom_all_win_prof"
+    },
+    "vision_cpu_s_fastest": {
+      "value": 9.61,
+      "arm": "r2_custom_nokq"
     }
   }
 }

@@ -422,6 +422,41 @@ class ForgeTests(unittest.TestCase):
         self.assertEqual(sp8.quantized_count, 1)
         self.assertEqual(sp8.kept_count, 3)
 
+    def test_diffusion_scaled_fp8_without_comfy_quant(self):
+        from gguf_forge import (
+            inspect_diffusion_safetensors,
+            plan_diffusion_safetensors,
+            verify_safetensors_file,
+        )
+
+        # Scaled-FP8 Krea 2 layout with .weight_scale but without .comfy_quant (Comfy-Org Krea 2 FP8)
+        krea_fp8 = self.root / "mini-krea2-fp8-scaled.safetensors"
+        raw_fp8 = bytes([0x38]) * (256 * 256)  # 1.0 in FP8 E4M3FN
+        raw_scale = struct.pack("<f", 0.5)
+        raw_norm = struct.pack("<f", 1.0) * 256
+        _write_safetensors(
+            krea_fp8,
+            {
+                "blocks.0.attn.wq.weight": ("F8_E4M3", [256, 256], raw_fp8),
+                "blocks.0.attn.wq.weight_scale": ("F32", [], raw_scale),
+                "txtfusion.refiner_blocks.0.attn.wq.weight": ("F8_E4M3", [256, 256], raw_fp8),
+                "txtfusion.refiner_blocks.0.attn.wq.weight_scale": ("F32", [], raw_scale),
+                "blocks.0.attn.qknorm.knorm.scale": ("F32", [256], raw_norm),
+            },
+        )
+        info, hdr, _ = inspect_diffusion_safetensors(krea_fp8)
+        self.assertEqual(info.architecture, "krea2")
+        self.assertTrue(info.is_scaled_fp8)
+        self.assertFalse(info.is_quantized)
+        p8 = plan_diffusion_safetensors(info, hdr, "int8_convrot")
+        self.assertEqual(p8.quantized_count, 2)
+        self.assertEqual(p8.kept_count, 1)
+        self.assertFalse(any(e.name.endswith(".weight_scale") for e in p8.entries))
+        p4 = plan_diffusion_safetensors(info, hdr, "w4a4_convrot")
+        self.assertEqual(p4.quantized_count, 2)
+        self.assertEqual(p4.kept_count, 1)
+        self.assertTrue(verify_safetensors_file(krea_fp8, print_text=False)["ok"])
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -189,10 +189,11 @@ def inspect_diffusion_safetensors(path: Path) -> tuple[DiffusionInfo, dict[str, 
     src_bytes = p.stat().st_size
 
     cq_keys = [k for k in header if k.endswith(".comfy_quant")]
+    scale_keys = [k for k in header if k.endswith(".weight_scale")]
     i8_count = dtypes.get("I8", 0)
     f8_count = dtypes.get("F8_E4M3", 0) + dtypes.get("F8_E5M2", 0)
     is_already_convrot = i8_count > 0 and len(cq_keys) > 0
-    is_scaled_fp8 = (not is_already_convrot) and len(cq_keys) > 0 and f8_count > 0
+    is_scaled_fp8 = (not is_already_convrot) and (len(cq_keys) > 0 or len(scale_keys) > 0) and f8_count > 0
 
     keys = set(header.keys())
     has_clip = any(k.startswith(("conditioner.", "cond_stage_model.")) for k in keys)

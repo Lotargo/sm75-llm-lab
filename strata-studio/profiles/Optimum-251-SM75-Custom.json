@@ -19,12 +19,12 @@
   "vision_max_tokens": 512,
   "max_context": 131072,
   "kv_type": "int8",
-  "kv_resident": 16384,
+  "kv_resident": 8192,
   "kv_grow": false,
   "prefill": 4096,
   "resident_budget_gib": 0.0,
   "expert_cache": 0,
-  "ram_keep_gib": 0.5,
+  "ram_keep_gib": 1.0,
   "vram_reserve_mib": 256,
   "ple_io": "direct",
   "pool_workers": 0,
@@ -44,6 +44,6 @@
   "idle_unload_s": 0,
   "open_browser": false,
   "api_monitor": false,
-  "extra_args": "--mtp-q4 head --mtp-draft-vocab dflash2/draft_vocab_cyrillic.bin --adapt-async 1 --pool-workers 5",
-  "extra_env": "STRATA_SM75_PERF=1\nSTRATA_SELECT_SIMT=1\nSTRATA_BF16_TC=1\nSTRATA_RESIDENT_HEADROOM_GIB=2\nSTRATA_ARENA_RAM_WAIT_S=0\nSTRATA_POOL_SPIN_US=200\nSTRATA_EXP_MODE=8\nSTRATA_QFUSE=1\nSTRATA_LFUSE=1\nSTRATA_GDN_SPLIT=4\nSTRATA_SIDE_MIXER=2\nSTRATA_GU_NT512=1\nSTRATA_WDDM_SHARED_RESERVE_MIB=256"
+  "extra_args": "--mtp-q4 head --mtp-draft-vocab dflash2/draft_vocab_cyrillic.bin --pool-workers 5",
+  "extra_env": "STRATA_SM75_PERF=1\nSTRATA_SELECT_SIMT=1\nSTRATA_BF16_TC=1\nSTRATA_RESIDENT_HEADROOM_GIB=2\nSTRATA_ARENA_RAM_WAIT_S=0\nSTRATA_POOL_SPIN_US=200\nSTRATA_EXP_MODE=8\nSTRATA_QFUSE=1\nSTRATA_LFUSE=1\nSTRATA_GDN_SPLIT=4\nSTRATA_SIDE_MIXER=2\nSTRATA_GU_NT512=1\nSTRATA_HC_Q8_TC=1\nSTRATA_HC_SOA128=1\nSTRATA_HC_WIDE=0\nSTRATA_ADAPT_FETCH=2\nSTRATA_PCIE_FETCH_OVERLAP=1\nSTRATA_SH_Q8_REUSE=1\nSTRATA_SH_STREAM=1\nSTRATA_L2_PF=1\nSTRATA_SMALL_UNR=3\nSTRATA_Q80_ROWS1=1\nSTRATA_PLE_COMPACT=1\nSTRATA_PLE_COPY_STREAM=1\nSTRATA_HC_UPMIX=1\nSTRATA_PF_FUSED_KQ=1\nSTRATA_WDDM_SHARED_RESERVE_MIB=256"
 }

@@ -6,6 +6,7 @@ $py = '.venv/Scripts/python.exe'
 $repoRoot = Resolve-Path (Join-Path $PSScriptRoot '..')
 $strataTerminal = if ($env:STRATA_TERMINAL_DIR) { $env:STRATA_TERMINAL_DIR } else { Join-Path $repoRoot 'vendor\Strata\terminal' }
 $strataEngine = if ($env:STRATA_ENGINE_DIR) { $env:STRATA_ENGINE_DIR } else { Join-Path $repoRoot 'work\q4study\q4-lite' }
+$strataCustomExe = if ($env:STRATA_CUSTOM_EXE) { $env:STRATA_CUSTOM_EXE } else { Join-Path $repoRoot 'work\q4study\adaptive-engine\strata.exe' }
 $strataLicense = if ($env:STRATA_LICENSE_FILE) { $env:STRATA_LICENSE_FILE } else { Join-Path $repoRoot 'vendor\Strata\LICENSE' }
 
 $name = 'Strata Studio'
@@ -144,6 +145,48 @@ if (Test-Path "$strataEngine/licenses") {
     Copy-Item -Force "$strataEngine/licenses/*" "$engDest/licenses"
 }
 
+# Overlay custom-patched SM75 v2 strata.exe when present and refresh engine metadata
+if ($strataCustomExe -and (Test-Path $strataCustomExe)) {
+    Copy-Item -Force $strataCustomExe "$engDest/strata.exe"
+    $customHash = (Get-FileHash "$engDest/strata.exe" -Algorithm SHA256).Hash.ToLowerInvariant()
+    $customSize = (Get-Item "$engDest/strata.exe").Length
+    $buildMeta = @{
+        version = '0.2.40-sm75-v2'
+        cli_version = '0.1.92'
+        source = 'sm75-llm-lab/experiments/qwen4-dflash2-sm75/patches/sm75_avx2_qwen4_v2.patch'
+        base_commit = '715c2c3'
+        archs = @(75)
+        ptx = $false
+        cuda = '13.0'
+        vision = 'gpu-cuda13'
+        portable = $true
+        vision_archs = '75;86;89;120'
+    }
+    $buildMeta | ConvertTo-Json -Depth 4 | Set-Content -Encoding utf8 "$engDest/BUILD.json"
+    $buildHash = (Get-FileHash "$engDest/BUILD.json" -Algorithm SHA256).Hash.ToLowerInvariant()
+    $buildSize = (Get-Item "$engDest/BUILD.json").Length
+    $compPath = "$engDest/engine-component.json"
+    if (Test-Path $compPath) {
+        $comp = Get-Content -Raw -Encoding utf8 $compPath | ConvertFrom-Json
+        $comp.version = '0.2.40-sm75-v2'
+        $comp.archs = @('sm_75')
+        $comp.build_id = '715c2c3+sm75-v2+cuda13.0'
+        $comp.PSObject.Properties.Remove('signature')
+        $comp.files = @($comp.files | Where-Object { $_.path -ne 'strata-q4-lite.exe' })
+        foreach ($entry in $comp.files) {
+            if ($entry.path -eq 'strata.exe') {
+                $entry.sha256 = $customHash
+                $entry.bytes = $customSize
+            } elseif ($entry.path -eq 'BUILD.json') {
+                $entry.sha256 = $buildHash
+                $entry.bytes = $buildSize
+            }
+        }
+        $comp | ConvertTo-Json -Depth 6 | Set-Content -Encoding utf8 $compPath
+    }
+    Write-Host ("Bundled custom SM75 v2 strata.exe ({0:N1} MiB, sha256 {1})" -f ($customSize / 1MB), $customHash.Substring(0, 16))
+}
+
 # Copy licenses, docs, clean portable profiles dir, and empty models/ category structure
 New-Item -ItemType Directory -Force "$dest/profiles", "$dest/licenses" | Out-Null
 $modelCats = @('checkpoints', 'packs', 'tokenizers', 'dense_overlays', 'embeddings', 'ple', 'mtp', 'dflash2', 'profiles', 'vision')
@@ -170,10 +213,45 @@ if (Test-Path "$stateBackup/settings.json") {
 }
 if (Test-Path "$stateBackup/profiles") {
     Get-ChildItem "$stateBackup/profiles" -Filter "*.json" -ErrorAction SilentlyContinue | ForEach-Object {
-        Copy-Item -Force $_.FullName "$dest/profiles"
+        $target = Join-Path "$dest/profiles" $_.Name
+        if (-not (Test-Path $target)) { Copy-Item -Force $_.FullName $target }
     }
 }
 
 # Print total portable size
 $total = (Get-ChildItem -LiteralPath $dest -Recurse -File | Measure-Object Length -Sum).Sum
 Write-Host ("Portable build ready: $dest ({0:N1} MiB)" -f ($total / 1MB))
+
+# Smoke-check bundled engine binary
+& "$dest/engine/strata.exe" --version
+if ($LASTEXITCODE -ne 0) { throw 'Bundled strata.exe smoke check failed' }
+
+# Build clean release ZIP archive (excluding any local settings.json or __pycache__)
+$zipPath = Join-Path $PSScriptRoot 'dist\Strata-Studio-sm75-win64.zip'
+& $py -c @"
+import hashlib, zipfile
+from pathlib import Path
+
+dest = Path(r'$dest').resolve()
+zip_path = Path(r'$zipPath').resolve()
+if zip_path.exists():
+    zip_path.unlink()
+skip_names = {'settings.json'}
+count = 0
+with zipfile.ZipFile(zip_path, 'w', compression=zipfile.ZIP_DEFLATED, compresslevel=6, strict_timestamps=False) as zf:
+    for p in sorted(dest.rglob('*')):
+        if not p.is_file():
+            continue
+        if p.name in skip_names or '__pycache__' in p.parts:
+            continue
+        arc = Path(dest.name) / p.relative_to(dest)
+        zf.write(p, arc.as_posix())
+        count += 1
+h = hashlib.sha256()
+with zip_path.open('rb') as f:
+    for chunk in iter(lambda: f.read(1 << 20), b''):
+        h.update(chunk)
+print(f'Release ZIP ready: {zip_path} ({zip_path.stat().st_size / 1048576:.1f} MiB, {count} files)')
+print(f'SHA-256: {h.hexdigest()}')
+"@
+if ($LASTEXITCODE -ne 0) { throw 'Release ZIP creation failed' }

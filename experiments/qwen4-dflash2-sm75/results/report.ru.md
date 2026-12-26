@@ -1,6 +1,6 @@
 ﻿# Отчёт: DFlash2 vs MTP и оптимизация Qwen4-35B-A3B на 8 GiB SM75
 
-Дата: 2026-12-25
+Дата: 2026-12-26
 
 ## Оборудование и движок
 
@@ -10,10 +10,13 @@
 - OS: Microsoft Windows 11 Home Single Language `10.0.26300` (Build `26300`), драйвер NVIDIA `621.47`
 - Протестированные движки:
   - Стоковый Strata `0.1.79` (коммит `bda530469671`, CUDA `13.0`, archs `75/86/89/120`, 236.9 MB)
-  - Пропатченный Strata `0.2.40` (базовый коммит `715c2c3`, CUDA `13.0`, `75-real`, 66.9 MB, патч: [sm75_avx2_qwen4_v1.patch](../patches/sm75_avx2_qwen4_v1.patch))
+  - Пропатченный Strata `0.2.40-sm75-v2` (CLI `0.1.92`, базовый коммит `715c2c3`, CUDA `13.0`, `75-real`, 59.0 MiB, патч: [sm75_avx2_qwen4_v2.patch](../patches/sm75_avx2_qwen4_v2.patch))
 - Модель: `Qwen4-35B-A3B-UD-IQ4_XS` (`trunk40.gguf`, 18.55 GiB + PLE шард Unsloth 10.73 GiB)
 - Vision проектор: `mmproj-BF16.gguf` (861 MiB, BF16 обязателен для `strata-vision`)
 - Сводные данные: [summary.json](summary.json)
+
+> [!IMPORTANT]
+> **Режим питания Windows:** на Windows-ноутбуках и ПК обязательно переключите схему питания со «Сбалансированной» на **«Высокая производительность»** (`powercfg /setactive SCHEME_MIN`), иначе Windows сбрасывает турбо-частоты CPU при расчёте MoE-экспертов (`83.2-83.7 tok/s` на Сбалансированной -> `97.5-97.7 tok/s` на Высокой производительности, **+17%**).
 
 > [!NOTE]
 > **Ограничения десктопной ОС и оговорка про серверную среду:** Все замеры выполнялись внутри рабочей десктопной ОС (`Windows 11 Home 10.0.26300`, Build `26300`). В системе уже было занято **~8 GiB ОЗУ** (`24.27 GiB` свободно в чистом простое из `31.84 GiB`), **~0.7 GiB (`675 MiB`) VRAM** постоянно удерживалось ОС/рабочим столом, и сама ОС не позволяла превысить **~7.6 GiB доступной VRAM** (`7229 MiB` свободно в простое из `8192 MiB`). В серверной среде (например, на Linux server без графической оболочки) был бы ощутимый дополнительный запас по ОЗУ и VRAM под кэш экспертов. Однако **такие тесты не проводились**, поэтому утверждать, что на Linux server результат гарантированно и значительно вырастет, нельзя: это лишь догадка, хотя она и не противоречит здравому смыслу.
@@ -169,62 +172,58 @@ Hyper-Threading резко снижает пропускную способно�
 | Стоковый `0.1.79` + 6 фьюженов (`r3_stock_all`) | 26 | 36 | 44 | 49 | 63 | 67 | 84 |
 | Кастомный `0.2.40` + патч (`r2_custom_all`) | 27 | 34 | 42 | 45 | **51** | **56** | **69** |
 
-### Чередующийся 3-раундовый парный A/B (`paired_ab_final.json`, всё `FULL_ARENA=True`, `extended251`, CPU Vision `512`)
+### Актуальные замеры SM75 v2 и влияние схемы питания Windows (`phase6b`, всё `FULL_ARENA=True`, `extended251`, CPU Vision `512`, `--kv-resident 8192`)
 
-| Вариант | Слоты | Своб. VRAM | Prefill ~9.5K | Принятие | `ru` | `py` | `math` | `copy` | `long` | Медиана | Среднее | Vision |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| `r1_stock_all` | 1605 | 695 MiB | 1305.1 | 79.1% | 75.3 | 86.0 | 106.7 | 75.7 | 70.6 | 75.7 | 82.9 | 11.32 s |
-| `r1_custom_all` | 1577 | 701 MiB | 1363.8 | 80.2% | 75.0 | 86.2 | 104.4 | 80.2 | 76.4 | 80.2 | 84.4 | 9.66 s |
-| `r2_custom_nokq` | 1684 | 614 MiB | **1365.6** | 78.7% | 80.9 | 89.5 | 110.0 | **85.0** | 80.1 | **85.0** | **89.1** | **9.61 s** |
-| `r2_stock_all` | 1692 | 616 MiB | 1337.0 | 77.6% | 77.0 | 86.1 | 108.4 | 81.8 | **80.2** | 81.8 | 86.7 | 9.79 s |
-| `r2_custom_all` | 1684 | 614 MiB | 1361.4 | 77.4% | 79.4 | **90.1** | 110.6 | 82.6 | 72.3 | 82.6 | 87.0 | 10.08 s |
-| `r3_custom_all` | 1684 | 614 MiB | 1364.2 | 79.9% | **82.9** | 90.0 | **111.6** | 84.6 | 75.0 | 84.6 | 88.8 | 9.85 s |
-| `r3_stock_all` | 1692 | 616 MiB | 1335.5 | 80.8% | 76.8 | 87.8 | 110.5 | 81.1 | 78.3 | 81.1 | 86.9 | 9.83 s |
+SM75 v2 добавляет разблокированные INT8 Tensor Core Hyper-Connections на Turing (`4x mma.sync.aligned.m8n8k16`, `STRATA_HC_Q8_TC=1`) + in-place 128-битный коалесированный SoA down/up с `__ldcs` (`STRATA_HC_SOA128=1`, `gr_parity` 0 расхождений; этап HC ускорился с `5.10` до `2.66 ms`, ~1.9x, ~270 GB/s GDDR6), оптимизацию `fetch_blobs_kernel` (убрано 64-битное деление на слово, добавлены `__ldcs`/`__stcs`), очищенный цикл `TY==23` в `iq_avx2_rows.inl` и `STRATA_ADAPT_FETCH=2` вместо `--adapt-async 1`.
 
-- `custom_all` победил `stock_all` в **3 из 3 парных раундов** по среднему (`84.4 vs 82.9`, `87.0 vs 86.7`, `88.8 vs 86.9`), медиане (`82.6 vs 81.1`) и префиллу (`1363.8 vs 1335.5 tok/s`).
-- `custom_nokq` (`STRATA_KQ256=0`, сохраняя кастомный `IQ4_XS` AVX-2 + `kIlRows58_75` + `qil n<=8` + 6 `sm_75`-фьюженов) показал лучшее среднее (`89.1 tok/s`) и медиану (`85.0 tok/s`), так как `q4k_dot_zen3_t` немного просаживал `long_ru` на Comet Lake AVX-2 (`n=1`, для `i7-10750H` оставляем `STRATA_KQ256` выключенным).
+| Вариант | Питание Windows | Слоты | Своб. VRAM | Hit % | Prefill ~9.5K | Принятие | `ru` | `py` | `math` | `copy` | `long` | Медиана | Среднее | Vision |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `ab_v1_r1` (v1) | Сбаланс. | 1712 | 452 MiB | 75.7% | 1266.0 | 76.1% | 67.0 | 74.6 | 95.3 | 70.2 | 61.9 | 70.2 | 73.8 | 14.91 s |
+| `ab_v2_r1` (v2) | Сбаланс. | 1766 | 426 MiB | **81.1%** | 1257.9 | 79.3% | 77.4 | 84.6 | 105.1 | 78.5 | 70.6 | 78.5 | 83.2 | 13.23 s |
+| `ab_v2_r2` (v2) | Сбаланс. | 1711 | 473 MiB | 79.8% | 1243.0 | **80.0%** | 75.9 | 83.4 | 103.1 | 80.3 | 75.7 | 80.3 | 83.7 | 13.60 s |
+| `hp_v1_r1` (v1) | Высокая | 1740 | 440 MiB | 75.8% | 1375.3 | 79.5% | 82.1 | 87.3 | 110.6 | 83.9 | 77.6 | 83.9 | 88.3 | 10.37 s |
+| **`hp_v2_r1` (v2)** | **Высокая** | **1790** | 430 MiB | 78.8% | **1379.7** | 78.5% | **87.8** | 98.3 | **123.5** | **95.4** | 82.6 | **95.4** | 97.5 | 10.77 s |
+| **`hp_v2_r2` (v2)** | **Высокая** | **1790** | 430 MiB | 80.0% | 1361.9 | 79.1% | **87.8** | **99.9** | 122.6 | 93.2 | **84.8** | 93.2 | **97.7** | **10.03 s** |
 
-### Зафиксированные пики (по всем прогонам)
+- В режиме **Высокая производительность** сборка v2 обгоняет v1 на **+10.6% по среднему** (`88.3 -> 97.5-97.7 tok/s`) и **+11.1-13.7% по медиане** (`83.9 -> 93.2-95.4 tok/s`).
+- В **Сбалансированном** режиме парный прогретый A/B показывает **+13% по среднему** (`73.8 -> 83.2-83.7 tok/s`), **+12-14% по медиане** (`70.2 -> 78.5-80.3 tok/s`), рост попаданий в VRAM-кэш `75.7% -> 79.8-81.1%` и снижение GPU-reach wait на `27%-41%`.
+- Само переключение схемы питания Windows со **Сбалансированной** на **Высокую производительность** даёт **+17% к среднему decode** (`83.2-83.7 -> 97.5-97.7 tok/s`) и ускоряет CPU Vision с `13.23-13.60 s` до `10.03-10.77 s`.
+- Отсеяно на SM75: `STRATA_HC_Q8_TC=2`, `STRATA_DENSE_I8_TC_MIN_T=3`, `STRATA_Q8_INPLACE=1`, `STRATA_IQ_MT_MIN=1`, `STRATA_GU_SWIGLU=1` / `B6_MMVQ_ROWS=1`.
+
+### Зафиксированные пики (SM75 v2, Windows Высокая производительность)
 
 | Метрика | Пиковое значение | Вариант |
 | --- | ---: | --- |
-| Средний decode (5 задач) | **89.1 tok/s** | `r2_custom_nokq` |
-| Медиана decode (5 задач) | **85.0 tok/s** | `r2_custom_nokq` |
-| `math_reason` decode | **111.6 tok/s** | `r3_custom_all` |
-| `py_code` decode | **90.1 tok/s** | `r2_custom_all` |
-| `copy_edit` decode | **85.0 tok/s** | `r2_custom_nokq` |
-| `ru_prose` decode | **82.9 tok/s** | `r3_custom_all` |
-| `long_ru` (~9.5K контекст) decode | **80.2 tok/s** | `r2_stock_all` |
-| Длинный префилл (~9.5K промпт) | **1466.7 tok/s** | `custom_all_win_prof` |
-| CPU Vision OCR + ответ (`max_tokens: 512`) | **9.61 s** | `r2_custom_nokq` |
-
-### Разбивка по этапам (`custom_all_win_prof`, `ru_prose`: `27.08 ms/окно`, `76.2 tok/s`)
-
-- `CPU experts`: `10.74 ms` (`~70 us` на пропущенный эксперт вместо `78-87 us`)
-- `GPU-reach wait`: `11.90 ms`
-- `MTP draft`: `1.93 ms` (`3.1x` быстрее исходных `6.01 ms`; `head gemv` `0.193 ms`)
-- `adapt wait + join`: `0.30 ms` (`join: 0.00 ms`)
-- `commit / emit`: `0.06 ms`
+| Средний decode (5 задач) | **97.7 tok/s** | `hp_v2_r2` |
+| Медиана decode (5 задач) | **95.4 tok/s** | `hp_v2_r1` |
+| `math_reason` decode | **123.5 tok/s** | `hp_v2_r1` |
+| `py_code` decode | **99.9 tok/s** | `hp_v2_r2` |
+| `copy_edit` decode | **95.4 tok/s** | `hp_v2_r1` |
+| `ru_prose` decode | **87.8 tok/s** | `hp_v2_r1` / `hp_v2_r2` |
+| `long_ru` (~9.5K контекст) decode | **84.8 tok/s** | `hp_v2_r2` |
+| Длинный префилл (~9.5K промпт) | **1379.7 tok/s** | `hp_v2_r1` |
+| CPU Vision OCR + ответ (`max_tokens: 512`) | **10.03 s** | `hp_v2_r2` |
 
 ## Рекомендуемые настройки (финальная портативная сборка)
 
-Установленный движок: `dist/Strata Studio/engine/strata.exe` (`0.2.40-sm75-custom`, `75-real`, `66.9 MB`; размер портативной папки снизился с `921.7 MiB` до `751.8 MiB`).
+Установленный движок: `dist/Strata Studio/engine/strata.exe` (`0.2.40-sm75-v2` / CLI `0.1.92`, `75-real`, `59.0 MiB`).
 Готовый профиль: `dist/Strata Studio/profiles/Optimum-251-SM75-Custom.json`.
-Бэкапы стокового `0.1.79` движка и `opencode.json` вынесены отдельно за пределы `dist/`.
 
 ```text
+Питание Windows:    Высокая производительность (обязательно в Windows для полной скорости CPU-экспертов)
 Dense оверлей:      extended251.gguf (он же --embd-gguf)
-Драфтер (основной): MTP Q5_K, --spec 4 --spec-min-p 0.5 --mtp-q4 head --mtp-draft-vocab draft_vocab_cyrillic.bin --adapt-async 1 --pool-workers 5
+Драфтер (основной): MTP Q5_K, --spec 4 --spec-min-p 0.5 --mtp-q4 head --mtp-draft-vocab draft_vocab_cyrillic.bin --pool-workers 5
 Драфтер (запасной): DFlash2 selq4, --draft-tap block-input --draft-fallback none --draft-conf 0.35 --spec 6, STRATA_DF2_HEAD=native
 Vision:             mmproj-BF16.gguf, CPU (gpu: false), max_tokens: 512
-Контекст / KV:      --max-context 131072 --kv int8 --kv-resident 16384 --prefill 4096
-Память:             --ram-keep-gib 0.5 --vram-reserve-mib 256 --ple-io direct --prompt-cache 5 --conversation-cache-mib 0
-Env:                STRATA_SM75_PERF=1, STRATA_SELECT_SIMT=1, STRATA_BF16_TC=1, STRATA_RESIDENT_HEADROOM_GIB=2, STRATA_ARENA_RAM_WAIT_S=0, STRATA_POOL_SPIN_US=200, STRATA_EXP_MODE=8, STRATA_QFUSE=1, STRATA_LFUSE=1, STRATA_GDN_SPLIT=4, STRATA_SIDE_MIXER=2, STRATA_GU_NT512=1, STRATA_WDDM_SHARED_RESERVE_MIB=256
+Контекст / KV:      --max-context 131072 --kv int8 --kv-resident 8192 --prefill 4096
+Память:             --ram-keep-gib 1.0 --vram-reserve-mib 256 --ple-io direct --prompt-cache 5 --conversation-cache-mib 0
+Env:                STRATA_SM75_PERF=1, STRATA_SELECT_SIMT=1, STRATA_BF16_TC=1, STRATA_RESIDENT_HEADROOM_GIB=2, STRATA_ARENA_RAM_WAIT_S=0, STRATA_POOL_SPIN_US=200, STRATA_EXP_MODE=8, STRATA_QFUSE=1, STRATA_LFUSE=1, STRATA_GDN_SPLIT=4, STRATA_SIDE_MIXER=2, STRATA_GU_NT512=1, STRATA_HC_Q8_TC=1, STRATA_HC_SOA128=1, STRATA_HC_WIDE=0, STRATA_ADAPT_FETCH=2, STRATA_PCIE_FETCH_OVERLAP=1, STRATA_SH_Q8_REUSE=1, STRATA_SH_STREAM=1, STRATA_L2_PF=1, STRATA_SMALL_UNR=3, STRATA_Q80_ROWS1=1, STRATA_PLE_COMPACT=1, STRATA_PLE_COPY_STREAM=1, STRATA_HC_UPMIX=1, STRATA_PF_FUSED_KQ=1, STRATA_WDDM_SHARED_RESERVE_MIB=256
 ```
 
 Примечания:
-- `--mtp-q4 head`, `--mtp-draft-vocab` и `--adapt-async 1` не снижают качество итоговых ответов: каждый черновой токен строго проверяется основной моделью.
+- `--mtp-q4 head` и `--mtp-draft-vocab` не снижают качество итоговых ответов: каждый черновой токен строго проверяется основной моделью.
+- `STRATA_ADAPT_FETCH=2` заменяет `--adapt-async 1` в v2 и поднимает hit rate кэша экспертов до `78.8-80.0%`.
 - `STRATA_KQ256=0` (не задан) предпочтителен на Comet Lake `i7-10750H`; на Zen 3+ стоит отдельно проверить `STRATA_KQ256=1 STRATA_KQ256_ZEN3=1`.
-- `--ram-keep-gib 0.5`, `--vram-reserve-mib 256` и `STRATA_WDDM_SHARED_RESERVE_MIB=256` соответствуют рабочему профилю с `ExpertArena`; `--ram-keep-gib 1.0` и `--vram-reserve-mib 512` остаются более консервативным вариантом при большом расходе памяти системой.
+- `--ram-keep-gib 1.0`, `--vram-reserve-mib 256` и `STRATA_WDDM_SHARED_RESERVE_MIB=256` соответствуют рабочему профилю с `ExpertArena`; `--vram-reserve-mib 512` остаётся более консервативным вариантом при большом расходе VRAM системой.
 - Уберите `--native-head-gguf` для `dense-mixed-v1` и `extended251` (нужен только для `Q8_0`-головы `dense-hq-q8`).
 - Уберите `STRATA_ADAPT_OVERLAP_RESIDENT=1` (без `STRATA_ADAPT_OVERLAP=1` не активен, а сам overlap на Windows-ноутбуках замедляет генерацию).

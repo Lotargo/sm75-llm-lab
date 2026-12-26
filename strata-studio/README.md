@@ -7,7 +7,9 @@ A portable Windows desktop wrapper for [Strata](https://github.com/Niko1221/Stra
 Models remain outside the repository and are never bundled.
 
 > [!IMPORTANT]
-> **Patched Engine Boundary:** The benchmark speeds reported in [Qwen4-35B-A3B SM75](../experiments/qwen4-dflash2-sm75/README.md) were measured with a **custom-patched Strata engine** (`0.2.40-sm75-custom` + [sm75_avx2_qwen4_v1.patch](../experiments/qwen4-dflash2-sm75/patches/sm75_avx2_qwen4_v1.patch)), **not** stock upstream Strata `0.1.79`. Do not assume pointing this UI at an unmodified stock binary will accept every flag or reproduce those speeds.
+> **Patched Engine Boundary:** This portable build bundles the **custom-patched Strata SM75 v2 engine** (`0.2.40-sm75-v2` / CLI `0.1.92`, base commit `715c2c3`, CUDA `13.0`, `75-real` for NVIDIA Turing GPUs + [sm75_avx2_qwen4_v2.patch](../experiments/qwen4-dflash2-sm75/patches/sm75_avx2_qwen4_v2.patch)), **not** stock upstream Strata `0.1.79`. Do not assume pointing this UI at an unmodified stock binary will accept every flag or reproduce the measured speeds.
+>
+> **Windows Power Plan:** Switch Windows to **High Performance** power mode before running CPU-assisted MoE models. Under the default Balanced plan, CPU frequency throttling drops Qwen4-35B-A3B decode throughput from `97.7` down to `83.2-83.7 tok/s` mean.
 >
 > **Minimum Free RAM (`Qwen4-35B-A3B`):** Ensure at least **~20 GiB of free RAM** is available before launching the server (close heavy browsers/apps). Otherwise the engine falls back from CUDA-pinned `ExpertArena` to SSD streaming and throughput drops sharply.
 

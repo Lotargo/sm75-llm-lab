@@ -1,6 +1,6 @@
 ﻿# Qwen4-35B-A3B DFlash2 vs MTP & 8 GiB SM75 Optimization Report
 
-Date: 2026-12-25
+Date: 2026-12-26
 
 ## Hardware & Engine
 
@@ -10,10 +10,13 @@ Date: 2026-12-25
 - OS: Microsoft Windows 11 Home Single Language `10.0.26300` (Build `26300`), NVIDIA driver `621.47`
 - Engines tested:
   - Stock Strata `0.1.79` (commit `bda530469671`, CUDA `13.0`, archs `75/86/89/120`, 236.9 MB)
-  - Custom patched Strata `0.2.40` (base commit `715c2c3`, CUDA `13.0`, `75-real`, 66.9 MB, patch: [sm75_avx2_qwen4_v1.patch](../patches/sm75_avx2_qwen4_v1.patch))
+  - Custom patched Strata `0.2.40-sm75-v2` (CLI `0.1.92`, base commit `715c2c3`, CUDA `13.0`, `75-real`, 59.0 MiB, patch: [sm75_avx2_qwen4_v2.patch](../patches/sm75_avx2_qwen4_v2.patch))
 - Target model: `Qwen4-35B-A3B-UD-IQ4_XS` (`trunk40.gguf`, 18.55 GiB + Unsloth PLE shard 10.73 GiB)
 - Vision projector: `mmproj-BF16.gguf` (861 MiB, BF16 required by `strata-vision`)
 - Data file: [summary.json](summary.json)
+
+> [!IMPORTANT]
+> **Windows Power Plan:** Switching Windows Power Plan from **Balanced** to **High Performance** (`powercfg /setactive SCHEME_MIN`) is mandatory on Windows laptops/desktops to avoid CPU clock throttling during MoE expert execution (`83.2-83.7 tok/s` Balanced -> `97.5-97.7 tok/s` High Performance, **+17%**).
 
 > [!NOTE]
 > **Desktop OS Overhead & Server Caveat:** All measurements were collected inside a live desktop OS (`Windows 11 Home 10.0.26300`, Build `26300`). In this environment, **~8 GiB of host RAM** was already occupied by the OS and background services (`24.27 GiB` free at clean idle out of `31.84 GiB`), **~0.7 GiB (`675 MiB`) of VRAM** remained continuously used by the desktop/OS, and the OS/driver did not allow exceeding **~7.6 GiB usable VRAM** (`7229 MiB` free at idle out of `8192 MiB`). In a headless server environment (such as a Linux server without desktop overhead), noticeably more RAM and VRAM would be available, leaving substantial headroom for larger expert caches and less contention. However, **server tests were not performed**, so claiming a large server speedup would be an unverified assumption rather than a measured fact; it is simply a hypothesis consistent with common sense.
@@ -169,62 +172,58 @@ Applied to Strata `0.2.40` (commit `715c2c3`), compiled with `CUDA 13.0`, `MSVC 
 | Stock `0.1.79` + 6 fusions (`r3_stock_all`) | 26 | 36 | 44 | 49 | 63 | 67 | 84 |
 | Custom `0.2.40` + patch (`r2_custom_all`) | 27 | 34 | 42 | 45 | **51** | **56** | **69** |
 
-### Interleaved 3-Round Paired A/B (`paired_ab_final.json`, all `FULL_ARENA=True`, `extended251`, CPU Vision `512`)
+### Final SM75 v2 Paired A/B & Windows Power Plan Benchmark (`phase6b`, all `FULL_ARENA=True`, `extended251`, CPU Vision `512`, `--kv-resident 8192`)
 
-| Arm | Slots | Free VRAM | Prefill ~9.5K | Accept % | `ru` | `py` | `math` | `copy` | `long` | Median | Mean | Vision |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| `r1_stock_all` | 1605 | 695 MiB | 1305.1 | 79.1% | 75.3 | 86.0 | 106.7 | 75.7 | 70.6 | 75.7 | 82.9 | 11.32 s |
-| `r1_custom_all` | 1577 | 701 MiB | 1363.8 | 80.2% | 75.0 | 86.2 | 104.4 | 80.2 | 76.4 | 80.2 | 84.4 | 9.66 s |
-| `r2_custom_nokq` | 1684 | 614 MiB | **1365.6** | 78.7% | 80.9 | 89.5 | 110.0 | **85.0** | 80.1 | **85.0** | **89.1** | **9.61 s** |
-| `r2_stock_all` | 1692 | 616 MiB | 1337.0 | 77.6% | 77.0 | 86.1 | 108.4 | 81.8 | **80.2** | 81.8 | 86.7 | 9.79 s |
-| `r2_custom_all` | 1684 | 614 MiB | 1361.4 | 77.4% | 79.4 | **90.1** | 110.6 | 82.6 | 72.3 | 82.6 | 87.0 | 10.08 s |
-| `r3_custom_all` | 1684 | 614 MiB | 1364.2 | 79.9% | **82.9** | 90.0 | **111.6** | 84.6 | 75.0 | 84.6 | 88.8 | 9.85 s |
-| `r3_stock_all` | 1692 | 616 MiB | 1335.5 | 80.8% | 76.8 | 87.8 | 110.5 | 81.1 | 78.3 | 81.1 | 86.9 | 9.83 s |
+SM75 v2 adds unlocked Turing INT8 Tensor Core Hyper-Connections (`4x mma.sync.aligned.m8n8k16`, `STRATA_HC_Q8_TC=1`) + in-place 128-bit coalesced SoA down/up with `__ldcs` (`STRATA_HC_SOA128=1`, `gr_parity` 0 failures; HC stage `5.10 -> 2.66 ms`, ~1.9x faster, ~270 GB/s GDDR6), optimized `fetch_blobs_kernel` (removed per-word 64-bit div, added `__ldcs`/`__stcs`), cleaned `iq_avx2_rows.inl` `TY==23`, and `STRATA_ADAPT_FETCH=2` replacing `--adapt-async 1`.
 
-- `custom_all` beat `stock_all` in **3/3 paired rounds** on mean decode (`84.4 vs 82.9`, `87.0 vs 86.7`, `88.8 vs 86.9`), median (`82.6 vs 81.1`), and prefill (`1363.8 vs 1335.5 tok/s`).
-- `custom_nokq` (`STRATA_KQ256=0`, keeping custom `IQ4_XS` AVX-2 + `kIlRows58_75` + `qil n<=8` + 6 `sm_75` fusions) achieved the highest overall mean (`89.1 tok/s`) and median (`85.0 tok/s`) because `q4k_dot_zen3_t` regressed `long_ru` slightly on Comet Lake AVX-2 (`n=1`, worth keeping `STRATA_KQ256=0` by default on `i7-10750H`).
+| Arm | Power Plan | Slots | Free VRAM | Hit % | Prefill ~9.5K | Accept % | `ru` | `py` | `math` | `copy` | `long` | Median | Mean | Vision |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `ab_v1_r1` (v1) | Balanced | 1712 | 452 MiB | 75.7% | 1266.0 | 76.1% | 67.0 | 74.6 | 95.3 | 70.2 | 61.9 | 70.2 | 73.8 | 14.91 s |
+| `ab_v2_r1` (v2) | Balanced | 1766 | 426 MiB | **81.1%** | 1257.9 | 79.3% | 77.4 | 84.6 | 105.1 | 78.5 | 70.6 | 78.5 | 83.2 | 13.23 s |
+| `ab_v2_r2` (v2) | Balanced | 1711 | 473 MiB | 79.8% | 1243.0 | **80.0%** | 75.9 | 83.4 | 103.1 | 80.3 | 75.7 | 80.3 | 83.7 | 13.60 s |
+| `hp_v1_r1` (v1) | High Perf | 1740 | 440 MiB | 75.8% | 1375.3 | 79.5% | 82.1 | 87.3 | 110.6 | 83.9 | 77.6 | 83.9 | 88.3 | 10.37 s |
+| **`hp_v2_r1` (v2)** | **High Perf** | **1790** | 430 MiB | 78.8% | **1379.7** | 78.5% | **87.8** | 98.3 | **123.5** | **95.4** | 82.6 | **95.4** | 97.5 | 10.77 s |
+| **`hp_v2_r2` (v2)** | **High Perf** | **1790** | 430 MiB | 80.0% | 1361.9 | 79.1% | **87.8** | **99.9** | 122.6 | 93.2 | **84.8** | 93.2 | **97.7** | **10.03 s** |
 
-### Observed Peak Values (Across All Runs)
+- Under **High Performance**, v2 beats v1 by **+10.6% mean** (`88.3 -> 97.5-97.7 tok/s`) and **+11.1-13.7% median** (`83.9 -> 93.2-95.4 tok/s`).
+- Under **Balanced**, warm paired A/B v2 beats v1 by **+13% mean** (`73.8 -> 83.2-83.7 tok/s`), **+12-14% median** (`70.2 -> 78.5-80.3 tok/s`), hit rate `75.7% -> 79.8-81.1%`, GPU-reach wait `-27%..-41%`.
+- Switching Windows Power Plan from **Balanced** to **High Performance** lifts v2 by **+17% mean** (`83.2-83.7 -> 97.5-97.7 tok/s`) and cuts CPU Vision latency from `13.23-13.60 s` to `10.03-10.77 s`.
+- Rejected candidates on SM75: `STRATA_HC_Q8_TC=2`, `STRATA_DENSE_I8_TC_MIN_T=3`, `STRATA_Q8_INPLACE=1`, `STRATA_IQ_MT_MIN=1`, `STRATA_GU_SWIGLU=1` / `B6_MMVQ_ROWS=1`.
+
+### Observed Peak Values (SM75 v2, Windows High Performance)
 
 | Metric | Peak value | Arm |
 | --- | ---: | --- |
-| Decode mean (5-task avg) | **89.1 tok/s** | `r2_custom_nokq` |
-| Decode median (5-task med) | **85.0 tok/s** | `r2_custom_nokq` |
-| `math_reason` decode | **111.6 tok/s** | `r3_custom_all` |
-| `py_code` decode | **90.1 tok/s** | `r2_custom_all` |
-| `copy_edit` decode | **85.0 tok/s** | `r2_custom_nokq` |
-| `ru_prose` decode | **82.9 tok/s** | `r3_custom_all` |
-| `long_ru` (~9.5K ctx) decode | **80.2 tok/s** | `r2_stock_all` |
-| Long prefill (~9.5K prompt) | **1466.7 tok/s** | `custom_all_win_prof` |
-| CPU Vision OCR + answer (`max_tokens: 512`) | **9.61 s** | `r2_custom_nokq` |
-
-### Per-Stage Breakdown (`custom_all_win_prof`, `ru_prose`: `27.08 ms/window`, `76.2 tok/s`)
-
-- `CPU experts`: `10.74 ms` (`~70 us` per missed expert, down from `78-87 us`)
-- `GPU-reach wait`: `11.90 ms`
-- `MTP draft`: `1.93 ms` (`3.1x` faster than initial `6.01 ms`; `head gemv` `0.193 ms`)
-- `adapt wait + join`: `0.30 ms` (`join: 0.00 ms`)
-- `commit / emit`: `0.06 ms`
+| Decode mean (5-task avg) | **97.7 tok/s** | `hp_v2_r2` |
+| Decode median (5-task med) | **95.4 tok/s** | `hp_v2_r1` |
+| `math_reason` decode | **123.5 tok/s** | `hp_v2_r1` |
+| `py_code` decode | **99.9 tok/s** | `hp_v2_r2` |
+| `copy_edit` decode | **95.4 tok/s** | `hp_v2_r1` |
+| `ru_prose` decode | **87.8 tok/s** | `hp_v2_r1` / `hp_v2_r2` |
+| `long_ru` (~9.5K ctx) decode | **84.8 tok/s** | `hp_v2_r2` |
+| Long prefill (~9.5K prompt) | **1379.7 tok/s** | `hp_v2_r1` |
+| CPU Vision OCR + answer (`max_tokens: 512`) | **10.03 s** | `hp_v2_r2` |
 
 ## Recommended Settings (Final Portable Build)
 
-Installed binary: `dist/Strata Studio/engine/strata.exe` (`0.2.40-sm75-custom`, `75-real`, `66.9 MB`; portable bundle shrank from `921.7 MiB` to `751.8 MiB`).
+Installed binary: `dist/Strata Studio/engine/strata.exe` (`0.2.40-sm75-v2` / CLI `0.1.92`, `75-real`, `59.0 MiB`).
 Ready profile: `dist/Strata Studio/profiles/Optimum-251-SM75-Custom.json`.
-Stock `0.1.79` engine backup and `opencode.json` backups are stored separately outside `dist/`.
 
 ```text
-Dense overlay:     extended251.gguf (also used for --embd-gguf)
-Drafter (primary): MTP Q5_K, --spec 4 --spec-min-p 0.5 --mtp-q4 head --mtp-draft-vocab draft_vocab_cyrillic.bin --adapt-async 1 --pool-workers 5
-Drafter (alt):     DFlash2 selq4, --draft-tap block-input --draft-fallback none --draft-conf 0.35 --spec 6, STRATA_DF2_HEAD=native
-Vision:            mmproj-BF16.gguf, CPU (gpu: false), max_tokens: 512
-Context / KV:      --max-context 131072 --kv int8 --kv-resident 16384 --prefill 4096
-Memory:            --ram-keep-gib 0.5 --vram-reserve-mib 256 --ple-io direct --prompt-cache 5 --conversation-cache-mib 0
-Env:               STRATA_SM75_PERF=1, STRATA_SELECT_SIMT=1, STRATA_BF16_TC=1, STRATA_RESIDENT_HEADROOM_GIB=2, STRATA_ARENA_RAM_WAIT_S=0, STRATA_POOL_SPIN_US=200, STRATA_EXP_MODE=8, STRATA_QFUSE=1, STRATA_LFUSE=1, STRATA_GDN_SPLIT=4, STRATA_SIDE_MIXER=2, STRATA_GU_NT512=1, STRATA_WDDM_SHARED_RESERVE_MIB=256
+Windows Power Plan: High Performance (mandatory on Windows for full CPU MoE speed)
+Dense overlay:      extended251.gguf (also used for --embd-gguf)
+Drafter (primary):  MTP Q5_K, --spec 4 --spec-min-p 0.5 --mtp-q4 head --mtp-draft-vocab draft_vocab_cyrillic.bin --pool-workers 5
+Drafter (alt):      DFlash2 selq4, --draft-tap block-input --draft-fallback none --draft-conf 0.35 --spec 6, STRATA_DF2_HEAD=native
+Vision:             mmproj-BF16.gguf, CPU (gpu: false), max_tokens: 512
+Context / KV:       --max-context 131072 --kv int8 --kv-resident 8192 --prefill 4096
+Memory:             --ram-keep-gib 1.0 --vram-reserve-mib 256 --ple-io direct --prompt-cache 5 --conversation-cache-mib 0
+Env:                STRATA_SM75_PERF=1, STRATA_SELECT_SIMT=1, STRATA_BF16_TC=1, STRATA_RESIDENT_HEADROOM_GIB=2, STRATA_ARENA_RAM_WAIT_S=0, STRATA_POOL_SPIN_US=200, STRATA_EXP_MODE=8, STRATA_QFUSE=1, STRATA_LFUSE=1, STRATA_GDN_SPLIT=4, STRATA_SIDE_MIXER=2, STRATA_GU_NT512=1, STRATA_HC_Q8_TC=1, STRATA_HC_SOA128=1, STRATA_HC_WIDE=0, STRATA_ADAPT_FETCH=2, STRATA_PCIE_FETCH_OVERLAP=1, STRATA_SH_Q8_REUSE=1, STRATA_SH_STREAM=1, STRATA_L2_PF=1, STRATA_SMALL_UNR=3, STRATA_Q80_ROWS1=1, STRATA_PLE_COMPACT=1, STRATA_PLE_COPY_STREAM=1, STRATA_HC_UPMIX=1, STRATA_PF_FUSED_KQ=1, STRATA_WDDM_SHARED_RESERVE_MIB=256
 ```
 
 Notes:
-- `--mtp-q4 head`, `--mtp-draft-vocab`, and `--adapt-async 1` are lossless for output quality: every drafted token is still strictly verified by the target model.
+- `--mtp-q4 head` and `--mtp-draft-vocab` are lossless for output quality: every drafted token is still strictly verified by the target model.
+- `STRATA_ADAPT_FETCH=2` replaces `--adapt-async 1` in v2 and boosts expert cache hit rate to `78.8-80.0%`.
 - `STRATA_KQ256=0` (unset) is preferred on Comet Lake `i7-10750H`; users on Zen 3+ can test `STRATA_KQ256=1 STRATA_KQ256_ZEN3=1`.
-- `--ram-keep-gib 0.5`, `--vram-reserve-mib 256`, and `STRATA_WDDM_SHARED_RESERVE_MIB=256` match the live `ExpertArena` profile; `--ram-keep-gib 1.0` and `--vram-reserve-mib 512` are conservative alternatives if more desktop headroom is needed.
+- `--ram-keep-gib 1.0`, `--vram-reserve-mib 256`, and `STRATA_WDDM_SHARED_RESERVE_MIB=256` match the live `ExpertArena` profile; `--vram-reserve-mib 512` is a conservative alternative if more desktop VRAM headroom is needed.
 - Remove `--native-head-gguf` when using `dense-mixed-v1` or `extended251` (only needed for `dense-hq-q8`'s `Q8_0` head).
 - Remove `STRATA_ADAPT_OVERLAP_RESIDENT=1` (inactive without `STRATA_ADAPT_OVERLAP=1`, which regresses on Windows laptops).

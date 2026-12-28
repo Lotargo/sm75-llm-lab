@@ -15,6 +15,7 @@ No model weights are stored in or distributed by this repository.
 | [`experiments/qwen4-dflash2-sm75/`](experiments/qwen4-dflash2-sm75/README.md) | **Qwen4-35B-A3B** SM75 optimization: final SM75 v2 results, patched engine diff ([`sm75_avx2_qwen4_v2.patch`](experiments/qwen4-dflash2-sm75/patches/sm75_avx2_qwen4_v2.patch)), archived full report ([`results/report.md`](experiments/qwen4-dflash2-sm75/results/report.md)), and raw [`summary.json`](experiments/qwen4-dflash2-sm75/results/summary.json) |
 | [`experiments/qwen4-cr75/`](experiments/qwen4-cr75/README.md) | Earlier Qwen4 SM75 projection tests and patch archive |
 | [`experiments/krea2-fast-sm75/`](experiments/krea2-fast-sm75/README.md) | Krea 2 / Moody v4 fast-stack benchmarks |
+| [`experiments/tekken8-proxy-arbiter/`](experiments/tekken8-proxy-arbiter/) · [`notes/09.tekken8-ue5-sm75-proxy-arbiter.md`](notes/09.tekken8-ue5-sm75-proxy-arbiter.md) | **Tekken 8 (UE5.2 / DX12)** SM75 proxy arbiter (`dxgi.dll` v2.8), native `nvapi64.dll` DRS profiler/manager ([`nv_sm75_profile.py`](experiments/tekken8-proxy-arbiter/scripts/nv_sm75_profile.py)), PresentMon benchmarks, and reusable UE5/DX12 optimization playbook (locked **4K Ultra + DLSS Performance 60 FPS** on 8 GiB SM75) |
 | [`cuda/`](cuda/) · [`scripts/`](scripts/) · [`results/`](results/) | Archived `Qwen3 4B` SM75 experiments (`INT8 ConvRot`, `W4A4 ConvRot`, `TQK6/7`, `llama.cpp Q8_0`) and benchmark reports |
 
 ## Compatibility & Engine Boundary
@@ -39,6 +40,12 @@ Measured on Windows 11 with **High Performance** power plan (plus **Balanced** c
 | **Patched `0.2.40` v2 (High Performance, `hp_v2_r2`)** | 1361.9 | 79.1% | 93.2 | **97.7** | 122.6 | **10.03 s** |
 
 See [`experiments/qwen4-dflash2-sm75/README.md`](experiments/qwen4-dflash2-sm75/README.md) for the full per-task table and recommended profile, and [`experiments/qwen4-dflash2-sm75/results/report.md`](experiments/qwen4-dflash2-sm75/results/report.md) for the complete benchmark archive.
+
+## UE5 / DX12 Runtime Governance (`Tekken 8`, 4K Ultra + DLSS Performance on 8 GiB SM75)
+
+Using the same SM75 hardware-governance discipline (`dxgi_proxy.cpp` v2.8 + native `nvapi64.dll` DRS tooling [`nv_sm75_profile.py`](experiments/tekken8-proxy-arbiter/scripts/nv_sm75_profile.py) + `nvngx_dlss.dll` `3.7.20` Preset E + verified UE 5.2.1 `Engine.ini` / `GameUserSettings.ini`), Tekken 8 was stabilized from `115.2 s` of stock macro-freezes and `770 MHz` idle clocks to smooth, zero-stutter **4K (`3840x2160`) Ultra + DLSS Performance 60 FPS** combat (`1596-1643 MHz` avg GPU clock, `-99.2%` PSO compile time `160.6 s -> 1.3 s`, plus identifying and clearing a `1.26 GiB` GDDR6 leak in `NVIDIA Overlay.exe`).
+
+Full chronological root-cause table, rejected A/B experiments, and exact hardware/software/graphics configuration are documented in [`notes/09.tekken8-ue5-sm75-proxy-arbiter.md`](notes/09.tekken8-ue5-sm75-proxy-arbiter.md) as a reusable guide for UE5/DX12 optimization on any GPU.
 
 ## Companion Repositories
 

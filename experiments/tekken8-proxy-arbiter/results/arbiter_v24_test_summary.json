@@ -1,0 +1,101 @@
+{
+  "benchmark_id": "arbiter_v24_test",
+  "date": "2026-12-28 15:29:30",
+  "hardware": "i7-10750H, RTX 2070 Super Mobile 8GB (SM75)",
+  "target_process": "Polaris-Win64-Shipping.exe",
+  "frametimes": {
+    "total_frames": 19410,
+    "mean_fps": 72.27,
+    "median_fps": 60.01,
+    "one_percent_low_fps": 16.59,
+    "zero_point_one_percent_low_fps": 6.22,
+    "mean_frametime_ms": 17.313,
+    "median_frametime_ms": 16.665,
+    "frametime_std_ms": 10.389,
+    "spikes_over_17ms_count": 6771,
+    "spikes_over_17ms_pct": 34.88,
+    "spikes_over_20ms_count": 1705,
+    "spikes_over_20ms_pct": 8.78,
+    "spikes_over_33ms_count": 486,
+    "spikes_over_33ms_pct": 2.5
+  },
+  "macro_freezes": {
+    "count": 95,
+    "total_freeze_sec": 49.12,
+    "top_freezes": [
+      {
+        "timestamp_sec": 20.0,
+        "duration_sec": 11.25,
+        "duration_ms": 11248.5
+      },
+      {
+        "timestamp_sec": 103.4,
+        "duration_sec": 1.7,
+        "duration_ms": 1702.3
+      },
+      {
+        "timestamp_sec": 321.9,
+        "duration_sec": 1.36,
+        "duration_ms": 1363.3
+      },
+      {
+        "timestamp_sec": 26.4,
+        "duration_sec": 0.95,
+        "duration_ms": 945.0
+      },
+      {
+        "timestamp_sec": 167.0,
+        "duration_sec": 0.86,
+        "duration_ms": 864.0
+      },
+      {
+        "timestamp_sec": 149.3,
+        "duration_sec": 0.78,
+        "duration_ms": 776.3
+      },
+      {
+        "timestamp_sec": 181.0,
+        "duration_sec": 0.7,
+        "duration_ms": 695.3
+      },
+      {
+        "timestamp_sec": 197.2,
+        "duration_sec": 0.67,
+        "duration_ms": 672.0
+      },
+      {
+        "timestamp_sec": 194.0,
+        "duration_sec": 0.64,
+        "duration_ms": 635.1
+      },
+      {
+        "timestamp_sec": 200.8,
+        "duration_sec": 0.55,
+        "duration_ms": 553.1
+      }
+    ]
+  },
+  "gpu_render_time": {
+    "mean_ms": 15.099,
+    "median_ms": 15.883,
+    "p95_ms": 21.162
+  },
+  "cpu_busy_time": {
+    "mean_ms": 16.269,
+    "median_ms": 16.206
+  },
+  "vram": {
+    "peak_used_mib": 7391.0,
+    "mean_used_mib": 4750.1,
+    "min_used_mib": 1319.0,
+    "spill_risk_over_6800mib": true
+  },
+  "gpu_telemetry": {
+    "mean_util_pct": 49.8,
+    "max_util_pct": 100.0,
+    "mean_temp_c": 67.1,
+    "max_temp_c": 76.3,
+    "mean_power_w": 87.0,
+    "mean_clock_mhz": 1588.2
+  }
+}

@@ -24,7 +24,6 @@ dense_converter/build/
 dense_converter/converter_settings.json
 
 # Local notes and assistant workspace files
-/notes/
 *.local.md
 *.notes.md
 TODO*.md
@@ -32,3 +31,15 @@ tomorrow_*.md
 .claude/
 .codex/
 .gemini/
+
+# Tekken 8 proxy arbiter build outputs and heavy raw telemetry captures
+experiments/tekken8-proxy-arbiter/build/
+experiments/tekken8-proxy-arbiter/results/*_presentmon.csv
+experiments/tekken8-proxy-arbiter/results/*_gpu.csv
+experiments/tekken8-proxy-arbiter/results/*_threads.json
+experiments/tekken8-proxy-arbiter/results/nv_drs_backup.json
+experiments/tekken8-proxy-arbiter/results/arbiter_v22_*
+experiments/tekken8-proxy-arbiter/results/arbiter_v25_re_switches_*
+experiments/tekken8-proxy-arbiter/results/arbiter_v26_xray_*
+experiments/tekken8-proxy-arbiter/results/arbiter_v28_*
+output/

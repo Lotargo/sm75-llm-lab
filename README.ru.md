@@ -15,6 +15,7 @@
 | [`experiments/qwen4-dflash2-sm75/`](experiments/qwen4-dflash2-sm75/README.ru.md) | **Qwen4-35B-A3B** на SM75: актуальные результаты SM75 v2, патч движка ([`sm75_avx2_qwen4_v2.patch`](experiments/qwen4-dflash2-sm75/patches/sm75_avx2_qwen4_v2.patch)), полный архив тестов ([`results/report.ru.md`](experiments/qwen4-dflash2-sm75/results/report.ru.md)) и сырые данные [`summary.json`](experiments/qwen4-dflash2-sm75/results/summary.json) |
 | [`experiments/qwen4-cr75/`](experiments/qwen4-cr75/README.md) | Более ранние тесты проекций Qwen4 SM75 и архив патчей |
 | [`experiments/krea2-fast-sm75/`](experiments/krea2-fast-sm75/README.md) | Бенчмарки быстрого стека Krea 2 / Moody v4 |
+| [`experiments/tekken8-proxy-arbiter/`](experiments/tekken8-proxy-arbiter/) · [`notes/09.tekken8-ue5-sm75-proxy-arbiter.ru.md`](notes/09.tekken8-ue5-sm75-proxy-arbiter.ru.md) | **Tekken 8 (UE5.2 / DX12):** прокси-арбитр SM75 (`dxgi.dll` v2.8), нативный менеджер профилей `nvapi64.dll` DRS ([`nv_sm75_profile.py`](experiments/tekken8-proxy-arbiter/scripts/nv_sm75_profile.py)), замеры PresentMon и универсальный справочник оптимизации UE5/DX12 (**стабильные 60 FPS в 4K Ultra + DLSS Performance** на 8 GiB SM75) |
 | [`cuda/`](cuda/) · [`scripts/`](scripts/) · [`results/`](results/) | Архив экспериментов `Qwen3 4B` SM75 (`INT8 ConvRot`, `W4A4 ConvRot`, `TQK6/7`, `llama.cpp Q8_0`) и отчёты замеров |
 
 ## Граница совместимости (пропатченный движок vs стоковый Strata)
@@ -39,6 +40,12 @@
 | **Пропатченный `0.2.40` v2 (Высокая произв., `hp_v2_r2`)** | 1361.9 | 79.1% | 93.2 | **97.7** | 122.6 | **10.03 s** |
 
 Подробная таблица по задачам и рекомендуемый профиль лежат в [`experiments/qwen4-dflash2-sm75/README.ru.md`](experiments/qwen4-dflash2-sm75/README.ru.md), полный архив замеров: в [`experiments/qwen4-dflash2-sm75/results/report.ru.md`](experiments/qwen4-dflash2-sm75/results/report.ru.md).
+
+## Аппаратный арбитр для UE5 / DX12 (`Tekken 8`, 4K Ultra + DLSS Performance на 8 GiB SM75)
+
+Те же принципы управления железом (`dxgi_proxy.cpp` v2.8 + нативный скрипт `nvapi64.dll` DRS [`nv_sm75_profile.py`](experiments/tekken8-proxy-arbiter/scripts/nv_sm75_profile.py) + `nvngx_dlss.dll` `3.7.20` с драйверным Preset E + выверенные `Engine.ini` / `GameUserSettings.ini`) позволили перевести Tekken 8 от `115.2 с` стоковых макро-фризов и частот `770 MHz` к плавному бою без статтеров в **4K (`3840x2160`) Ultra + DLSS Performance (60 FPS)**: средняя частота GPU выросла до `1596-1643 MHz`, время компиляции PSO упало на `-99.2%` (`160.6 с -> 1.3 с`), а также была найдена и устранена утечка `1.26 GiB` GDDR6 в самом `NVIDIA Overlay.exe`.
+
+Полная таблица первопричин, отдельная таблица отклонённых A/B-экспериментов и точные характеристики железа, ПО и настроек графики собраны в [`notes/09.tekken8-ue5-sm75-proxy-arbiter.ru.md`](notes/09.tekken8-ue5-sm75-proxy-arbiter.ru.md) ([English](notes/09.tekken8-ue5-sm75-proxy-arbiter.md)) как универсальное руководство для оптимизации UE5/DX12-игр на любых видеокартах.
 
 ## Связанные репозитории
 

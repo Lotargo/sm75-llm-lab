@@ -435,6 +435,43 @@ STRINGS: dict[str, dict[str, str]] = {
         "ru": "Настройки сохраняются локально рядом с программой (converter_settings.json).",
         "en": "Settings are saved locally next to the app (converter_settings.json).",
     },
+    # Basalt-style Forge Hero Telemetry
+    "hero.output": {"ru": "ВЫХОД И СЖАТИЕ", "en": "OUTPUT & RATIO"},
+    "hero.output_meta": {"ru": "прогноз плана", "en": "planned size"},
+    "hero.output_sub": {
+        "ru": "исходник {src} · экономия {saved} ({pct}%)",
+        "en": "source {src} · saves {saved} ({pct}%)",
+    },
+    "hero.output_empty": {
+        "ru": "перетащите HF-папку, GGUF или .safetensors",
+        "en": "drop an HF folder, GGUF, or .safetensors",
+    },
+    "hero.throughput": {"ru": "ПОТОК", "en": "THROUGHPUT"},
+    "hero.throughput_meta": {"ru": "живая конвертация", "en": "live pipeline"},
+    "hero.throughput_sub_idle": {
+        "ru": "{count} тензоров · профиль {profile}",
+        "en": "{count} tensors · profile {profile}",
+    },
+    "hero.throughput_sub_run": {
+        "ru": "тензор {cur} / {total} · {elapsed} с · {dtype}",
+        "en": "tensor {cur} / {total} · {elapsed} s · {dtype}",
+    },
+    "hero.throughput_empty": {
+        "ru": "ожидание запуска конвертации",
+        "en": "waiting for conversion run",
+    },
+    "hero.tensors": {"ru": "КАРТА ТЕНЗОРОВ", "en": "TENSOR MAP"},
+    "hero.tensors_meta": {"ru": "битность и прогресс", "en": "precision & progress"},
+    "hero.tensors_leg_q": {"ru": "Квантовано {pct}%", "en": "Quantized {pct}%"},
+    "hero.tensors_leg_fp": {"ru": "F16/F32 {pct}%", "en": "F16/F32 {pct}%"},
+    "hero.tensors_cap": {
+        "ru": "{n} тензоров в ячейке · Цвет: битность / прогресс",
+        "en": "{n} tensors per cell · Glow: quantized / progress",
+    },
+    "hero.footer_plan": {
+        "ru": "{count} тензоров · {src} -> {dst}",
+        "en": "{count} tensors · {src} -> {dst}",
+    },
 }
 
 

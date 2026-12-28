@@ -15,6 +15,8 @@
 
 ## Скриншоты (тема `minimal` по умолчанию, English)
 
+![Strata Studio, вкладка Console](assets/strata-studio-console.png)
+
 ![Strata Studio, вкладка Model](assets/strata-studio-model.png)
 
 ![Strata Studio, вкладка Connect and Code](assets/strata-studio-connect.png)

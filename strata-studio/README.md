@@ -15,6 +15,8 @@ Models remain outside the repository and are never bundled.
 
 ## Screenshots (Default `minimal` Theme, English)
 
+![Strata Studio Console tab](assets/strata-studio-console.png)
+
 ![Strata Studio Model tab](assets/strata-studio-model.png)
 
 ![Strata Studio Connect and Code tab](assets/strata-studio-connect.png)

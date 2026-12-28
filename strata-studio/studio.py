@@ -107,6 +107,7 @@ from core.snippets import (
     openai_base_url,
     write_opencode_config,
 )
+from core.telemetry_poller import fetch_server_snapshot, probe_local_hardware
 from ui.art import (
     THEME_ORDER,
     build_stylesheet,
@@ -121,6 +122,8 @@ from ui.art import (
     set_windows_titlebar_theme,
     theme_asset_pixmap,
 )
+from ui.studio_console import StudioConsoleView
+from ui.telemetry import ConsoleFooterBar
 
 
 def box(host=None, row: bool = False, gap: int = 10, pad: int = 0):
@@ -845,14 +848,15 @@ class OptionsDialog(QDialog):
 
 class StrataStudio(QWidget):
     health_signal = Signal(bool, str)
+    telemetry_signal = Signal(dict)
 
     def __init__(self):
         super().__init__()
         self.setObjectName("main")
         self.setWindowTitle("Strata Studio")
         self.setWindowIcon(logo_icon())
-        self.resize(1100, 800)
-        self.setMinimumSize(900, 680)
+        self.resize(1260, 780)
+        self.setMinimumSize(960, 660)
 
         self.theme_name: str = load_ui_theme()
         self.lang: str = set_lang(load_ui_language())
@@ -872,10 +876,13 @@ class StrataStudio(QWidget):
         self.server_state: str = "stopped"
         self.active_snippet: str = "opencode"
         self._health_busy = False
+        self._telemetry_busy = False
+        self._telemetry_tick = 0
         self._syncing = False
         self._stopping = False
         self._last_auto_model_id = ""
         self._log_lines = 0
+        self._warn_lines = 0
 
         # Registry of widgets whose icons must recolor on Dark <-> Light theme switch
         self._themed_buttons: list[tuple[QPushButton, str, str, int]] = []
@@ -887,7 +894,12 @@ class StrataStudio(QWidget):
         self.health_timer.timeout.connect(self._poll_health)
         self.health_signal.connect(self._on_health)
 
-        # Live glow & flicker animation engine (runs only in EVA-01 theme)
+        self.telemetry_timer = QTimer(self)
+        self.telemetry_timer.setInterval(2600)
+        self.telemetry_timer.timeout.connect(self._poll_telemetry)
+        self.telemetry_signal.connect(self._on_telemetry)
+
+        # Live glow & flicker animation engine (runs only in EVA-01/EVA-02 themes)
         self._eva_phase = 0.0
         self._eva_glow = 0.78
         self._eva_flicker = 1.0
@@ -909,6 +921,9 @@ class StrataStudio(QWidget):
         self._refresh_cmd_preview()
         self._update_engine_status_hint()
         self._update_session_chip()
+        self.console_view.set_stopped_state(self.cfg.max_context)
+        self.telemetry_timer.start()
+        QTimer.singleShot(250, self._poll_telemetry)
 
     def _reg_text(self, w, key: str):
         self._i18n_texts.append((w, key))
@@ -932,7 +947,9 @@ class StrataStudio(QWidget):
 
     def _set_foot_key(self, key: str, **kwargs) -> None:
         self._last_foot_msg = (key, kwargs)
-        self.foot_status.setText(tr(key, self.lang, **kwargs))
+        msg = tr(key, self.lang, **kwargs)
+        self.foot_status.setText(msg)
+        self.console_footer.set_ticker(msg)
 
     def _apply_language(self, lang: str, persist: bool = True) -> None:
         self.lang = set_lang(lang)
@@ -966,20 +983,16 @@ class StrataStudio(QWidget):
             if combo.count() > 0 and str(combo.itemData(0) or "") == "":
                 combo.setItemText(0, tr("combo.auto_tok" if cat == "tokenizers" else "combo.none", lang))
 
-        # Tabs
+        # Top-bar navigation tabs (Console, Model, Parameters, API)
         tab_keys = (
+            ("nav.console", "nav.console_tip"),
             ("tab.model", "tab.model_tip"),
             ("tab.params", "tab.params_tip"),
-            ("tab.connect", "tab.connect_tip"),
-            ("tab.log", "tab.log_tip"),
+            ("nav.connect", "tab.connect_tip"),
         )
         for idx, (tkey, tipkey) in enumerate(tab_keys):
             if idx < len(self.tab_buttons):
-                title = tr(tkey, lang)
-                if idx == 3 and self._log_lines:
-                    self.tab_buttons[idx].setText(f" {title} ({self._log_lines})")
-                else:
-                    self.tab_buttons[idx].setText(f" {title}")
+                self.tab_buttons[idx].setText(tr(tkey, lang))
                 self.tab_buttons[idx].setToolTip(tr(tipkey, lang))
 
         # Endpoint button tooltips
@@ -995,9 +1008,11 @@ class StrataStudio(QWidget):
         self.run_btn.setText(tr("foot.stop" if running else "foot.start", lang))
         if isinstance(self._last_foot_msg, tuple):
             fkey, fkw = self._last_foot_msg
-            self.foot_status.setText(tr(fkey, lang, **fkw))
+            msg = tr(fkey, lang, **fkw)
         else:
-            self.foot_status.setText(self._last_foot_msg)
+            msg = self._last_foot_msg
+        self.foot_status.setText(msg)
+        self.console_footer.set_ticker(msg)
 
         # Profile first placeholder item
         if self.profile_combo.count() > 0 and not self.profile_combo.itemData(0):
@@ -1030,6 +1045,7 @@ class StrataStudio(QWidget):
             self.tray_sub.setText(tr("tray.categories_hint", lang, cats=", ".join(CATEGORY_NAMES)))
             self.library_notice.setText(tr("tray.notice_no_dir", lang))
 
+        self.console_view.retranslate(lang)
         self._update_engine_status_hint()
         self._update_log_counters()
         self._refresh_snippets()
@@ -1054,10 +1070,10 @@ class StrataStudio(QWidget):
 
     def _update_status_pill(self) -> None:
         pill_map = {
-            "stopped": tr("status.stopped", self.lang),
-            "loading": tr("status.loading", self.lang),
-            "running": tr("status.running", self.lang, port=self.cfg.port),
-            "error": tr("status.error", self.lang),
+            "stopped": "Стоп" if self.lang == "ru" else "Idle",
+            "loading": "Загрузка…" if self.lang == "ru" else "Loading…",
+            "running": f"Live :{self.cfg.port}",
+            "error": "Ошибка" if self.lang == "ru" else "Error",
         }
         self.status_pill.setText(pill_map.get(self.server_state, self.server_state))
 
@@ -1339,16 +1355,15 @@ class StrataStudio(QWidget):
 
         # Update logo, window icon & brand mark for active theme
         self.setWindowIcon(logo_icon(self.theme_name))
-        self.brand_mark.setPixmap(logo_pixmap(28 if is_minimal else 34, self.theme_name))
+        self.brand_mark.setPixmap(logo_pixmap(24 if not is_hw else 28, self.theme_name))
         if is_magi:
             self.brand_primary.setText("STRATA")
             self.brand_slash.setText("//")
             self.brand_sub.setText("MAGI")
-            self.main_layout.setSpacing(8)
-            self.main_layout.setContentsMargins(16, 12, 16, 12)
-            self.header_bar_layout.setContentsMargins(20, 6, 20, 6)
-            self.tray_layout.setContentsMargins(18, 9, 18, 9)
-            self.foot_layout.setContentsMargins(20, 9, 20, 9)
+            self.main_layout.setSpacing(0)
+            self.main_layout.setContentsMargins(10, 6, 10, 6)
+            self.header_bar_layout.setContentsMargins(16, 6, 16, 6)
+            self.tray_layout.setContentsMargins(14, 8, 14, 8)
             self.header_rail.set_hardware_plate("magi", "magi-rail.png")
             self.tray.set_hardware_plate("magi", "magi-bar.png")
             self.foot.set_hardware_plate("magi", "magi-bar.png")
@@ -1356,12 +1371,11 @@ class StrataStudio(QWidget):
             self.brand_primary.setText("STRATA")
             self.brand_slash.setText("//")
             self.brand_sub.setText("EVA-01")
-            side_pad = 36 if self.width() >= 1040 else 16
-            self.main_layout.setSpacing(8)
-            self.main_layout.setContentsMargins(side_pad, 12, side_pad, 12)
-            self.header_bar_layout.setContentsMargins(20, 6, 20, 6)
-            self.tray_layout.setContentsMargins(18, 9, 18, 9)
-            self.foot_layout.setContentsMargins(20, 9, 20, 9)
+            side_pad = 26 if self.width() >= 1040 else 10
+            self.main_layout.setSpacing(0)
+            self.main_layout.setContentsMargins(side_pad, 6, side_pad, 6)
+            self.header_bar_layout.setContentsMargins(16, 6, 16, 6)
+            self.tray_layout.setContentsMargins(14, 8, 14, 8)
             self.header_rail.set_hardware_plate("eva01", "eva01-rail.png")
             self.tray.set_hardware_plate("eva01", "eva01-bar.png")
             self.foot.set_hardware_plate("eva01", "eva01-bar.png")
@@ -1369,12 +1383,11 @@ class StrataStudio(QWidget):
             self.brand_primary.setText("STRATA")
             self.brand_slash.setText("//")
             self.brand_sub.setText("EVA-02")
-            side_pad = 36 if self.width() >= 1040 else 16
-            self.main_layout.setSpacing(8)
-            self.main_layout.setContentsMargins(side_pad, 12, side_pad, 12)
-            self.header_bar_layout.setContentsMargins(20, 6, 20, 6)
-            self.tray_layout.setContentsMargins(18, 9, 18, 9)
-            self.foot_layout.setContentsMargins(20, 9, 20, 9)
+            side_pad = 26 if self.width() >= 1040 else 10
+            self.main_layout.setSpacing(0)
+            self.main_layout.setContentsMargins(side_pad, 6, side_pad, 6)
+            self.header_bar_layout.setContentsMargins(16, 6, 16, 6)
+            self.tray_layout.setContentsMargins(14, 8, 14, 8)
             self.header_rail.set_hardware_plate("eva02", "eva02-rail.png")
             self.tray.set_hardware_plate("eva02", "eva02-bar.png")
             self.foot.set_hardware_plate("eva02", "eva02-bar.png")
@@ -1382,11 +1395,10 @@ class StrataStudio(QWidget):
             self.brand_primary.setText("STRATA")
             self.brand_slash.setText("/")
             self.brand_sub.setText("MIN")
-            self.main_layout.setSpacing(7)
-            self.main_layout.setContentsMargins(12, 10, 12, 10)
-            self.header_bar_layout.setContentsMargins(0, 0, 0, 0)
-            self.tray_layout.setContentsMargins(10, 7, 10, 7)
-            self.foot_layout.setContentsMargins(12, 8, 12, 8)
+            self.main_layout.setSpacing(0)
+            self.main_layout.setContentsMargins(0, 0, 0, 0)
+            self.header_bar_layout.setContentsMargins(20, 8, 20, 8)
+            self.tray_layout.setContentsMargins(12, 8, 12, 8)
             self.header_rail.set_hardware_plate("")
             self.tray.set_hardware_plate("")
             self.foot.set_hardware_plate("")
@@ -1394,11 +1406,10 @@ class StrataStudio(QWidget):
             self.brand_primary.setText("Strata")
             self.brand_slash.setText("/")
             self.brand_sub.setText("Studio")
-            self.main_layout.setSpacing(10)
-            self.main_layout.setContentsMargins(18, 18, 18, 18)
-            self.header_bar_layout.setContentsMargins(0, 0, 0, 0)
-            self.tray_layout.setContentsMargins(14, 10, 14, 10)
-            self.foot_layout.setContentsMargins(16, 11, 16, 11)
+            self.main_layout.setSpacing(0)
+            self.main_layout.setContentsMargins(0, 0, 0, 0)
+            self.header_bar_layout.setContentsMargins(20, 8, 20, 8)
+            self.tray_layout.setContentsMargins(12, 8, 12, 8)
             self.header_rail.set_hardware_plate("")
             self.tray.set_hardware_plate("")
             self.foot.set_hardware_plate("")
@@ -1409,6 +1420,9 @@ class StrataStudio(QWidget):
         self.eva02_hud.setVisible(is_eva02)
         self.eva02_hud.set_compact(compact)
         self._set_eva_effects_enabled(is_eva01 or is_eva02)
+
+        # Update console telemetry theme
+        self.console_view.set_theme(self.theme_name)
 
         # Recolor all registered button icons
         for b, pic, role, sz in self._themed_buttons:
@@ -1425,7 +1439,7 @@ class StrataStudio(QWidget):
 
         self._refresh_tab_icons()
         self._update_engine_status_hint()
-        self._refresh_run_button_icon()
+        self._refresh_run_button_style()
         self.update()
 
         if persist:
@@ -1440,50 +1454,118 @@ class StrataStudio(QWidget):
         self._apply_theme(next_theme, persist=True)
 
     def _refresh_tab_icons(self) -> None:
-        t = palette(self.theme_name)
-        cur = self.stack.currentIndex() if hasattr(self, "stack") else 0
-        for idx, (b, pic) in enumerate(zip(self.tab_buttons, self._tab_icon_names)):
-            col = t["accent"] if idx == cur else t["icon_muted"]
-            b.setIcon(icon(pic, col, 15))
+        # Top-bar navigation uses clean Basalt typography (no icon clutter)
+        return
+
+    def _refresh_run_button_style(self) -> None:
+        running = self.server_state in ("loading", "running")
+        is_hw = self.theme_name in ("magi", "eva01", "eva02")
+        if is_hw:
+            self.run_btn.setObjectName("stop" if running else "primary")
+        else:
+            self.run_btn.setObjectName("outlineStop" if running else "outlineCta")
+        self.run_btn.style().unpolish(self.run_btn)
+        self.run_btn.style().polish(self.run_btn)
+        self._refresh_run_button_icon()
 
     def _refresh_run_button_icon(self) -> None:
         t = palette(self.theme_name)
         running = self.server_state in ("loading", "running")
+        is_hw = self.theme_name in ("magi", "eva01", "eva02")
         if running:
-            ico_color = "#FFF4EC" if self.theme_name in ("magi", "eva01", "eva02") else t["error"]
-            self.run_btn.setIcon(icon("stop", ico_color, 16))
+            ico_color = "#FFF4EC" if is_hw else t["error"]
+            self.run_btn.setIcon(icon("stop", ico_color, 13))
         else:
-            self.run_btn.setIcon(icon("start", t["cta_ink"], 16))
+            self.run_btn.setIcon(icon("start", t["cta_ink"], 13))
 
     # ------------------------------------------------------------------ UI
     def _build_ui(self):
-        main = box(self, gap=10, pad=18)
+        main = box(self, gap=0, pad=0)
         self.main_layout = main
 
-        # Top Header wrapped in HardwarePlate (transparent in dark/light, 3D Cycles rail in MAGI)
-        self.header_rail = HardwarePlate("headerRail", "magi-rail.png")
-        bar = box(self.header_rail, row=True, gap=8, pad=0)
+        # ==================== TOP BAR (Basalt 1:1 Shell) ====================
+        self.header_rail = HardwarePlate("topBar", "magi-rail.png")
+        bar = box(self.header_rail, row=True, gap=6, pad=0)
+        bar.setContentsMargins(20, 8, 20, 8)
         self.header_bar_layout = bar
 
         self.brand_mark = label()
-        self.brand_mark.setPixmap(logo_pixmap(34, self.theme_name))
-        self.brand_mark.setFixedSize(34, 34)
+        self.brand_mark.setPixmap(logo_pixmap(24, self.theme_name))
+        self.brand_mark.setFixedSize(26, 26)
         bar.addWidget(self.brand_mark)
 
-        brand_row = box(row=True, gap=5)
-        self.brand_primary = label("Strata", "brand")
+        brand_row = box(row=True, gap=4)
+        self.brand_primary = label("STRATA", "brand")
         self.brand_slash = label("/", "brandSlash")
         self.brand_sub = label("Studio", "brandSub")
         brand_row.addWidget(self.brand_primary)
         brand_row.addWidget(self.brand_slash)
         brand_row.addWidget(self.brand_sub)
         bar.addLayout(brand_row)
-        bar.addSpacing(6)
+        bar.addSpacing(4)
+
+        # Active model/profile pill (clicks to Model configuration)
+        self.model_pill = QPushButton("strata-local")
+        self.model_pill.setObjectName("modelPill")
+        self.model_pill.setCursor(Qt.PointingHandCursor)
+        set_prop(self.model_pill, "state", "stopped")
+        self.model_pill.clicked.connect(lambda: self._switch_tab(1))
+        bar.addWidget(self.model_pill)
 
         self.status_pill = label(tr("status.stopped", self.lang), "status")
         set_prop(self.status_pill, "state", "stopped")
         bar.addWidget(self.status_pill)
+
+        self.eva_visor = EvaVisorWidget()
+        self._reg_tip(self.eva_visor, "visor.eva01_tip")
+        self.eva_visor.setToolTip(tr("visor.eva01_tip", self.lang))
+        bar.addWidget(self.eva_visor, 0, Qt.AlignVCenter)
+        self.eva02_hud = Eva02HudWidget()
+        self._reg_tip(self.eva02_hud, "visor.eva02_tip")
+        self.eva02_hud.setToolTip(tr("visor.eva02_tip", self.lang))
+        bar.addWidget(self.eva02_hud, 0, Qt.AlignVCenter)
+
         bar.addStretch(1)
+
+        # Top-level Navigation Links (Console | Model | Parameters | API)
+        self.tab_buttons: list[QPushButton] = []
+        self._tab_icon_names: list[str] = []
+        tab_specs = [
+            ("nav.console", "activity", "nav.console_tip"),
+            ("tab.model", "layers", "tab.model_tip"),
+            ("tab.params", "sliders", "tab.params_tip"),
+            ("nav.connect", "code", "tab.connect_tip"),
+        ]
+        for idx, (tkey, ico, tipkey) in enumerate(tab_specs):
+            b = QPushButton(tr(tkey, self.lang))
+            b.setObjectName("navBtn")
+            b.setCheckable(True)
+            b.setToolTip(tr(tipkey, self.lang))
+            b.setCursor(Qt.PointingHandCursor)
+            b.clicked.connect(lambda checked=False, i=idx: self._switch_tab(i))
+            bar.addWidget(b)
+            self.tab_buttons.append(b)
+            self._tab_icon_names.append(ico)
+
+        self.open_chat_btn = QPushButton(tr("nav.chat", self.lang))
+        self.open_chat_btn.setObjectName("navBtn")
+        self.open_chat_btn.setCursor(Qt.PointingHandCursor)
+        self.open_chat_btn.setEnabled(False)
+        self.open_chat_btn.clicked.connect(self._open_chat)
+        self._reg_text(self.open_chat_btn, "nav.chat")
+        self._reg_tip(self.open_chat_btn, "nav.chat_tip")
+        bar.addWidget(self.open_chat_btn)
+
+        sep = frame("vrule")
+        sep.setFixedHeight(16)
+        bar.addWidget(sep)
+
+        self.run_btn = QPushButton(tr("foot.start", self.lang))
+        self.run_btn.setObjectName("outlineCta")
+        self.run_btn.setIconSize(QSize(13, 13))
+        self.run_btn.setCursor(Qt.PointingHandCursor)
+        self.run_btn.clicked.connect(self._toggle_server)
+        bar.addWidget(self.run_btn)
 
         self.engine_chip = QPushButton(tr("engine.checking", self.lang))
         self.engine_chip.setObjectName("engineChip")
@@ -1493,31 +1575,91 @@ class StrataStudio(QWidget):
 
         self.theme_btn = QPushButton(f" {theme_short(self.theme_name, self.lang)}")
         self.theme_btn.setObjectName("themeBtn")
-        self.theme_btn.setIconSize(QSize(15, 15))
+        self.theme_btn.setIconSize(QSize(14, 14))
         self.theme_btn.setCursor(Qt.PointingHandCursor)
         self.theme_btn.clicked.connect(self._toggle_theme)
         bar.addWidget(self.theme_btn)
 
         settings_btn = self._btn(
-            tr("header.settings", self.lang),
+            "",
             self._open_options,
             "settings",
             "ghost",
+            icon_size=15,
             tip=tr("header.settings_tip", self.lang),
         )
-        self._reg_text(settings_btn, "header.settings")
         self._reg_tip(settings_btn, "header.settings_tip")
         bar.addWidget(settings_btn)
         main.addWidget(self.header_rail)
 
-        # Compact Models Library Card (standard card in dark/light, 3D armored bar in MAGI)
+        # ==================== MAIN VIEW STACK ====================
+        self.stack = QStackedWidget()
+        self.log_tab_widget = self._build_log_tab()
+        self.console_view = StudioConsoleView(
+            self.log_tab_widget, theme_name=self.theme_name, lang=self.lang
+        )
+        self.stack.addWidget(self.console_view)        # 0: Console (1:1 Basalt telemetry)
+        self.stack.addWidget(self._build_model_tab())  # 1: Model & profiles
+        self.stack.addWidget(self._build_params_tab()) # 2: Parameters
+        self.stack.addWidget(self._build_connect_tab())# 3: Connect & Code
+        main.addWidget(self.stack, 1)
+
+        # ==================== SINGLE-LINE CONSOLE FOOTER ====================
+        self.foot = HardwarePlate("footDeck", "magi-bar.png")
+        fl = box(self.foot, gap=0, pad=0)
+        self.foot_layout = fl
+        self.console_footer = ConsoleFooterBar()
+        self.progress = self.console_footer.progress
+        self.progress.setRange(0, 1)
+        self.progress.setValue(0)
+        # Hidden alias label kept for legacy callers / tests
+        self.foot_status = label(tr("foot.ready", self.lang), "footerTicker")
+        self.foot_status.setVisible(False)
+        fl.addWidget(self.console_footer)
+        main.addWidget(self.foot)
+
+        self._switch_tab(0)
+
+    def _scroll_wrap(self, inner: QWidget) -> QScrollArea:
+        sc = QScrollArea()
+        sc.setWidgetResizable(True)
+        sc.setFrameShape(QFrame.NoFrame)
+        sc.setWidget(inner)
+        return sc
+
+    def _add_cat_field(self, parent_lay: QVBoxLayout, cat: str, folder_label: str) -> None:
+        head = box(row=True, gap=6)
+        desc = category_description(cat, self.lang)
+        lbl = label(tr(f"model.{cat}", self.lang), "fieldLabel")
+        lbl.setToolTip(f"{folder_label}: {desc}")
+        head.addWidget(lbl)
+        head.addStretch(1)
+        tag = label(folder_label, "folderTag")
+        tag.setToolTip(desc)
+        head.addWidget(tag)
+        parent_lay.addLayout(head)
+
+        combo = QComboBox()
+        combo.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Fixed)
+        combo.setToolTip(f"{folder_label}: {desc}")
+        self._attach_combo_arrow(combo)
+        combo.currentIndexChanged.connect(lambda _i, c=cat: self._on_category_changed(c))
+        parent_lay.addWidget(combo)
+        self.cat_combos[cat] = combo
+        self._cat_labels[cat] = (lbl, tag, combo, folder_label)
+
+    def _build_model_tab(self) -> QWidget:
+        inner = QWidget()
+        lay = box(inner, gap=12, pad=20)
+
+        # Compact Models Library Strip (inside Model view)
         self.tray = HardwarePlate("tray", "magi-bar.png")
-        tr_lay = box(self.tray, row=True, gap=12, pad=11)
-        tr_lay.setContentsMargins(14, 10, 14, 10)
+        tr_lay = box(self.tray, row=True, gap=12, pad=10)
+        tr_lay.setContentsMargins(12, 8, 12, 8)
         self.tray_layout = tr_lay
 
         icon_box = frame("iconBadge")
-        icon_box.setFixedSize(36, 36)
+        icon_box.setFixedSize(34, 34)
         ibl = box(icon_box, pad=0)
         ibl.setAlignment(Qt.AlignCenter)
         self.tray_badge_icon = label()
@@ -1572,13 +1714,13 @@ class StrataStudio(QWidget):
         self._reg_text(btn_open, "tray.btn_open")
         self._reg_tip(btn_open, "tray.btn_open_tip")
         tr_lay.addWidget(btn_open)
-        main.addWidget(self.tray)
+        lay.addWidget(self.tray)
 
         # Compact Profile Bar
         prow = box(row=True, gap=8)
         prow.addWidget(self._reg_text(label(tr("profile.label", self.lang), "profileLabel"), "profile.label"))
         self.profile_combo = QComboBox()
-        self.profile_combo.setMinimumWidth(210)
+        self.profile_combo.setMinimumWidth(220)
         self._attach_combo_arrow(self.profile_combo)
         self.profile_combo.activated.connect(self._on_profile_selected)
         prow.addWidget(self.profile_combo)
@@ -1619,125 +1761,11 @@ class StrataStudio(QWidget):
 
         self.session_chip = label("", "metaChip")
         prow.addWidget(self.session_chip)
-        main.addLayout(prow)
-
-        # Main Workspace Card with Tabs
-        workspace = frame("card")
-        wl = box(workspace, gap=0, pad=0)
-
-        tabbar = box(row=True, gap=4)
-        tabbar.setContentsMargins(14, 4, 14, 0)
-        self.tab_buttons: list[QPushButton] = []
-        self._tab_icon_names: list[str] = []
-        tab_specs = [
-            ("tab.model", "layers", "tab.model_tip"),
-            ("tab.params", "sliders", "tab.params_tip"),
-            ("tab.connect", "code", "tab.connect_tip"),
-            ("tab.log", "log", "tab.log_tip"),
-        ]
-        for idx, (tkey, ico, tipkey) in enumerate(tab_specs):
-            b = QPushButton(f" {tr(tkey, self.lang)}")
-            b.setObjectName("tabBtn")
-            b.setCheckable(True)
-            b.setIconSize(QSize(15, 15))
-            b.setToolTip(tr(tipkey, self.lang))
-            b.setCursor(Qt.PointingHandCursor)
-            b.clicked.connect(lambda checked=False, i=idx: self._switch_tab(i))
-            tabbar.addWidget(b)
-            self.tab_buttons.append(b)
-            self._tab_icon_names.append(ico)
-        tabbar.addStretch(1)
-        self.eva_visor = EvaVisorWidget()
-        self._reg_tip(self.eva_visor, "visor.eva01_tip")
-        self.eva_visor.setToolTip(tr("visor.eva01_tip", self.lang))
-        tabbar.addWidget(self.eva_visor, 0, Qt.AlignVCenter)
-        self.eva02_hud = Eva02HudWidget()
-        self._reg_tip(self.eva02_hud, "visor.eva02_tip")
-        self.eva02_hud.setToolTip(tr("visor.eva02_tip", self.lang))
-        tabbar.addWidget(self.eva02_hud, 0, Qt.AlignVCenter)
-        wl.addLayout(tabbar)
-        wl.addWidget(frame("rule"))
-
-        self.stack = QStackedWidget()
-        self.stack.addWidget(self._build_model_tab())
-        self.stack.addWidget(self._build_params_tab())
-        self.stack.addWidget(self._build_connect_tab())
-        self.stack.addWidget(self._build_log_tab())
-        wl.addWidget(self.stack, 1)
-        main.addWidget(workspace, 1)
-
-        # Footer Action Bar (standard card in dark/light, 3D armored bar in MAGI)
-        self.foot = HardwarePlate("footDeck", "magi-bar.png")
-        fl = box(self.foot, row=True, gap=12, pad=12)
-        fl.setContentsMargins(16, 11, 16, 11)
-        self.foot_layout = fl
-        st = box(gap=6)
-        self.foot_status = label(tr("foot.ready", self.lang), "h2")
-        self.progress = QProgressBar()
-        self.progress.setRange(0, 1)
-        self.progress.setValue(0)
-        self.progress.setTextVisible(False)
-        st.addWidget(self.foot_status)
-        st.addWidget(self.progress)
-        fl.addLayout(st, 1)
-
-        self.open_chat_btn = self._btn(
-            tr("foot.open_chat", self.lang),
-            self._open_chat,
-            "globe",
-            tip=tr("foot.open_chat_tip", self.lang),
-        )
-        self._reg_text(self.open_chat_btn, "foot.open_chat")
-        self._reg_tip(self.open_chat_btn, "foot.open_chat_tip")
-        self.open_chat_btn.setMinimumWidth(168)
-        self.open_chat_btn.setEnabled(False)
-        fl.addWidget(self.open_chat_btn)
-
-        self.run_btn = QPushButton(tr("foot.start", self.lang))
-        self.run_btn.setObjectName("primary")
-        self.run_btn.setIconSize(QSize(16, 16))
-        self.run_btn.setMinimumWidth(164)
-        self.run_btn.setCursor(Qt.PointingHandCursor)
-        self.run_btn.clicked.connect(self._toggle_server)
-        fl.addWidget(self.run_btn)
-        main.addWidget(self.foot)
-
-        self._switch_tab(0)
-
-    def _scroll_wrap(self, inner: QWidget) -> QScrollArea:
-        sc = QScrollArea()
-        sc.setWidgetResizable(True)
-        sc.setFrameShape(QFrame.NoFrame)
-        sc.setWidget(inner)
-        return sc
-
-    def _add_cat_field(self, parent_lay: QVBoxLayout, cat: str, folder_label: str) -> None:
-        head = box(row=True, gap=6)
-        desc = category_description(cat, self.lang)
-        lbl = label(tr(f"model.{cat}", self.lang), "fieldLabel")
-        lbl.setToolTip(f"{folder_label}: {desc}")
-        head.addWidget(lbl)
-        head.addStretch(1)
-        tag = label(folder_label, "folderTag")
-        tag.setToolTip(desc)
-        head.addWidget(tag)
-        parent_lay.addLayout(head)
-
-        combo = QComboBox()
-        combo.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Fixed)
-        combo.setToolTip(f"{folder_label}: {desc}")
-        self._attach_combo_arrow(combo)
-        combo.currentIndexChanged.connect(lambda _i, c=cat: self._on_category_changed(c))
-        parent_lay.addWidget(combo)
-        self.cat_combos[cat] = combo
-        self._cat_labels[cat] = (lbl, tag, combo, folder_label)
-
-    def _build_model_tab(self) -> QWidget:
-        inner = QWidget()
-        lay = box(inner, gap=10, pad=14)
+        lay.addLayout(prow)
+        lay.addWidget(frame("rule"))
 
         self.cat_combos: dict[str, QComboBox] = {}
-        cols = box(row=True, gap=12)
+        cols = box(row=True, gap=14)
 
         # Left column: Core model + Speculative drafting
         left_col = box(gap=10)
@@ -2428,9 +2456,9 @@ class StrataStudio(QWidget):
         for i, b in enumerate(self.tab_buttons):
             b.setChecked(i == idx)
         self._refresh_tab_icons()
-        if idx == 2:
+        if idx == 3:
             self._refresh_snippets()
-        elif idx == 1:
+        elif idx == 2:
             self._refresh_cmd_preview()
 
     def _select_snippet(self, key: str):
@@ -2544,8 +2572,13 @@ class StrataStudio(QWidget):
         mid = effective_model_id(self.cfg)
         if len(mid) > 26:
             mid = mid[:23] + "…"
-        self.session_chip.setText(f"{mid} · :{self.cfg.port}")
-        self.session_chip.setToolTip(f"Model ID: {effective_model_id(self.cfg)}\nURL: {base_root_url(self.cfg)}")
+        chip_txt = f"{mid} · :{self.cfg.port}"
+        tip_txt = f"Model ID: {effective_model_id(self.cfg)}\nURL: {base_root_url(self.cfg)}"
+        self.session_chip.setText(chip_txt)
+        self.session_chip.setToolTip(tip_txt)
+        if hasattr(self, "model_pill"):
+            self.model_pill.setText(mid)
+            self.model_pill.setToolTip(tip_txt)
 
     def _refresh_cmd_preview(self):
         try:
@@ -2574,8 +2607,8 @@ class StrataStudio(QWidget):
         term = bundled_terminal_dir()
         if exe.is_file() and term:
             self.engine_chip.setText(f" {exe.name}")
-            self.engine_chip.setIcon(icon("check", t["ok"], 14))
-            self.engine_chip.setIconSize(QSize(14, 14))
+            self.engine_chip.setIcon(icon("check", t["secondary"], 13))
+            self.engine_chip.setIconSize(QSize(13, 13))
             self.engine_chip.setToolTip(tr("engine.ready_tip", self.lang, exe=exe))
             set_prop(self.engine_chip, "ok", True)
         elif not exe.is_file():
@@ -2713,13 +2746,14 @@ class StrataStudio(QWidget):
     def _clear_log(self):
         self.log_view.clear()
         self._log_lines = 0
+        self._warn_lines = 0
         self._update_log_counters()
 
     def _update_log_counters(self):
         n = self._log_lines
         self.log_count_chip.setText(tr("log.lines", self.lang, n=n))
-        log_title = tr("tab.log", self.lang)
-        self.tab_buttons[3].setText(f" {log_title} ({n})" if n else f" {log_title}")
+        if hasattr(self, "console_view"):
+            self.console_view.set_log_counts(n, self._warn_lines)
 
     def _write_opencode(self):
         self._read_from_ui()
@@ -2749,26 +2783,26 @@ class StrataStudio(QWidget):
         self.server_state = state
         self._update_status_pill()
         set_prop(self.status_pill, "state", state)
+        if hasattr(self, "model_pill"):
+            set_prop(self.model_pill, "state", state)
         self._set_foot_key(text_key, **kwargs)
         if state == "loading":
             self.progress.setRange(0, 0)
+            self.telemetry_timer.setInterval(1000)
         elif state == "running":
             self.progress.setRange(0, 1)
-            self.progress.setValue(1)
+            self.progress.setValue(0)
+            self.telemetry_timer.setInterval(1000)
         else:
             self.progress.setRange(0, 1)
             self.progress.setValue(0)
+            self.telemetry_timer.setInterval(2600)
+            if hasattr(self, "console_view"):
+                self.console_view.set_stopped_state(self.cfg.max_context)
         running = state in ("loading", "running")
         self.open_chat_btn.setEnabled(state == "running")
-        if running:
-            self.run_btn.setText(tr("foot.stop", self.lang))
-            self.run_btn.setObjectName("stop")
-        else:
-            self.run_btn.setText(tr("foot.start", self.lang))
-            self.run_btn.setObjectName("primary")
-        self._refresh_run_button_icon()
-        self.run_btn.style().unpolish(self.run_btn)
-        self.run_btn.style().polish(self.run_btn)
+        self.run_btn.setText(tr("foot.stop" if running else "foot.start", self.lang))
+        self._refresh_run_button_style()
         if self.theme_name in ("eva01", "eva02"):
             self._eva_sync_glow_frame()
 
@@ -2777,8 +2811,15 @@ class StrataStudio(QWidget):
             return
         cleaned = text.rstrip("\r\n")
         self.log_view.appendPlainText(cleaned)
-        self._log_lines = min(4000, self._log_lines + cleaned.count("\n") + 1)
+        lines = cleaned.splitlines()
+        self._log_lines = min(4000, self._log_lines + max(1, len(lines)))
+        for ln in lines:
+            low = ln.lower()
+            if "warn" in low or "error" in low or "err:" in low or "fail" in low:
+                self._warn_lines += 1
         self._update_log_counters()
+        if lines and self.server_state in ("loading", "error"):
+            self.console_footer.set_ticker(lines[-1][:140])
         if self.autoscroll_chk.isChecked():
             bar = self.log_view.verticalScrollBar()
             bar.setValue(bar.maximum())
@@ -2825,7 +2866,8 @@ class StrataStudio(QWidget):
         self._clear_log()
         self._append_log(tr("log.starting", self.lang, url=self.active_url))
         self._append_log(tr("log.config", self.lang, path=self.active_cfg_path))
-        self._switch_tab(3)
+        self._switch_tab(0)
+        self.console_view.select_panel_tab(4)  # Show Logs while booting; switches to Slots when live
 
         self.proc = QProcess(self)
         self.proc.setProcessChannelMode(QProcess.MergedChannels)
@@ -2894,8 +2936,49 @@ class StrataStudio(QWidget):
             return
         if ok and self.server_state == "loading":
             self._set_state("running", "srv.running", url=self.active_url)
+            self.console_view.select_panel_tab(2)  # Jump straight to Slots telemetry view!
+            self._poll_telemetry()
+
+    def _poll_telemetry(self):
+        if self._telemetry_busy:
+            return
+        self._telemetry_busy = True
+        self._telemetry_tick += 1
+        running = self.server_state in ("running", "loading") and bool(self.active_url)
+        base_url = self.active_url
+        api_key = self.cfg.api_key
+        want_heat = running and (self._telemetry_tick == 1 or self._telemetry_tick % 8 == 0)
+        want_local_hw = (not running) or (self._telemetry_tick % 3 == 0)
+
+        def worker():
+            try:
+                if running:
+                    snap = fetch_server_snapshot(
+                        base_url,
+                        api_key=api_key,
+                        include_expert_heat=want_heat,
+                        include_local_hw=want_local_hw,
+                    )
+                else:
+                    snap = {"ok": False, "metrics": None, "expert_heat": None, "local_hw": probe_local_hardware()}
+            except Exception:
+                snap = {"ok": False, "metrics": None, "expert_heat": None, "local_hw": None}
+            self.telemetry_signal.emit(snap)
+
+        threading.Thread(target=worker, daemon=True).start()
+
+    def _on_telemetry(self, snap: dict):
+        self._telemetry_busy = False
+        if not hasattr(self, "console_view"):
+            return
+        ticker, totals = self.console_view.apply_snapshot(snap, self.server_state, self.cfg.max_context)
+        if ticker and self.server_state == "running":
+            self.console_footer.set_ticker(ticker)
+        if totals:
+            self.console_footer.set_totals(totals)
 
     def closeEvent(self, event):
+        self.telemetry_timer.stop()
         if self.proc is not None and self.proc.state() != QProcess.NotRunning:
             self._stop_server()
         try:

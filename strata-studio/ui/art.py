@@ -65,6 +65,10 @@ SHAPES = {
     "sliders": '<path d="M4 21v-7m0-4V3m8 18v-9m0-4V3m8 18v-5m0-4V3M1 14h6m2-6h6m2 8h6"/>',
     "clear": '<path d="M4 7h16M6 7l1 13h10l1-13M9 4h6"/>',
     "external": '<path d="M14 4h6v6m0-6-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
+    "activity": '<path d="M3 12h4l3-7 4 14 3-7h4"/>',
+    "cpu": '<rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/>',
+    "database": '<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.66 3.58 3 8 3s8-1.34 8-3V5"/><path d="M4 12c0 1.66 3.58 3 8 3s8-1.34 8-3"/>',
+    "grid": '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
 }
 
 THEMES: dict[str, dict[str, str]] = {
@@ -100,12 +104,12 @@ THEMES: dict[str, dict[str, str]] = {
         "pill_fg": "#9AB8FF",
         "pill_tint": "#1A253D",
         "pill_border": "#354D80",
-        "ok": "#45B889",
-        "ok_tint": "#152923",
-        "ok_border": "#264F40",
-        "amber": "#E8B254",
-        "amber_tint": "#2E2516",
-        "amber_border": "#574422",
+        "ok": "#6E9E84",
+        "ok_tint": "#141A18",
+        "ok_border": "#2A3631",
+        "amber": "#C99A4E",
+        "amber_tint": "#1D1914",
+        "amber_border": "#3D3324",
         "error": "#F07570",
         "error_bg": "#341C20",
         "error_hover": "#452329",
@@ -121,6 +125,12 @@ THEMES: dict[str, dict[str, str]] = {
         "check_disabled_svg": "check-disabled-dark.svg",
         "icon": "#D6DCE8",
         "icon_muted": "#929EB3",
+        "hero_hot": "#4EA1FF",
+        "chart_secondary": "#B8C7DE",
+        "tier_vram": "#9CC4F5",
+        "tier_peer": "#9A86E0",
+        "tier_ram": "#4B566E",
+        "tier_warn": "#E8B254",
     },
     "light": {
         "name": "light",
@@ -175,6 +185,12 @@ THEMES: dict[str, dict[str, str]] = {
         "check_disabled_svg": "check-disabled-light.svg",
         "icon": "#303B4D",
         "icon_muted": "#66758B",
+        "hero_hot": "#0B74E8",
+        "chart_secondary": "#536379",
+        "tier_vram": "#365580",
+        "tier_peer": "#6F5AC7",
+        "tier_ram": "#9AA8BE",
+        "tier_warn": "#C47D12",
     },
     "magi": {
         "name": "magi",
@@ -230,6 +246,12 @@ THEMES: dict[str, dict[str, str]] = {
         "check_disabled_svg": "check-disabled-dark.svg",
         "icon": "#F2DFC6",
         "icon_muted": "#A99177",
+        "hero_hot": "#FF881C",
+        "chart_secondary": "#DFCBB1",
+        "tier_vram": "#DFCBB1",
+        "tier_peer": "#B388EB",
+        "tier_ram": "#5E4B3B",
+        "tier_warn": "#FFB84D",
     },
     "eva01": {
         "name": "eva01",
@@ -285,6 +307,12 @@ THEMES: dict[str, dict[str, str]] = {
         "check_disabled_svg": "check-disabled-dark.svg",
         "icon": "#E6DCFA",
         "icon_muted": "#9D8AC4",
+        "hero_hot": "#6BFF2E",
+        "chart_secondary": "#C39EFF",
+        "tier_vram": "#C5A9FF",
+        "tier_peer": "#FF942E",
+        "tier_ram": "#573D8C",
+        "tier_warn": "#FF942E",
     },
     "eva02": {
         "name": "eva02",
@@ -340,6 +368,12 @@ THEMES: dict[str, dict[str, str]] = {
         "check_disabled_svg": "check-disabled-dark.svg",
         "icon": "#E8EDF5",
         "icon_muted": "#9AA5B8",
+        "hero_hot": "#F78A18",
+        "chart_secondary": "#1CE8B5",
+        "tier_vram": "#1CE8B5",
+        "tier_peer": "#F78A18",
+        "tier_ram": "#5E2B33",
+        "tier_warn": "#FFA03A",
     },
     "minimal": {
         "name": "minimal",
@@ -373,12 +407,12 @@ THEMES: dict[str, dict[str, str]] = {
         "pill_fg": "#E6EBF2",
         "pill_tint": "#20252F",
         "pill_border": "#4E576A",
-        "ok": "#3CC98B",
-        "ok_tint": "#11241C",
-        "ok_border": "#22523D",
-        "amber": "#D9A441",
-        "amber_tint": "#261E11",
-        "amber_border": "#52401D",
+        "ok": "#7AA18B",
+        "ok_tint": "#131716",
+        "ok_border": "#262D2A",
+        "amber": "#C89B52",
+        "amber_tint": "#1A1713",
+        "amber_border": "#3A3226",
         "error": "#E06363",
         "error_bg": "#2B1517",
         "error_hover": "#3A1C1F",
@@ -394,8 +428,69 @@ THEMES: dict[str, dict[str, str]] = {
         "check_disabled_svg": "check-disabled-dark.svg",
         "icon": "#CFD6E2",
         "icon_muted": "#8790A0",
+        "hero_hot": "#D9A441",
+        "chart_secondary": "#A9B4C6",
+        "tier_vram": "#B6C2D4",
+        "tier_peer": "#8C84D6",
+        "tier_ram": "#444C5C",
+        "tier_warn": "#D9A441",
     },
 }
+
+HEAT_RAMPS: dict[str, tuple[tuple[float, tuple[int, int, int]], ...]] = {
+    "minimal": (
+        (0.00, (30, 34, 43)),
+        (0.30, (48, 56, 72)),
+        (0.48, (82, 98, 124)),
+        (0.66, (152, 134, 86)),
+        (0.84, (217, 164, 65)),
+        (1.00, (247, 232, 190)),
+    ),
+    "dark": (
+        (0.00, (27, 34, 48)),
+        (0.30, (30, 53, 84)),
+        (0.48, (40, 100, 173)),
+        (0.66, (78, 161, 255)),
+        (0.84, (130, 200, 255)),
+        (1.00, (234, 245, 255)),
+    ),
+    "light": (
+        (0.00, (220, 228, 239)),
+        (0.30, (176, 200, 232)),
+        (0.48, (106, 164, 236)),
+        (0.66, (11, 116, 232)),
+        (0.84, (8, 84, 176)),
+        (1.00, (13, 17, 23)),
+    ),
+    "magi": (
+        (0.00, (36, 28, 22)),
+        (0.30, (82, 43, 18)),
+        (0.48, (168, 74, 12)),
+        (0.66, (255, 136, 28)),
+        (0.84, (255, 184, 77)),
+        (1.00, (255, 244, 228)),
+    ),
+    "eva01": (
+        (0.00, (29, 19, 51)),
+        (0.30, (56, 30, 102)),
+        (0.48, (92, 50, 168)),
+        (0.66, (72, 201, 36)),
+        (0.84, (107, 255, 46)),
+        (1.00, (230, 255, 217)),
+    ),
+    "eva02": (
+        (0.00, (30, 34, 46)),
+        (0.30, (89, 26, 32)),
+        (0.48, (184, 34, 43)),
+        (0.66, (232, 50, 58)),
+        (0.84, (247, 138, 24)),
+        (1.00, (255, 240, 214)),
+    ),
+}
+
+
+def heat_ramp(theme_name: str = "minimal") -> tuple[tuple[float, tuple[int, int, int]], ...]:
+    return HEAT_RAMPS.get(theme_name, HEAT_RAMPS["minimal"])
 
 _FONTS_LOADED = False
 _SANS_FAMILY = "Segoe UI"
@@ -1419,23 +1514,24 @@ QLabel#notice {{
 
 /* Status & Info Pills */
 QLabel#status {{
-    font-size: 12px;
-    font-weight: 600;
-    color: {t['secondary']};
-    background: {t['button']};
-    border: 1px solid {t['line']};
+    font-family: '{mono}', 'Consolas', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    color: {t['muted']};
+    background: transparent;
+    border: 1px solid {t['line_subtle']};
     border-radius: {ctrl_r};
-    padding: 4px 10px;
+    padding: 4px 9px;
 }}
 QLabel#status[state="running"] {{
-    color: {t['ok']};
-    background: {t['ok_tint']};
-    border: 1px solid {t['ok_border']};
+    color: {t['bright']};
+    background: {t['subsurface']};
+    border: 1px solid {t['line_strong']};
 }}
 QLabel#status[state="loading"] {{
-    color: {t['accent']};
-    background: {t['accent_tint']};
-    border: 1px solid {t['accent_border']};
+    color: {t['amber']};
+    background: {t['subsurface']};
+    border: 1px solid {t['amber_border']};
 }}
 QLabel#status[state="error"] {{
     color: {t['error']};
@@ -1559,23 +1655,25 @@ QPushButton#dangerIconBtn:disabled {{
 
 /* Engine Status Chip Button */
 QPushButton#engineChip {{
-    font-size: 12px;
-    font-weight: 600;
+    font-family: '{mono}', 'Consolas', monospace;
+    font-size: 11px;
+    font-weight: 500;
     border-radius: {ctrl_r};
-    padding: 5px 11px;
+    padding: 4px 10px;
     min-height: 18px;
 }}
 QPushButton#engineChip[ok="true"] {{
-    color: {t['ok']};
-    background: {t['ok_tint']};
-    border: 1px solid {t['ok_border']};
+    color: {t['secondary']};
+    background: transparent;
+    border: 1px solid {t['line_subtle']};
 }}
 QPushButton#engineChip[ok="true"]:hover {{
-    border-color: {t['ok']};
+    color: {t['bright']};
+    border-color: {t['line_strong']};
 }}
 QPushButton#engineChip[ok="false"] {{
     color: {t['amber']};
-    background: {t['amber_tint']};
+    background: {t['subsurface']};
     border: 1px solid {t['amber_border']};
 }}
 QPushButton#engineChip[ok="false"]:hover {{
@@ -1814,6 +1912,281 @@ QToolTip {{
     border: 1px solid {t['line_strong']};
     border-radius: {pill_r};
     font-size: 12px;
+}}
+
+/* Basalt-style Console Shell, Hairline Surfaces & Dense Telemetry Typography */
+QFrame#topBar {{
+    background: {t['page']};
+    border: none;
+    border-bottom: 1px solid {t['line_subtle']};
+}}
+QPushButton#navBtn {{
+    border-image: none;
+    background: transparent;
+    border: none;
+    border-radius: 4px;
+    padding: 6px 10px;
+    color: {t['muted']};
+    font-size: 13px;
+    font-weight: 500;
+    min-height: 20px;
+}}
+QPushButton#navBtn:hover {{
+    color: {t['bright']};
+    background: transparent;
+}}
+QPushButton#navBtn:checked {{
+    color: {t['bright']};
+    font-weight: 700;
+    background: transparent;
+}}
+QPushButton#modelPill {{
+    border-image: none;
+    background: {t['subsurface']};
+    border: 1px solid {t['line']};
+    border-radius: 5px;
+    padding: 4px 10px;
+    color: {t['bright']};
+    font-family: '{mono}', 'Consolas', monospace;
+    font-size: 12px;
+    font-weight: 600;
+    min-height: 18px;
+}}
+QPushButton#modelPill:hover {{
+    border-color: {t['line_strong']};
+}}
+QPushButton#modelPill[state="running"] {{
+    border-color: {t['ok_border']};
+}}
+QPushButton#modelPill[state="loading"] {{
+    border-color: {t['amber_border']};
+}}
+QPushButton#modelPill[state="error"] {{
+    border-color: {t['error_border']};
+}}
+QPushButton#outlineCta {{
+    border-image: none;
+    background: {t['cta_bg']};
+    border: 1px solid {t['cta_bg']};
+    border-radius: 5px;
+    padding: 5px 14px;
+    color: {t['cta_ink']};
+    font-size: 12px;
+    font-weight: 600;
+    min-height: 18px;
+}}
+QPushButton#outlineCta:hover {{
+    background: {t['cta_hover']};
+    border-color: {t['cta_hover']};
+    color: {t['cta_ink']};
+}}
+QPushButton#outlineCta:disabled {{
+    background: {t['button_disabled']};
+    border-color: {t['line_subtle']};
+    color: {t['disabled_text']};
+}}
+QPushButton#outlineStop {{
+    border-image: none;
+    background: {t['button']};
+    border: 1px solid {t['error_border']};
+    border-radius: 5px;
+    padding: 5px 14px;
+    color: {t['bright']};
+    font-size: 12px;
+    font-weight: 600;
+    min-height: 18px;
+}}
+QPushButton#outlineStop:hover {{
+    background: {t['error_bg']};
+    border-color: {t['error']};
+    color: {t['bright']};
+}}
+QFrame#heroBand {{
+    background: transparent;
+    border: none;
+}}
+QFrame#hairlineCard {{
+    background: transparent;
+    border: none;
+    border-top: 1px solid {t['line_subtle']};
+}}
+QFrame#sourceStrip {{
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid {t['line_subtle']};
+}}
+QLabel#heroKicker {{
+    font-family: '{mono}', 'Consolas', monospace;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    color: {t['secondary']};
+}}
+QLabel#heroMeta {{
+    font-size: 11px;
+    color: {t['muted']};
+}}
+QLabel#heroValue {{
+    font-family: '{mono}', 'Consolas', monospace;
+    font-size: 40px;
+    font-weight: 600;
+    letter-spacing: -1px;
+    color: {t['bright']};
+}}
+QLabel#heroValueHot {{
+    font-family: '{mono}', 'Consolas', monospace;
+    font-size: 40px;
+    font-weight: 600;
+    letter-spacing: -1px;
+    color: {t['hero_hot']};
+}}
+QLabel#heroUnit {{
+    font-family: '{mono}', 'Consolas', monospace;
+    font-size: 13px;
+    color: {t['muted']};
+}}
+QLabel#heroCaption {{
+    font-size: 11px;
+    color: {t['muted']};
+}}
+QPushButton#panelTabBtn {{
+    border-image: none;
+    background: transparent;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    border-radius: 0;
+    padding: 9px 12px 8px 12px;
+    color: {t['muted']};
+    font-size: 13px;
+    font-weight: 500;
+    min-height: 18px;
+}}
+QPushButton#panelTabBtn:hover {{
+    color: {t['bright']};
+    background: transparent;
+}}
+QPushButton#panelTabBtn:checked {{
+    color: {t['bright']};
+    font-weight: 600;
+    border-bottom: 2px solid {t['hero_hot']};
+    background: transparent;
+}}
+QFrame#slotHeaderBar {{
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid {t['line_subtle']};
+}}
+QLabel#slotTitle {{
+    font-size: 13px;
+    font-weight: 600;
+    color: {t['bright']};
+}}
+QLabel#slotApiHot {{
+    font-family: '{mono}', 'Consolas', monospace;
+    font-size: 11px;
+    font-weight: 600;
+    color: {t['hero_hot']};
+}}
+QLabel#slotApiDim {{
+    font-family: '{mono}', 'Consolas', monospace;
+    font-size: 11px;
+    color: {t['muted']};
+}}
+QLabel#slotSecKicker {{
+    font-family: '{mono}', 'Consolas', monospace;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.9px;
+    color: {t['secondary']};
+}}
+QLabel#slotBigNum {{
+    font-family: '{mono}', 'Consolas', monospace;
+    font-size: 20px;
+    font-weight: 600;
+    color: {t['bright']};
+}}
+QLabel#slotBigHot {{
+    font-family: '{mono}', 'Consolas', monospace;
+    font-size: 20px;
+    font-weight: 600;
+    color: {t['hero_hot']};
+}}
+QLabel#slotMedVal {{
+    font-family: '{mono}', 'Consolas', monospace;
+    font-size: 12px;
+    font-weight: 600;
+    color: {t['bright']};
+}}
+QLabel#kvKey {{
+    font-size: 12px;
+    color: {t['muted']};
+}}
+QLabel#kvVal {{
+    font-family: '{mono}', 'Consolas', monospace;
+    font-size: 12px;
+    color: {t['bright']};
+}}
+QLabel#kvValHot {{
+    font-family: '{mono}', 'Consolas', monospace;
+    font-size: 12px;
+    font-weight: 600;
+    color: {t['hero_hot']};
+}}
+QLabel#kvValOk {{
+    font-family: '{mono}', 'Consolas', monospace;
+    font-size: 12px;
+    font-weight: 600;
+    color: {t['ok']};
+}}
+QLabel#kvValWarn {{
+    font-family: '{mono}', 'Consolas', monospace;
+    font-size: 12px;
+    color: {t['amber']};
+}}
+QLabel#kvValDim {{
+    font-family: '{mono}', 'Consolas', monospace;
+    font-size: 12px;
+    color: {t['muted']};
+}}
+QFrame#consoleFooter {{
+    background: {t['page']};
+    border: none;
+    border-top: 1px solid {t['line_subtle']};
+}}
+QLabel#footerTicker {{
+    font-family: '{mono}', 'Consolas', monospace;
+    font-size: 11px;
+    color: {t['secondary']};
+}}
+QLabel#footerTotals {{
+    font-family: '{mono}', 'Consolas', monospace;
+    font-size: 11px;
+    color: {t['muted']};
+}}
+QTableWidget#consoleTable {{
+    background: transparent;
+    border: none;
+    gridline-color: {t['line_subtle']};
+    color: {t['text']};
+    font-family: '{mono}', 'Consolas', monospace;
+    font-size: 12px;
+    selection-background-color: {t['popup_sel']};
+    selection-color: {t['bright']};
+}}
+QTableWidget#consoleTable::item {{
+    padding: 5px 8px;
+    border-bottom: 1px solid {t['line_subtle']};
+}}
+QTableWidget#consoleTable QHeaderView::section {{
+    background: transparent;
+    color: {t['muted']};
+    border: none;
+    border-bottom: 1px solid {t['line']};
+    padding: 5px 8px;
+    font-family: '{sans}', 'Segoe UI', sans-serif;
+    font-size: 11px;
+    font-weight: 500;
+    text-align: left;
 }}
 {hw_overrides}
 """

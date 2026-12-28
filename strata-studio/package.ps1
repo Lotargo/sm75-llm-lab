@@ -54,6 +54,9 @@ $env:PYINSTALLER_CONFIG_DIR = "$PWD\work\cache"
     --add-data "$PWD/ui/fonts;ui/fonts" `
     --add-data "$PWD/ui/assets;ui/assets" `
     --hidden-import jinja2 `
+    --hidden-import ui.telemetry `
+    --hidden-import ui.studio_console `
+    --hidden-import core.telemetry_poller `
     --hidden-import markupsafe `
     --hidden-import numpy `
     --hidden-import PIL `

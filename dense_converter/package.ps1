@@ -71,6 +71,8 @@ $env:PYINSTALLER_CONFIG_DIR = Join-Path $repoRoot 'work\dense-pyi-cache'
     --add-data "$icoPath;assets" `
     --add-data "$pngPath;assets" `
     --hidden-import ui.art `
+    --hidden-import ui.telemetry `
+    --hidden-import forge_console `
     --hidden-import gui_hud `
     --hidden-import gui_i18n `
     --hidden-import gguf_forge.vendor_gguf.constants `

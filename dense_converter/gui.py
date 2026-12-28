@@ -97,6 +97,7 @@ from gguf_forge import (
     test_ggml_lib,
     validate_layer_spec,
 )
+from forge_console import ForgeHeroBand
 from gui_hud import Eva02HudWidget, EvaVisorWidget
 from gui_i18n import (
     LANGUAGE_LABELS,
@@ -121,6 +122,7 @@ from ui.art import (
     set_windows_titlebar_theme,
     theme_asset_pixmap,
 )
+from ui.telemetry import ConsoleFooterBar
 
 SETTINGS_PATH = HERE / "converter_settings.json"
 DEFAULT_THEME = "minimal"
@@ -602,8 +604,8 @@ class StrataForgeStudio(QWidget):
         self.setAcceptDrops(True)
         self.setWindowTitle("Strata Forge")
         self.setWindowIcon(forge_icon())
-        self.resize(1180, 840)
-        self.setMinimumSize(940, 680)
+        self.resize(1260, 820)
+        self.setMinimumSize(960, 680)
 
         self.settings = load_settings()
         self.theme_name: str = self.settings["theme"]
@@ -740,7 +742,10 @@ class StrataForgeStudio(QWidget):
 
     def _set_foot_key(self, key: str, **kwargs) -> None:
         self._last_foot_key = (key, kwargs)
-        self.foot_status.setText(tr(key, self.lang, **kwargs))
+        msg = tr(key, self.lang, **kwargs)
+        self.foot_status.setText(msg)
+        if hasattr(self, "console_footer"):
+            self.console_footer.set_ticker(msg)
 
     def _setup_shortcuts(self) -> None:
         QShortcut(QKeySequence("Ctrl+1"), self, lambda: self._switch_tab(0))
@@ -940,40 +945,31 @@ class StrataForgeStudio(QWidget):
 
         app = QApplication.instance()
         if app is not None:
-            extra_qss = (
-                f"\nQTableWidget {{ background: {t['surface']}; border: 1px solid {t['line']}; "
-                f"border-radius: 8px; gridline-color: {t['line_subtle']}; color: {t['text']}; "
-                f"selection-background-color: {t['accent_tint']}; selection-color: {t['text']}; }}\n"
-                f"QHeaderView::section {{ background: {t['subsurface']}; color: {t['muted']}; "
-                f"border: none; border-bottom: 1px solid {t['line']}; padding: 6px 8px; "
-                f"font-weight: 600; font-size: 11px; }}\n"
-            )
-            app.setStyleSheet(build_stylesheet(name) + extra_qss)
+            app.setStyleSheet(build_stylesheet(name))
         set_windows_titlebar_theme(self, t["is_dark"] == "1")
 
-        self.brand_mark.setPixmap(forge_pixmap(34, name))
         is_magi = name == "magi"
         is_eva01 = name == "eva01"
         is_eva02 = name == "eva02"
+        is_hw = is_magi or is_eva01 or is_eva02
+        self.brand_mark.setPixmap(forge_pixmap(28 if is_hw else 24, name))
 
-        if is_magi or is_eva01 or is_eva02:
+        if is_hw:
             folder = name
-            self.header_bar_layout.setContentsMargins(14, 7, 14, 7)
-            self.tray_layout.setContentsMargins(16, 12, 16, 12)
-            self.foot_layout.setContentsMargins(16, 11, 16, 11)
+            side_pad = 26 if (is_eva01 or is_eva02) and self.width() >= 1080 else 10
+            self.main_layout.setContentsMargins(side_pad, 6, side_pad, 6)
+            self.header_bar_layout.setContentsMargins(16, 6, 16, 6)
+            self.tray_layout.setContentsMargins(14, 7, 14, 7)
             self.header_rail.set_hardware_plate(folder, f"{folder}-rail.png")
             self.tray.set_hardware_plate(folder, f"{folder}-bar.png")
             self.foot.set_hardware_plate(folder, f"{folder}-bar.png")
         else:
-            self.header_bar_layout.setContentsMargins(0, 0, 0, 0)
-            self.tray_layout.setContentsMargins(14, 10, 14, 10)
-            self.foot_layout.setContentsMargins(16, 11, 16, 11)
+            self.main_layout.setContentsMargins(0, 0, 0, 0)
+            self.header_bar_layout.setContentsMargins(20, 8, 20, 8)
+            self.tray_layout.setContentsMargins(20, 6, 20, 6)
             self.header_rail.set_hardware_plate("")
             self.tray.set_hardware_plate("")
             self.foot.set_hardware_plate("")
-
-        side_pad = 32 if (is_eva01 or is_eva02) and self.width() >= 1080 else 18
-        self.main_layout.setContentsMargins(side_pad, 14, side_pad, 14)
 
         compact = self.width() < 1040
         self.eva_visor.setVisible(is_eva01)
@@ -981,13 +977,15 @@ class StrataForgeStudio(QWidget):
         self.eva02_hud.setVisible(is_eva02)
         self.eva02_hud.set_compact(compact)
         self._set_eva_effects_enabled(is_eva01 or is_eva02)
+        if hasattr(self, "hero_band"):
+            self.hero_band.set_theme(name)
 
         for b, pic, role, sz in self._themed_buttons:
             b.setIcon(icon(pic, t[role], sz))
         chev = icon("down", t["icon_muted"], 14).pixmap(14, 14)
         for arr in self._combo_arrows:
             arr.setPixmap(chev)
-        self.tray_badge_icon.setPixmap(icon("cube", t["accent"], 19).pixmap(19, 19))
+        self.tray_badge_icon.setPixmap(icon("cube", t["accent"], 17).pixmap(17, 17))
         self._update_theme_button()
         self._refresh_tab_icons()
         self._update_engine_chip()
@@ -1023,53 +1021,55 @@ class StrataForgeStudio(QWidget):
         }
         self.theme_btn.setText(f" {theme_short(self.theme_name, self.lang)}")
         self.theme_btn.setIcon(
-            icon(ico_map.get(self.theme_name, "chip"), t["accent"] if (is_hw or is_minimal) else t["icon"], 15)
+            icon(ico_map.get(self.theme_name, "chip"), t["accent"] if (is_hw or is_minimal) else t["icon"], 14)
         )
         self.theme_btn.setToolTip(tr("theme.tip", self.lang))
 
     def _refresh_tab_icons(self) -> None:
-        t = palette(self.theme_name)
-        cur = self.stack.currentIndex()
-        for idx, (b, pic) in enumerate(zip(self.tab_buttons, self._tab_icon_names)):
-            col = t["accent"] if idx == cur else t["icon_muted"]
-            b.setIcon(icon(pic, col, 15))
+        # Panel tabs use clean Basalt underline typography
+        return
 
     def _refresh_primary_button(self) -> None:
         t = palette(self.theme_name)
         busy = self.state in ("converting", "planning", "verifying", "bridging")
+        is_hw = self.theme_name in ("magi", "eva01", "eva02")
         if busy:
             self.run_btn.setText(tr("foot.stop", self.lang))
-            if self.run_btn.objectName() != "stop":
-                self.run_btn.setObjectName("stop")
+            target_obj = "stop" if is_hw else "outlineStop"
+            if self.run_btn.objectName() != target_obj:
+                self.run_btn.setObjectName(target_obj)
                 self.run_btn.style().unpolish(self.run_btn)
                 self.run_btn.style().polish(self.run_btn)
-            ico_color = "#FFF4EC" if self.theme_name in ("magi", "eva01", "eva02") else t["error"]
-            self.run_btn.setIcon(icon("stop", ico_color, 16))
+            ico_color = "#FFF4EC" if is_hw else t["error"]
+            self.run_btn.setIcon(icon("stop", ico_color, 13))
         else:
             on_verify = self.stack.currentIndex() == 2
             self.run_btn.setText(tr("ver.run" if on_verify else "foot.convert", self.lang))
-            if self.run_btn.objectName() != "primary":
-                self.run_btn.setObjectName("primary")
+            target_obj = "primary" if is_hw else "outlineCta"
+            if self.run_btn.objectName() != target_obj:
+                self.run_btn.setObjectName(target_obj)
                 self.run_btn.style().unpolish(self.run_btn)
                 self.run_btn.style().polish(self.run_btn)
-            self.run_btn.setIcon(icon("check" if on_verify else "start", t["cta_ink"], 16))
+            ico_color = t["cta_ink"]
+            self.run_btn.setIcon(icon("check" if on_verify else "start", ico_color, 13))
 
     # ------------------------------------------------------------ Build UI
     def _build_ui(self) -> None:
-        main = box(self, gap=10, pad=18)
+        main = box(self, gap=0, pad=0)
         self.main_layout = main
 
-        # Header rail
-        self.header_rail = HardwarePlate("headerRail", "magi-rail.png")
-        bar = box(self.header_rail, row=True, gap=8, pad=0)
+        # ==================== TOP BAR (Basalt 1:1 Shell) ====================
+        self.header_rail = HardwarePlate("topBar", "magi-rail.png")
+        bar = box(self.header_rail, row=True, gap=10, pad=0)
+        bar.setContentsMargins(20, 8, 20, 8)
         self.header_bar_layout = bar
 
         self.brand_mark = label()
-        self.brand_mark.setPixmap(forge_pixmap(34, self.theme_name))
-        self.brand_mark.setFixedSize(34, 34)
+        self.brand_mark.setPixmap(forge_pixmap(24, self.theme_name))
+        self.brand_mark.setFixedSize(26, 26)
         bar.addWidget(self.brand_mark)
 
-        brand_row = box(row=True, gap=5)
+        brand_row = box(row=True, gap=4)
         self.brand_primary = label("STRATA", "brand")
         self.brand_slash = label("/", "brandSlash")
         self.brand_sub = label("Forge", "brandSub")
@@ -1077,12 +1077,35 @@ class StrataForgeStudio(QWidget):
         brand_row.addWidget(self.brand_slash)
         brand_row.addWidget(self.brand_sub)
         bar.addLayout(brand_row)
-        bar.addSpacing(6)
+        bar.addSpacing(4)
+
+        self.model_pill = QPushButton("no model")
+        self.model_pill.setObjectName("modelPill")
+        self.model_pill.setCursor(Qt.PointingHandCursor)
+        set_prop(self.model_pill, "state", "stopped")
+        self.model_pill.clicked.connect(self._pick_source_file)
+        bar.addWidget(self.model_pill)
 
         self.status_pill = label(tr("status.idle", self.lang), "status")
         set_prop(self.status_pill, "state", "stopped")
         bar.addWidget(self.status_pill)
+
+        self.eva_visor = EvaVisorWidget()
+        self._reg_tip(self.eva_visor, "visor.eva01_tip")
+        bar.addWidget(self.eva_visor, 0, Qt.AlignVCenter)
+
+        self.eva02_hud = Eva02HudWidget()
+        self._reg_tip(self.eva02_hud, "visor.eva02_tip")
+        bar.addWidget(self.eva02_hud, 0, Qt.AlignVCenter)
+
         bar.addStretch(1)
+
+        self.run_btn = QPushButton(tr("foot.convert", self.lang))
+        self.run_btn.setObjectName("outlineCta")
+        self.run_btn.setIconSize(QSize(13, 13))
+        self.run_btn.setCursor(Qt.PointingHandCursor)
+        self.run_btn.clicked.connect(self._on_primary_action)
+        bar.addWidget(self.run_btn)
 
         self.engine_chip = QPushButton(tr("engine.ready", self.lang))
         self.engine_chip.setObjectName("engineChip")
@@ -1092,41 +1115,37 @@ class StrataForgeStudio(QWidget):
 
         self.theme_btn = QPushButton(f" {theme_short(self.theme_name, self.lang)}")
         self.theme_btn.setObjectName("themeBtn")
-        self.theme_btn.setIconSize(QSize(15, 15))
+        self.theme_btn.setIconSize(QSize(14, 14))
         self.theme_btn.setCursor(Qt.PointingHandCursor)
         self.theme_btn.clicked.connect(self._toggle_theme)
         bar.addWidget(self.theme_btn)
 
         settings_btn = self._btn(
-            tr("header.settings", self.lang),
+            "",
             self._open_settings,
             "settings",
             "ghost",
+            icon_size=15,
             tip=tr("header.settings_tip", self.lang),
         )
-        self._reg_text(settings_btn, "header.settings")
         self._reg_tip(settings_btn, "header.settings_tip")
         bar.addWidget(settings_btn)
         main.addWidget(self.header_rail)
 
-        # Source tray (drag & drop any model)
-        self.tray = HardwarePlate("tray", "magi-bar.png")
+        # ==================== COMPACT HAIRLINE SOURCE STRIP ====================
+        self.tray = HardwarePlate("sourceStrip", "magi-bar.png")
         set_prop(self.tray, "loaded", False)
-        tr_lay = box(self.tray, row=True, gap=12, pad=11)
-        tr_lay.setContentsMargins(14, 10, 14, 10)
+        tr_lay = box(self.tray, row=True, gap=10, pad=6)
+        tr_lay.setContentsMargins(20, 6, 20, 6)
         self.tray_layout = tr_lay
 
-        icon_box = frame("iconBadge")
-        icon_box.setFixedSize(36, 36)
-        ibl = box(icon_box, pad=0)
-        ibl.setAlignment(Qt.AlignCenter)
         self.tray_badge_icon = label()
-        ibl.addWidget(self.tray_badge_icon, 0, Qt.AlignCenter)
-        tr_lay.addWidget(icon_box)
+        self.tray_badge_icon.setFixedSize(20, 20)
+        tr_lay.addWidget(self.tray_badge_icon)
 
-        names = box(gap=2)
+        names = box(gap=1)
         title_line = box(row=True, gap=8)
-        self.tray_title = label(tr("tray.empty_title", self.lang), "h")
+        self.tray_title = label(tr("tray.empty_title", self.lang), "h2")
         self.tray_kind_chip = label("", "metaChip")
         self.tray_kind_chip.setVisible(False)
         self.tray_arch_chip = label("", "folderTag")
@@ -1138,8 +1157,8 @@ class StrataForgeStudio(QWidget):
         title_line.addStretch(1)
         names.addLayout(title_line)
 
-        self.tray_sub = label(tr("tray.empty_sub", self.lang), "hint", True)
-        self.tray_sub.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Minimum)
+        self.tray_sub = label(tr("tray.empty_sub", self.lang), "hint", False)
+        self.tray_sub.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
         names.addWidget(self.tray_sub)
         tr_lay.addLayout(names, 1)
 
@@ -1147,6 +1166,8 @@ class StrataForgeStudio(QWidget):
             tr("tray.btn_folder", self.lang),
             self._pick_source_folder,
             "folder",
+            "ghost",
+            icon_size=14,
             tip=tr("tray.btn_folder_tip", self.lang),
         )
         self._reg_text(btn_folder, "tray.btn_folder")
@@ -1157,6 +1178,8 @@ class StrataForgeStudio(QWidget):
             tr("tray.btn_file", self.lang),
             self._pick_source_file,
             "file",
+            "ghost",
+            icon_size=14,
             tip=tr("tray.btn_file_tip", self.lang),
         )
         self._reg_text(btn_file, "tray.btn_file")
@@ -1167,20 +1190,22 @@ class StrataForgeStudio(QWidget):
             tr("tray.btn_open", self.lang),
             self._open_active_folder,
             "external",
+            "ghost",
+            icon_size=14,
             tip=tr("tray.btn_open_tip", self.lang),
         )
         self._reg_text(self.btn_open_src, "tray.btn_open")
         self._reg_tip(self.btn_open_src, "tray.btn_open_tip")
         tr_lay.addWidget(self.btn_open_src)
-
         main.addWidget(self.tray)
 
-        # Workspace card with 4 tabs + EVA HUD visors
-        workspace = frame("card")
-        wl = box(workspace, gap=0, pad=0)
+        # ==================== HERO 3-COL TELEMETRY BAND ====================
+        self.hero_band = ForgeHeroBand(theme_name=self.theme_name, lang=self.lang)
+        main.addWidget(self.hero_band, 0)
 
-        tab_row = box(row=True, gap=2, pad=0)
-        tab_row.setContentsMargins(14, 6, 14, 0)
+        # ==================== HAIRLINE PANEL TABS + STACK ====================
+        tab_row = box(row=True, gap=4, pad=0)
+        tab_row.setContentsMargins(20, 0, 20, 0)
         self.tab_buttons: list[QPushButton] = []
         tab_meta = (
             ("tab.convert", "tab.convert_tip"),
@@ -1189,70 +1214,49 @@ class StrataForgeStudio(QWidget):
             ("tab.log", "tab.log_tip"),
         )
         for idx, (tkey, tipkey) in enumerate(tab_meta):
-            b = QPushButton(f" {tr(tkey, self.lang)}")
-            b.setObjectName("tabBtn")
+            b = QPushButton(tr(tkey, self.lang))
+            b.setObjectName("panelTabBtn")
             b.setCheckable(True)
             b.setChecked(idx == 0)
-            b.setIconSize(QSize(15, 15))
             b.setCursor(Qt.PointingHandCursor)
             b.setToolTip(tr(tipkey, self.lang))
             b.clicked.connect(lambda _=False, i=idx: self._switch_tab(i))
             self.tab_buttons.append(b)
             tab_row.addWidget(b)
         tab_row.addStretch(1)
-
-        self.eva_visor = EvaVisorWidget()
-        self._reg_tip(self.eva_visor, "visor.eva01_tip")
-        tab_row.addWidget(self.eva_visor, 0, Qt.AlignVCenter)
-
-        self.eva02_hud = Eva02HudWidget()
-        self._reg_tip(self.eva02_hud, "visor.eva02_tip")
-        tab_row.addWidget(self.eva02_hud, 0, Qt.AlignVCenter)
-
-        wl.addLayout(tab_row)
-        wl.addWidget(frame("rule"))
+        main.addLayout(tab_row)
+        main.addWidget(frame("rule"))
 
         self.stack = QStackedWidget()
         self.stack.addWidget(self._build_convert_tab())
         self.stack.addWidget(self._build_tensors_tab())
         self.stack.addWidget(self._build_verify_tab())
         self.stack.addWidget(self._build_log_tab())
-        wl.addWidget(self.stack, 1)
+        main.addWidget(self.stack, 1)
 
-        main.addWidget(workspace, 1)
-
-        # Bottom footer deck
+        # ==================== SINGLE-LINE CONSOLE FOOTER ====================
         self.foot = HardwarePlate("footDeck", "magi-bar.png")
-        fl = box(self.foot, row=True, gap=12, pad=12)
-        fl.setContentsMargins(16, 11, 16, 11)
+        fl = box(self.foot, gap=0, pad=0)
         self.foot_layout = fl
-
-        status_col = box(gap=6)
-        self.foot_status = label(tr("foot.ready", self.lang), "h2")
-        status_col.addWidget(self.foot_status)
-        self.progress = QProgressBar()
+        self.console_footer = ConsoleFooterBar()
+        self.progress = self.console_footer.progress
         self.progress.setRange(0, 100)
         self.progress.setValue(0)
-        self.progress.setTextVisible(False)
-        status_col.addWidget(self.progress)
-        fl.addLayout(status_col, 1)
+        self.foot_status = label(tr("foot.ready", self.lang), "footerTicker")
+        self.foot_status.setVisible(False)
 
         self.open_out_btn = self._btn(
             tr("foot.open_out", self.lang),
             self._open_output_folder,
             "folder",
+            "ghost",
+            icon_size=13,
         )
         self._reg_text(self.open_out_btn, "foot.open_out")
         self.open_out_btn.setVisible(False)
-        fl.addWidget(self.open_out_btn)
+        self.console_footer.extra_layout.addWidget(self.open_out_btn)
 
-        self.run_btn = QPushButton(tr("foot.convert", self.lang))
-        self.run_btn.setObjectName("primary")
-        self.run_btn.setIconSize(QSize(16, 16))
-        self.run_btn.setCursor(Qt.PointingHandCursor)
-        self.run_btn.clicked.connect(self._on_primary_action)
-        fl.addWidget(self.run_btn)
-
+        fl.addWidget(self.console_footer)
         main.addWidget(self.foot)
 
     # ------------------------------------------------------------ Convert Tab
@@ -1711,6 +1715,8 @@ class StrataForgeStudio(QWidget):
         lay.addLayout(flt)
 
         self.tens_table = QTableWidget(0, 6)
+        self.tens_table.setObjectName("consoleTable")
+        self.tens_table.setShowGrid(False)
         self.tens_table.setAlternatingRowColors(False)
         self.tens_table.setEditTriggers(QAbstractItemView.NoEditTriggers)
         self.tens_table.setSelectionBehavior(QAbstractItemView.SelectRows)
@@ -1889,9 +1895,14 @@ class StrataForgeStudio(QWidget):
         self._update_manifest_preview()
         self._on_verify_file_changed()
         self._render_verify_result()
+        if hasattr(self, "hero_band"):
+            self.hero_band.retranslate(lang)
 
         key, kw = self._last_foot_key
-        self.foot_status.setText(tr(key, lang, **kw))
+        msg = tr(key, lang, **kw)
+        self.foot_status.setText(msg)
+        if hasattr(self, "console_footer"):
+            self.console_footer.set_ticker(msg)
         self._refresh_primary_button()
         self.copy_cmd_btn.setText(tr("common.copy", lang))
         self.copy_sha_btn.setText(tr("common.copy", lang))
@@ -1913,10 +1924,10 @@ class StrataForgeStudio(QWidget):
                     else (len(self.current_plan.entries) if self.current_plan is not None else 0)
                 )
                 if cnt:
-                    title = f"{title} ({cnt})"
+                    title = f"{title}  {cnt}"
             elif idx == 3 and self._log_lines:
-                title = f"{title} ({self._log_lines})"
-            self.tab_buttons[idx].setText(f" {title}")
+                title = f"{title}  {self._log_lines}"
+            self.tab_buttons[idx].setText(title)
             self.tab_buttons[idx].setToolTip(tr(tipkey, self.lang))
 
     def _update_log_counter(self) -> None:
@@ -1938,6 +1949,8 @@ class StrataForgeStudio(QWidget):
         text, prop = pill_map.get(self.state, (tr("status.idle", self.lang), "stopped"))
         self.status_pill.setText(text)
         set_prop(self.status_pill, "state", prop)
+        if hasattr(self, "model_pill"):
+            set_prop(self.model_pill, "state", prop)
 
     def _update_engine_chip(self) -> None:
         lib = Path(self.settings["lib_path"]) if self.settings.get("lib_path") else None
@@ -1945,7 +1958,7 @@ class StrataForgeStudio(QWidget):
         t = palette(self.theme_name)
         if ok:
             self.engine_chip.setText(f" {tr('engine.ready', self.lang)}")
-            self.engine_chip.setIcon(icon("check", t["ok"], 14))
+            self.engine_chip.setIcon(icon("check", t["secondary"], 13))
             set_prop(self.engine_chip, "ok", True)
         else:
             self.engine_chip.setText(f" {tr('engine.missing', self.lang)}")
@@ -1961,9 +1974,15 @@ class StrataForgeStudio(QWidget):
             self.tray_arch_chip.setVisible(False)
             self.tray_sub.setText(tr("tray.empty_sub", self.lang))
             self.tray_sub.setToolTip("")
+            if hasattr(self, "model_pill"):
+                self.model_pill.setText("no model" if self.lang == "en" else "нет модели")
             return
         set_prop(self.tray, "loaded", True)
         self.tray_title.setText(self.source_path.name)
+        if hasattr(self, "model_pill"):
+            nm = self.source_path.name
+            self.model_pill.setText(nm if len(nm) <= 28 else nm[:25] + "…")
+            self.model_pill.setToolTip(str(self.source_path))
         if self.source_mode == "diffusion" and self.diff_info is not None:
             self.tray_kind_chip.setText(tr("tray.file_kind_diff", self.lang))
             self.tray_kind_chip.setVisible(True)
@@ -2550,6 +2569,10 @@ class StrataForgeStudio(QWidget):
     def _render_live_plan(self) -> None:
         if self.source_mode == "diffusion":
             dp = self.diff_plan
+            if hasattr(self, "hero_band"):
+                foot_tot = self.hero_band.set_diffusion_plan(dp)
+                if hasattr(self, "console_footer"):
+                    self.console_footer.set_totals(foot_tot)
             if dp is None:
                 self.plan_empty_lbl.setVisible(True)
                 self.plan_ft_chip.setVisible(False)
@@ -2594,6 +2617,11 @@ class StrataForgeStudio(QWidget):
             return
 
         p = self.current_plan
+        if hasattr(self, "hero_band"):
+            prof_nm = str(self.active_profile.get("name") or self.profile_combo.currentText() or "-")
+            foot_tot = self.hero_band.set_llm_plan(p, profile_name=prof_nm)
+            if hasattr(self, "console_footer"):
+                self.console_footer.set_totals(foot_tot)
         if p is None:
             self.plan_empty_lbl.setVisible(True)
             self.plan_ft_chip.setVisible(False)
@@ -3109,6 +3137,8 @@ class StrataForgeStudio(QWidget):
             )
             return
         self.open_out_btn.setVisible(False)
+        if hasattr(self, "hero_band"):
+            self.hero_band.begin_conversion()
         self._set_busy("converting", "foot.converting_init", indeterminate=True)
         self._start_process("convert", self._build_convert_args(for_preview=False))
 
@@ -3196,6 +3226,8 @@ class StrataForgeStudio(QWidget):
             self.progress.setRange(0, total)
             self.progress.setValue(cur)
             self._set_foot_key("foot.converting", cur=cur, total=total, name=tname, dtype=dtype, speed=speed)
+            if hasattr(self, "hero_band"):
+                self.hero_band.update_progress(cur, total, tname, dtype, elapsed, bdone)
             if cur == 1 or cur % 15 == 0 or cur == total:
                 self._append_log(f"[{cur}/{total}] {tname} -> {dtype} ({elapsed:.1f}s)")
         elif kind == "plan":
@@ -3285,6 +3317,8 @@ class StrataForgeStudio(QWidget):
 
         if exit_code == 0:
             if mode == "convert":
+                if hasattr(self, "hero_band"):
+                    self.hero_band.finish_conversion()
                 key, kw = self._last_foot_key
                 self._set_busy("done", key if key == "foot.done_convert" else "foot.done_convert", indeterminate=False, **(kw if key == "foot.done_convert" else {"sec": "?"}))
                 self.progress.setValue(100)
